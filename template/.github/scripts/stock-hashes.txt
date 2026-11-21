@@ -847,6 +847,7 @@ ace24dfaf8dcd825427f0580205a5f4d3847d161 skills/add-area/templates/_area/AGENTS.
 ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitignore
 ad166d90e710c593246adcae774ae4427035643d skills/upgrade/SKILL.md
 ad544c3e263556f0046f7c14ea68d4a3fc12908a skills/upgrade/upgrade.sh
+ad833cb8bed9d20aa87357dec669b6510d423a65 skills/handover/SKILL.md
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
 ae207a68df108509e9740b04159d7d3047496676 skills/upgrade/upgrade.sh
 aed5d758b043de0b8c97d13ff154363cfdffdf54 skills/sync/CLI.md
@@ -1010,6 +1011,7 @@ d3869131fcc10f0ed041d9f97fc71971713be9f5 skills/sync/push.sh
 d3cdb462d1e8684781b211c7b13acf689ebbe71d .github/scripts/checkout.sh
 d3dcd6a0820fa034aff3fc28d433156b71d5a013 skills/add-teammate/SKILL.md
 d43745d6e973e5214b1387c6db01a31edb08b576 skills/upgrade/CLI.md
+d470f10e25501f91fc03cdf41d564a14d679e9d8 skills/handover/handover.sh
 d484c357e4657d55403715cae7b018e29d697eb2 skills/privacy/privacy.sh
 d4cfa32b2a2669f7d77eec2241368e8f473c61b7 .github/scripts/tools/host/github.sh
 d4cfa32b2a2669f7d77eec2241368e8f473c61b7 skills/_host/github.sh
