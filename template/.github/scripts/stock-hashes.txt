@@ -215,10 +215,12 @@
 282b26423b5086c71e4d98099be1dfb919af68c1 skills/orchestrator/SKILL.md
 28f15750ce2af9c3a493b2412c2dc2367c06c9df skills/upgrade/CLI.md
 292404d95a1fb669c153ce188ea8f9ed1a678ea5 skills/upgrade/CLI.md
+292958c7ab214aaf4f36fcb168426dda2c5dc093 skills/lint/CLI.md
 297653c42036abb4c76426ebb25e3b978f1c9dbf skills/_host/lib.sh
 29a10818c56d987b4904bdd4fc35e467884b6625 skills/app-setup/hosting-options.md
 29a3c972e7c7885731b1f8230b3a599e3c1ab511 skills/nightly-review/lib.sh
 2a1b8af83e31ecfa1058c31c41cbd9b4095e5bc4 skills/remove-teammate/CLI.md
+2a269a7ba01d944ecb6e7d3d24f6e376ae9f3383 skills/handover/handover.sh
 2a3499c24f9215f32bb48f6d1492c1ea03a14b03 skills/add-area/templates/everyone/AGENTS.md
 2a3f32385e10df5b1a177c9b9013e02869a26ab3 skills/upgrade/CLI.md
 2a50e0563d4bee8ec958385fdd2ba47bf29b8fb9 skills/privacy/places.md
@@ -261,6 +263,8 @@
 337d3259b3c439cf47f57a9af532206db2d9fb53 skills/upgrade/SKILL.md
 33b7b4b8d3b708c8a5a2fd2359e3ff750a620de5 .github/scripts/tools/host/forgejo.sh
 33b7b4b8d3b708c8a5a2fd2359e3ff750a620de5 skills/_host/forgejo.sh
+33c6267104c2b6decfea9d3cb236f8616d66da8d .github/scripts/tools/host/github.sh
+33c6267104c2b6decfea9d3cb236f8616d66da8d skills/_host/github.sh
 33c8180d38a7bf1fb53477d40e88cb00b3175a6f skills/upgrade/CLI.md
 33d9175facf8ce45a9eafeb92d96fb1d80a3aa26 skills/sync/lib.sh
 33eb8f262fbcbef8d8d13dfa6324809d91c9f1f9 .github/scripts/tools/host/forgejo.sh
@@ -311,6 +315,8 @@
 3e66e8c105be9bab9f0e9c61f0d1482619401580 skills/skill-creator/scripts/aggregate_benchmark.py
 3ed602e5a932fea7763c386dc122193ae36e3c35 skills/upgrade/upgrade.sh
 3ee769c9664f96272b45695146ded471502d6bd1 skills/add-area/templates/finance/AGENTS.md
+3f040bde26b0c26c4123673ea8ce40284a680374 .github/scripts/tools/add-teammate/lib.sh
+3f040bde26b0c26c4123673ea8ce40284a680374 skills/add-teammate/lib.sh
 3f5b04c23190e0bac40b3db27401809c8d74a086 .github/scripts/tools/host/github.sh
 3f5b04c23190e0bac40b3db27401809c8d74a086 skills/_host/github.sh
 3fb5a5c6badfa985ce5ea68505fefc84ea4957ca skills/lint/SKILL.md
@@ -378,6 +384,7 @@
 4e80f272b344410877375e21ef09d38857f0d33a skills/sync/push.sh
 4e97ee6eb32061b435b80baf30f791ba681e284c .github/scripts/tools-release
 4ef71f8d00d0674b4b08946632a4e7c4d3dc8e6d .github/scripts/checkout.sh
+4f05de9a09d289b4d79f57d3e31bf7e2efb73495 skills/lint/SKILL.md
 4f3b31bf41ae59a696da8a5c87c0c2ad0ae24073 skills/remove-leak/SKILL.md
 4f3da04019dbfc4fc9c6a29bdeb96649360aabb4 skills/add-teammate/join.sh
 4f4762a4eb626ff08240ed41e543fafe4539f328 skills/sync/SKILL.md
@@ -513,6 +520,8 @@
 672c281ef8ff1d547f1ae101f29a3eb512b134a4 skills/sync/v0logs.sh
 673d20200d3dbbcc03af01c13fd6f1ab44886957 .github/scripts/tools-release
 676c761dd41a76a7e6195b83b479257544b6fdf0 skills/add-area/SKILL.md
+676c8ffa1926abc20454ac0d66009f40b53edeca .github/scripts/tools/host/lib.sh
+676c8ffa1926abc20454ac0d66009f40b53edeca skills/_host/lib.sh
 67b4106a8e3de916724dee9c8d6ddc07497a9a6f skills/add-area/templates/finance/AGENTS.md
 687e48ac938721feb571b4f2729dd6484f35f0cd skills/reports/SKILL.md
 68c6b290e6a24ea20927c17c56ca477ca9183cb9 skills/add-teammate/join.sh
@@ -639,6 +648,7 @@
 820a5adfa29b1cf7b3909264a5237fe14cdb56a8 skills/lint/SKILL.md
 8220e0845948c1ab85c324aabfa81fdd1707831f skills/sync/push-check.md
 8259179a498c486b9879b730fb2caca02e168b46 .github/scripts/tools-release
+825f0e755269091b735037a0c1182069687f3d6d .github/scripts/tools-release
 826ce3d3a06344230fa690e7bac567409effaf18 skills/undo-run/undo-run.sh
 82d7824b0b6bca8875f6f0cee24cb2a230ee3d88 .github/scripts/tools/add-teammate/lib.sh
 82d7824b0b6bca8875f6f0cee24cb2a230ee3d88 skills/add-teammate/lib.sh
@@ -836,6 +846,7 @@ acd098adf2e34aa19296559e5841d69ce6f17c3c skills/upgrade/upgrade.sh
 ace24dfaf8dcd825427f0580205a5f4d3847d161 skills/add-area/templates/_area/AGENTS.md
 ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitignore
 ad166d90e710c593246adcae774ae4427035643d skills/upgrade/SKILL.md
+ad544c3e263556f0046f7c14ea68d4a3fc12908a skills/upgrade/upgrade.sh
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
 ae207a68df108509e9740b04159d7d3047496676 skills/upgrade/upgrade.sh
 aed5d758b043de0b8c97d13ff154363cfdffdf54 skills/sync/CLI.md
@@ -900,6 +911,7 @@ bd026314a50bf5a07d238044b2085bbf882211ad skills/upgrade/SKILL.md
 bdc8b089b01ceb3858b4989140ab9dfeb4e8a7bd skills/logs-folder/SKILL.md
 bdcc402a7d1a13fa567abaac18eb920eb8ede6ff skills/sync/lib.sh
 bdce13a5d290b79b8cf9deb52706523ff3d6f7ae skills/upgrade/refresh.sh
+bddef13bfef4f7d14f597686ecd51fe1f9b694b5 skills/add-teammate/team-on.sh
 be16187d98c2a943d9f693ba71018979ff1108be skills/upgrade/upgrade.sh
 be447e1bef301e32f35bb547bd88eaf25e74e557 skills/nightly-review/lib.sh
 be7c5a45f0c46268cd25bbd69eddcab048f7f74c skills/upgrade/CLI.md
@@ -937,6 +949,7 @@ c5e99bca4a258db2ebd57f0125872b25cdba4aca skills/add-bot/SKILL.md
 c624b382ef73bb8e7b19fa3599934c7179911e78 .github/scripts/model-review.sh
 c657777a746ff9a750e3e14c114024dc056cbf05 skills/upgrade/CLI.md
 c66f25c148edead40d0b0a4619d50d44fa409d42 skills/_host/README.md
+c7369d2a20be97c0ed7de52a327b6666b9bea650 skills/handover/SKILL.md
 c76b4b81e8679f763ca7f7b5b941975b720d1207 .github/scripts/tools/host/forgejo.sh
 c76b4b81e8679f763ca7f7b5b941975b720d1207 skills/_host/forgejo.sh
 c7b914d7efc4dd061a63e2aab8cf6b3d9c5c378b .github/scripts/model-review.sh
@@ -1002,6 +1015,7 @@ d4cfa32b2a2669f7d77eec2241368e8f473c61b7 .github/scripts/tools/host/github.sh
 d4cfa32b2a2669f7d77eec2241368e8f473c61b7 skills/_host/github.sh
 d4fcbaa3debbc570466792d2d4122a8f80a4eea2 skills/upgrade/SKILL.md
 d5e1ddc98e82e0452dcfd5f8f900f52d4cd0d609 skills/add-bot/git-guard.sh
+d604bc9cf3dc76202fe4aa436982f29bd98acb5e skills/_host/README.md
 d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh
 d678c94e3a334cd3313f7ee3f173ea44f13125ae skills/sync/CLI.md
 d684c3b11f3b278c7bc3136154de3d75912880e6 .github/scripts/tools/secret-scan.sh
@@ -1023,6 +1037,7 @@ d927886565b76610f00c73c58cdd94590e0fe79a skills/upgrade/CLI.md
 d92c119887c7cabed3ccb40c1302ca5d75c5f33a .github/scripts/tools/host/github.sh
 d92c119887c7cabed3ccb40c1302ca5d75c5f33a skills/_host/github.sh
 d94f97f52ee36eecb35937f982104a57ec21098b skills/add-area/templates/_area/datasets.md
+d96ea94fc2f148cc88843ab348daaaab382cc67c skills/add-teammate/SKILL.md
 d96eecd42b0041d7c999054bd440b84c42076fc9 skills/add-area/templates/apps/AGENTS.md
 d99b6b81168c8821428b990bb8f4b7f9485291fa .github/workflows/checks.yml
 d9e2aba18ffcce870cf36707cab4e9774f78c2ab skills/sync/CLI.md
@@ -1055,6 +1070,7 @@ dfa772ce499b7e0de531e6788008c5c5b8d34e1a skills/nightly-review/review-prompt.md
 dff506cc4d909d5ffa696eaec55692dd8620f5e8 skills/add-area/templates/apps/AGENTS.md
 e07c02f939eade6d45af83412d8a7bc50a131c34 skills/sync/SKILL.md
 e0ba5549c0d4cad8125b1c05422b6730eb5f314b skills/remove-teammate/CLI.md
+e0c98cc492975a1407e3532fc2188f1f34c97831 skills/add-teammate/CLI.md
 e0d0e71cf87ca500380641684ef9a0db39e3f314 skills/remove-teammate/SKILL.md
 e1275b166b6c4011ad4d22e889a3cf7d4300720c skills/add-area/templates/finance/AGENTS.md
 e194be6ef5dabe39368a33c90b7f99c8140a5708 skills/sync/push-check.md
@@ -1110,6 +1126,10 @@ ea85180b7bfa61bc5971ca153c73abeb82cef4cc skills/_host/forgejo.sh
 eae30da833ff78a4ccb426b2a805d4870d59bd28 skills/_host/README.md
 eb3c81fa9a680eba98538adf0a3f60d433023211 skills/sync/re-apply.md
 eba31a45d2f00b4d3d4e2ba2e22780c69f62ed09 skills/add-teammate/join.sh
+ebacc57314c8ee2c30e19fa1051d3465397a80d9 .github/scripts/tools/lint/lint.sh
+ebacc57314c8ee2c30e19fa1051d3465397a80d9 skills/lint/lint.sh
+ec4ee780c35f2cc50b12ce2dc8a1f736b1db9d5a .github/scripts/tools/host/forgejo.sh
+ec4ee780c35f2cc50b12ce2dc8a1f736b1db9d5a skills/_host/forgejo.sh
 ec7ea755f5d7d038730ab7b4ce20ad0e66bfb423 skills/reports/CLI.md
 ed2c161064d9dfd037da2c984afb25b936cd6c70 skills/sync/push.sh
 ed3c60fa236b8ccba5955074fbca4bac27ba5090 skills/_host/README.md
