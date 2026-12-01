@@ -34,7 +34,7 @@ If it exits with an error, tell the admin the exact message and each repo it lis
 ## 3. What it does, in this order
 
 1. **Revoke first.** It removes the person from their teams, from each repo grant (the library repo too, which admins get by a direct grant) and from the org. It cancels every pending invite too, for a person who never accepted. Their sign-in no longer reaches any company repo.
-   Held mode (`host_mode: held`): the org is the advisor firm's, with other companies in it. The script changes only this company's teams and repos (names that start with `<slug>-`). The person stays in the holder org and keeps any org invite, and it prints one `org: held mode` line. Tell the admin: only the holder's owner removes a person from the holder org, by hand.
+   Held mode (`host_mode: held`): the org is the advisor firm's, with other companies in it. The script changes only this company's teams and repos, by their exact names (`<slug>-os`, `<slug>-library`, `<slug>-<area>`, `<slug>-user-<person>`), never another company whose slug starts the same way. The person stays in the holder org and keeps any org invite, and it prints one `org: held mode` line. Tell the admin: only the holder's owner removes a person from the holder org, by hand.
 2. **Workspace.** It archives their workspace repo. Only the admin can read it. The company keeps it. The admin may turn on deletion. It also closes any open pull request that added this person (`rules/*/add-<person>`), so it does not stay open and conflict, and deletes the person's sync branches (`sync/<person>/*`).
 3. **People page.** It sets `left:` to today on their page in `people/`. The page stays.
 4. **Automations.** Each automation they owned gets the new `owner:` in its `AUTOMATION.md`.

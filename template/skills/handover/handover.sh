@@ -167,11 +167,20 @@ step 1 "check every repo is clean and pushed"
 REPO_DIRS=()
 REPO_NAMES=()
 check_repo() {
-  local d=$1 rel=$2 url name ahead
+  local d=$1 rel=$2 url name ahead want
   url=$(git -C "$d" remote get-url origin 2>/dev/null || true)
   [ -n "$url" ] || os_die 2 "${rel}: no origin: push it to ${HOLDER} first"
   name=$(basename "$url" .git)
-  case "$name" in "${SLUG}"-*) ;; *) os_die 2 "${rel}: repo ${name} does not start with ${SLUG}-" ;; esac
+  # The exact name, not a "<slug>-" prefix: a slug may have a "-" in it, and
+  # acme-labs-os starts with acme- too. Another company's repo must never move.
+  case "$rel" in
+    "company root") want=$(os_company_repo "$SLUG") ;;
+    areas/*) want=$(os_area_repo "$SLUG" "${rel#areas/}") ;;
+    library) want="${SLUG}-library" ;;
+    users/*) want=$(os_user_repo "$SLUG" "${rel#users/}") ;;
+    *) want="" ;;
+  esac
+  [ "$name" = "$want" ] || os_die 2 "${rel}: repo ${name} is not ${want:-a repo of ${SLUG}}: fix its origin first"
   [ -z "$(git -C "$d" status --porcelain)" ] || os_die 2 "${rel}: uncommitted changes: commit and push them first"
   os_with_git_token git -C "$d" fetch -q origin || os_die 3 "${rel}: could not fetch from ${HOLDER}"
   git -C "$d" rev-parse -q --verify refs/remotes/origin/main >/dev/null || os_die 2 "${rel}: origin has no main"

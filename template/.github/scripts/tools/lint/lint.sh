@@ -185,17 +185,21 @@ else
     elif [ -n "$held_org" ] && [ "$held_org" != "$held_holder" ]; then
       finding "held: org (${held_org}) is not holder_org (${held_holder})"
     fi
-    # Names: every repo of this company starts with the slug, so two companies in one
-    # holder org never collide.
+    # Names: each repo has its exact name (<slug>-os, <slug>-<area>, <slug>-library,
+    # <slug>-user-<person>). A slug may have a "-" in it, so a prefix is not enough:
+    # acme-labs-os starts with acme- too.
     for d in "$ROOT" "$ROOT"/areas/* "$ROOT"/library "$ROOT"/users/*; do
       [ -e "$d/.git" ] || continue
       url=$(git -C "$d" remote get-url origin 2>/dev/null || true)
       [ -n "$url" ] || continue
       name=$(basename "$url" .git)
-      case "$name" in
-        "${held_slug}"-*) ;;
-        *) finding "held: repo ${name} (${d#"$ROOT"/}) does not start with ${held_slug}-" ;;
+      case "$d" in
+        "$ROOT") want=$(os_company_repo "$held_slug") ;;
+        "$ROOT"/areas/*) want=$(os_area_repo "$held_slug" "$(basename "$d")") ;;
+        "$ROOT"/library) want="${held_slug}-library" ;;
+        *) want=$(os_user_repo "$held_slug" "$(basename "$d")") ;;
       esac
+      [ "$name" = "$want" ] || finding "held: repo ${name} (${d#"$ROOT"/}) is not ${want}"
     done
     # Owner on record: the holder's admin, until handover.
     held_owner=0

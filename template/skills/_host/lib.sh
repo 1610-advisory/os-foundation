@@ -301,18 +301,63 @@ host_held_guard() {
   esac
 }
 
-# The repos named with --repo, one per line. Each must have the company slug in front.
+# Held mode: is <name> one of this company's repos? A slug may have a "-" in it
+# (acme and acme-labs in one holder org), so a "<slug>-" prefix is not enough. Only
+# the names this company folder knows count: <slug>-os, <slug>-library,
+# <slug>-<area> for a folder in areas/ or an area on a people page, and
+# <slug>-user-<person> for a folder in users/ or a people page.
+host_company_repo() {
+  local name=$1 root=${OS_ROOT:-} rest page line a
+  [ -n "${OS_SLUG:-}" ] || return 1
+  [ -n "$root" ] && [ -d "$root" ] || return 1
+  case "$name" in
+    "${OS_SLUG}"-*) ;;
+    *) return 1 ;;
+  esac
+  rest=${name#"${OS_SLUG}"-}
+  case "$rest" in
+    ""|.*|*[!A-Za-z0-9._-]*) return 1 ;;
+    os|library) return 0 ;;
+    user-*)
+      rest=${rest#user-}
+      [ -n "$rest" ] || return 1
+      [ ! -d "$root/users/$rest" ] || return 0
+      for page in "$root"/people/*.md; do
+        [ -f "$page" ] || continue
+        line=$(sed -n 's/^slug:[[:space:]]*//p' "$page" | head -n 1 | tr -d "\"'" | tr -d '[:space:]')
+        [ "$line" != "$rest" ] || return 0
+      done
+      return 1
+      ;;
+  esac
+  [ ! -d "$root/areas/$rest" ] || return 0
+  for page in "$root"/people/*.md; do
+    [ -f "$page" ] || continue
+    line=$(sed -n 's/^areas:[[:space:]]*//p' "$page" | head -n 1 | tr -d "[]\"'")
+    for a in $(printf '%s' "$line" | tr ',' ' '); do
+      [ "$a" != "$rest" ] || return 0
+    done
+  done
+  return 1
+}
+
+# Held mode: stop unless <name> is one of this company's repos. Nothing is sent before.
+host_held_require_repo() {
+  host_held || return 0
+  host_require_name "repo" "$1"
+  [ -n "${OS_SLUG:-}" ] || host_die 1 "held mode: company_slug is not set. Nothing was changed."
+  if ! host_company_repo "$1"; then
+    host_die 1 "held mode: repo ${1} is not one of this company's repos (${OS_SLUG}-os, ${OS_SLUG}-library, ${OS_SLUG}-<area>, ${OS_SLUG}-user-<person>, from this company folder). Nothing was changed."
+  fi
+}
+
+# The repos named with --repo, one per line. In held mode each must be this company's.
 host_repo_lines() {
   local r
   while IFS= read -r r; do
     [ -n "$r" ] || continue
     host_require_name "repo" "$r"
-    if host_held && [ -n "${OS_SLUG:-}" ]; then
-      case "$r" in
-        "${OS_SLUG}"-*) ;;
-        *) host_die 1 "held mode: repo ${r} does not start with ${OS_SLUG}-" ;;
-      esac
-    fi
+    host_held_require_repo "$r"
     printf '%s\n' "$r"
   done << EOF
 ${REPOS:-}

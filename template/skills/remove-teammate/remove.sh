@@ -174,8 +174,12 @@ org_repos() {
   fi
   out=$(printf '%s' "$out" | jq -r '(.repos // [])[]')
   if [ "$HELD" -eq 1 ]; then
-    # Held mode: another company's repos in the holder org are never touched.
-    out=$(printf '%s\n' "$out" | awk -v p="${SLUG}-" 'index($0, p) == 1')
+    # Held mode: another company's repos in the holder org are never touched. A slug
+    # may have a "-" in it, so only this company's known repo names count.
+    out=$(printf '%s\n' "$out" | while IFS= read -r r; do
+      [ -n "$r" ] || continue
+      if os_held_company_repo "$ROOT" "$SLUG" "$r"; then printf '%s\n' "$r"; fi
+    done)
   fi
   # Each repo gets a revoke and a check. That can take minutes, so say so first (B44).
   printf 'checking %s repos in the org...\n' "$(printf '%s\n' "$out" | grep -c . || true)"

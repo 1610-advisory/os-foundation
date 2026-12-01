@@ -141,6 +141,15 @@ no_org_calls "team-on acmeb"
 [ "$(state "s['orgs']['$HOLDER']['teams']['acmeb-company']['repos']")" = "['acmeb-os']" ] || team_fail "acmeb-company grants more than acmeb-os"
 [ "$(state "s['orgs']['$HOLDER']['teams']['acmeb-area-marketing']['repos']")" = "['acmeb-marketing']" ] || team_fail "acmeb area team"
 
+# 2b. A slug with a "-" in it: acme-labs starts with "acme-". Its repos and teams are
+# never acme's.
+make_company acme-labs
+team_on acme-labs
+no_org_calls "team-on acme-labs"
+[ "$(state "sorted(s['orgs']['$HOLDER']['teams'])")" = "['acme-area-marketing', 'acme-company', 'acme-labs-area-marketing', 'acme-labs-company', 'acmeb-area-marketing', 'acmeb-company']" ] \
+  || team_fail "teams with acme-labs: $(state "sorted(s['orgs']['$HOLDER']['teams'])")"
+[ "$(state "s['orgs']['$HOLDER']['teams']['acme-labs-company']['repos']")" = "['acme-labs-os']" ] || team_fail "acme-labs-company grants more than acme-labs-os"
+
 # A held team never takes the plain name, even where a plain team grants this repo.
 (
   # shellcheck disable=SC1091
@@ -177,7 +186,7 @@ rc3=$?
 set -e
 [ "$rc1" -eq 1 ] || team_fail "org secret-exists in held mode: exit $rc1"
 if ! { [ "$rc2" -eq 1 ] && grep -q 'held mode: the org settings belong to the holder org' "$work/l.err"; }; then team_fail "org-lock in held mode: exit $rc2"; fi
-if ! { [ "$rc3" -eq 1 ] && grep -q 'repo acmeb-os does not start with acme-' "$work/o.err"; }; then team_fail "another company's repo took the key: exit $rc3"; fi
+if ! { [ "$rc3" -eq 1 ] && grep -q "held mode: repo acmeb-os is not one of this company's repos" "$work/o.err"; }; then team_fail "another company's repo took the key: exit $rc3"; fi
 no_org_calls "secret guard"
 printf 'k-123\n' | host set-secret OS_REVIEW_KEY --repo acme-os --repo acme-marketing > "$work/set.json"
 [ "$(jq -c .repos "$work/set.json")" = '["acme-os","acme-marketing"]' ] || team_fail "set-secret repos: $(cat "$work/set.json")"
@@ -186,6 +195,15 @@ host secret-exists OS_REVIEW_KEY --repo acme-os --repo acme-marketing > "$work/e
 [ "$(state "s['orgs']['$HOLDER']['secrets']")" = "[]" ] || team_fail "a secret reached the holder org"
 grep -q 'k-123' "$FAKE_GH_DIR/gh.log" && team_fail "the key is in the gh argv log"
 no_org_calls "set-secret"
+# acme-labs-os starts with "acme-", but it is not acme's repo.
+set +e
+printf 'k-123\n' | host set-secret OS_REVIEW_KEY --repo acme-labs-os >/dev/null 2>"$work/dl.err"
+rc=$?
+set -e
+if ! { [ "$rc" -eq 1 ] && grep -q "held mode: repo acme-labs-os is not one of this company's repos" "$work/dl.err"; }; then
+  team_fail "acme took the key for acme-labs-os: exit $rc $(cat "$work/dl.err")"
+fi
+[ "$(state "s['orgs']['$HOLDER']['repos']['acme-labs-os']['secrets']")" = "[]" ] || team_fail "a key reached acme-labs-os"
 
 # 3b. add-person in held mode: only a holder person; their page says holder: true, so
 # handover never moves it. Pull requests are stubbed; every other call is the real adapter.
@@ -230,7 +248,7 @@ no_org_calls "add-person"
 git -C "$work/acme" fetch -q origin
 git -C "$work/acme" show "origin/rules/hal/add-kim:people/Kim Holder.md" | grep -qx 'holder: true' \
   || team_fail "add-person: kim's page has no holder: true"
-[ "$(state "sorted(s['orgs']['$HOLDER']['teams'])")" = "['acme-area-marketing', 'acme-company', 'acmeb-area-marketing', 'acmeb-company']" ] \
+[ "$(state "sorted(s['orgs']['$HOLDER']['teams'])")" = "['acme-area-marketing', 'acme-company', 'acme-labs-area-marketing', 'acme-labs-company', 'acmeb-area-marketing', 'acmeb-company']" ] \
   || team_fail "add-person teams: $(state "sorted(s['orgs']['$HOLDER']['teams'])")"
 [ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acme-area-marketing']['members']")" = "True" ] || team_fail "kim is not on acme-area-marketing"
 [ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acmeb-area-marketing']['members']")" = "False" ] || team_fail "kim reached the other company's team"
@@ -247,6 +265,8 @@ o = s["orgs"][holder]
 o["members"]["holder-kim"] = "member"
 o["repos"]["acmeb-os"]["collaborators"]["holder-kim"] = "push"
 o["teams"]["acmeb-company"]["members"].append("holder-kim")
+o["repos"]["acme-labs-os"]["collaborators"]["holder-kim"] = "push"
+o["teams"]["acme-labs-company"]["members"].append("holder-kim")
 json.dump(s, open(path, "w"))
 PY
 mark=$(wc -l < "$FAKE_GH_DIR/gh.log")
@@ -259,7 +279,9 @@ set -e
 grep -qx 'remove: ok' "$work/rm.out" || team_fail "remove: no remove: ok: $(tail -5 "$work/rm.out")"
 grep -q "^org: held mode. holder-kim stays in the holder org ${HOLDER}" "$work/rm.out" || team_fail "remove: no held org line"
 no_org_calls "remove-teammate"
-tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -q 'acmeb-' && team_fail "remove touched the other company: $(tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep 'acmeb-')"
+tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E -q 'acmeb-|acme-labs-' && team_fail "remove touched another company: $(tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E 'acmeb-|acme-labs-')"
+[ "$(state "s['orgs']['$HOLDER']['repos']['acme-labs-os']['collaborators'].get('holder-kim')")" = "push" ] || team_fail "remove revoked kim on acme-labs-os"
+[ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acme-labs-company']['members']")" = "True" ] || team_fail "remove took kim off acme-labs-company"
 [ "$(state "s['orgs']['$HOLDER']['members'].get('holder-kim')")" = "member" ] || team_fail "remove took kim out of the holder org"
 [ "$(state "s['orgs']['$HOLDER']['repos']['acmeb-os']['collaborators'].get('holder-kim')")" = "push" ] || team_fail "remove revoked kim on the other company's repo"
 [ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acmeb-company']['members']")" = "True" ] || team_fail "remove took kim off the other company's team"
@@ -285,10 +307,15 @@ out=$(lint_held)
 [ -z "$out" ] || team_fail "lint held findings on a good folder: $out"
 git -C "$work/acmeb/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/marketing.git"
 out=$( (bash "$work/acmeb/skills/lint/lint.sh" --root "$work/acmeb" 2>&1 || true) | grep 'held:' || true)
-printf '%s\n' "$out" | grep -q 'held: repo marketing (areas/marketing) does not start with acmeb-' || team_fail "lint: no slug finding: $out"
+printf '%s\n' "$out" | grep -q 'held: repo marketing (areas/marketing) is not acmeb-marketing' || team_fail "lint: no slug finding: $out"
 [ "$(printf '%s\n' "$out" | grep -c 'held: repo marketing')" = "1" ] || team_fail "lint: the slug finding is printed more than once: $out"
 printf '%s\n' "$out" | grep -q 'held: no review key on acmeb-os, acmeb-marketing' || team_fail "lint: no repo key finding: $out"
 git -C "$work/acmeb/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/acmeb-marketing.git"
+# acme-labs-marketing starts with "acme-", but it is not acme's area repo.
+git -C "$work/acme/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/acme-labs-marketing.git"
+out=$( (OS_LINT_NO_HOST=1 bash "$work/acme/skills/lint/lint.sh" --root "$work/acme" 2>&1 || true) | grep 'held:' || true)
+printf '%s\n' "$out" | grep -q 'held: repo acme-labs-marketing (areas/marketing) is not acme-marketing' || team_fail "lint took acme-labs-marketing as acme's: $out"
+git -C "$work/acme/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/acme-marketing.git"
 sed -i.bak '/^holder: true$/d' "$work/acmeb/people/Hal Holder.md" && rm -f "$work/acmeb/people/Hal Holder.md.bak"
 out=$( (OS_LINT_NO_HOST=1 bash "$work/acmeb/skills/lint/lint.sh" --root "$work/acmeb" 2>&1 || true) | grep 'held:' || true)
 printf '%s\n' "$out" | grep -q 'held: no owner on record' || team_fail "lint: no owner finding: $out"
@@ -332,6 +359,12 @@ git -C "$work/acme" push -q origin HEAD:main
 git -C "$work/acme" fetch -q origin
 
 # Stops before any change.
+git -C "$work/acme/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/acme-labs-marketing.git"
+handover --to-org acme-own --admin ada
+if ! { [ "$hrc" -eq 2 ] && grep -q 'areas/marketing: repo acme-labs-marketing is not acme-marketing' "$work/h.err"; }; then
+  team_fail "handover took acme-labs-marketing as acme's: exit $hrc $(cat "$work/h.err")"
+fi
+git -C "$work/acme/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/acme-marketing.git"
 printf 'x\n' >> "$work/acme/areas/marketing/plan.md"
 handover --to-org acme-own --admin ada
 if ! { [ "$hrc" -eq 2 ] && grep -q 'areas/marketing: uncommitted changes' "$work/h.err"; }; then team_fail "dirty area: exit $hrc $(cat "$work/h.err")"; fi
@@ -403,6 +436,7 @@ for r in acme-os acme-marketing; do
 done
 [ "$(state "s['orgs']['$HOLDER']['repos']['acme-user-hal']['archived']")" = "False" ] || team_fail "the holder workspace was archived"
 [ "$(state "s['orgs']['$HOLDER']['repos']['acmeb-os']['archived']")" = "False" ] || team_fail "the other company was archived"
+[ "$(state "s['orgs']['$HOLDER']['repos']['acme-labs-os']['archived']")" = "False" ] || team_fail "acme-labs was archived"
 handover --undo
 [ "$hrc" -eq 2 ] || team_fail "undo after archive: exit $hrc"
 no_org_calls "handover"

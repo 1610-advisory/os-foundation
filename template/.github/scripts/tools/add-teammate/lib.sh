@@ -1077,6 +1077,43 @@ os_review_command() {
   printf '%s\n' "review-command: ${env} skills/_host/host.sh set-secret OS_REVIEW_KEY${flags} (it asks for the key and does not show it)"
 }
 
+# Held mode: is NAME one of this company's repos? A slug may have a "-" in it (acme
+# and acme-labs in one holder org), so a "<slug>-" prefix is not enough. Only names
+# this folder knows count: <slug>-os, <slug>-library, <slug>-<area> (a folder in
+# areas/ or an area on a people page), <slug>-user-<person> (users/ or a people page).
+# The same rule as host_company_repo in skills/_host/lib.sh.
+os_held_company_repo() {
+  local root=$1 slug=$2 name=$3 rest page a
+  [ -n "$slug" ] && [ -d "$root" ] || return 1
+  case "$name" in
+    "${slug}"-*) ;;
+    *) return 1 ;;
+  esac
+  rest=${name#"${slug}"-}
+  case "$rest" in
+    ""|.*|*[!A-Za-z0-9._-]*) return 1 ;;
+    os|library) return 0 ;;
+    user-*)
+      rest=${rest#user-}
+      [ -n "$rest" ] || return 1
+      [ ! -d "$root/users/$rest" ] || return 0
+      for page in "$root"/people/*.md; do
+        [ -f "$page" ] || continue
+        [ "$(os_fm_get "$page" slug 2>/dev/null || true)" != "$rest" ] || return 0
+      done
+      return 1
+      ;;
+  esac
+  [ ! -d "$root/areas/$rest" ] || return 0
+  for page in "$root"/people/*.md; do
+    [ -f "$page" ] || continue
+    for a in $(os_fm_get "$page" areas 2>/dev/null | tr -d '[]"' | tr ',' ' '); do
+      [ "$a" != "$rest" ] || return 0
+    done
+  done
+  return 1
+}
+
 # Held mode: the company's repos that run the checks (root and areas), one per line.
 os_held_check_repos() {
   local root=$1 slug=$2 a
