@@ -295,10 +295,16 @@ host_held_guard() {
       host_die 1 "held mode: the person is in the holder org for other companies too. Only the holder's owner removes a person from it. Nothing was changed."
       ;;
     cancel-invites)
-      # The org invite list is the holder's, for every company in it. One repo is fine.
+      # The org invite list is the holder's, for every company in it. One repo of this
+      # company is fine.
       if [ -z "${POS2:-}" ]; then
         host_die 1 "held mode: the org invites belong to the holder org. Name a repo. Nothing was changed."
       fi
+      host_held_require_repo "$POS2"
+      ;;
+    grant|revoke|user-access|archive-repo)
+      # The repo is the first name. Another company's repo in the holder org is never touched.
+      host_held_require_repo "${POS1:-}"
       ;;
     set-secret|secret-exists)
       if [ -z "${REPOS:-}" ]; then

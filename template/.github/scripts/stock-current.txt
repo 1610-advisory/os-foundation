@@ -36,8 +36,6 @@
 34f8858c91a3a650ca29ce0b4a266bed9849fa24 skills/sync/CLI.md
 38ce0f252d6b0c4b4eae027927190651129195de skills/add-automation/SKILL.md
 3b0b61505e889307d496a576ae80079b0a3f62a0 skills/sync/SKILL.md
-3b5654cc11bd2e857648e916bebeceb6fdbba379 .github/scripts/tools/host/lib.sh
-3b5654cc11bd2e857648e916bebeceb6fdbba379 skills/_host/lib.sh
 3b59a75c6f9d29153f6579687bafb1eefdaf8d8d .github/scripts/lib.sh
 3bb9ce306e69bb91f4ec1d9324a90f38be91abc3 skills/kernel-cli/SKILL.md
 3d3a7ec60fe556fe1555c4fa1dad6a5e7d2689e5 skills/upgrade/v0/areas/finance/AGENTS.md
@@ -58,6 +56,7 @@
 5444082f2d271717c401208d204995834d80a97b skills/upgrade/v0/areas/apps/AGENTS.md
 558ab05c0a9a8bb062ef4c51823d4d76c3acf7c4 skills/skill-creator/agents/grader.md
 57808ed82b3a2a20a9503ef9d671429988d8a6ee skills/privacy/SKILL.md
+5a73d6db859b28363208103edea92cc08dc3a102 skills/_host/README.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
 5ca8a70109b3e3d8b30feac8fe583459900680b7 skills/suggest/tell.sh
 5ecf6f4de67e2cafde44f0c2b1b7fa5a85b99ee4 skills/nightly-review/review-prompt.md
@@ -69,7 +68,6 @@
 63d25127a287fab14dc74f4342a26cf838d20732 skills/sync/jobs/windows-task.xml
 64a71a8617a210d291725b31178be2dcf1991449 skills/nightly-review/CLI.md
 67b4106a8e3de916724dee9c8d6ddc07497a9a6f skills/add-area/templates/finance/AGENTS.md
-6dcee74c21275b6be6f34c659d4ca6b01faa46b9 skills/_host/README.md
 732bc16ba947f28e0ff90e2a0b47d5d18cd30c01 skills/upgrade/SKILL.md
 753c4327724a15b18eec9341eb5198f572020672 skills/sync/jobs/linux-calendar.timer
 75b7ecd19f39bb6376ec2a76eb62662bc2a70ab2 skills/add-teammate/workspace/drafts/README.md
@@ -99,6 +97,8 @@
 94c064a67faee5aaef9f77ff5f35227ccbcbc915 .github/scripts/tools/host/profile.sh
 94c064a67faee5aaef9f77ff5f35227ccbcbc915 skills/_host/profile.sh
 97ad2ae46c25b094bc9fc89274f1f197c29c5afd skills/sync/jobs/linux-interval.timer
+990ee9f14d3e5d9e1a2edc4f686bc5693d6525c8 .github/scripts/tools/host/lib.sh
+990ee9f14d3e5d9e1a2edc4f686bc5693d6525c8 skills/_host/lib.sh
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9b08784608c5570f05c7d6beef25fefe1f550d19 skills/reports/SKILL.md
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh

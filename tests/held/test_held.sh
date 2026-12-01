@@ -229,6 +229,21 @@ if ! { [ "$rc3" -eq 2 ] && grep -q 'only skills/handover switches it to own' "$w
 fi
 grep -qx 'host_mode: held' "$work/acme/company-profile.md" || team_fail "the profile left held mode"
 no_org_calls "held mode from the environment"
+# A repo named as the first argument is checked the same way.
+for args in "grant acmeb-os holder-x write" "revoke acme-labs-os holder-admin" "user-access acmeb-os holder-admin" \
+  "archive-repo acme-labs-os" "cancel-invites holder-admin acmeb-os"; do
+  set +e
+  # shellcheck disable=SC2086
+  host $args >/dev/null 2>"$work/p.err"
+  rc=$?
+  set -e
+  if ! { [ "$rc" -eq 1 ] && grep -q "is not one of this company's repos" "$work/p.err"; }; then
+    team_fail "held mode: ${args} reached another company's repo: exit $rc $(cat "$work/p.err")"
+  fi
+done
+[ "$(state "s['orgs']['$HOLDER']['repos']['acmeb-os']['collaborators'].get('holder-x')")" = "None" ] || team_fail "a grant reached acmeb-os"
+[ "$(state "s['orgs']['$HOLDER']['repos']['acme-labs-os']['archived']")" = "False" ] || team_fail "acme archived acme-labs-os"
+host user-access acme-os holder-admin >/dev/null || team_fail "held mode: user-access on acme's own repo was refused"
 
 # 3b. add-person in held mode: only a holder person; their page says holder: true, so
 # handover never moves it. Pull requests are stubbed; every other call is the real adapter.

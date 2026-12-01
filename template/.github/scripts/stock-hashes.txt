@@ -457,6 +457,7 @@
 5a124d09c4046aefb6cc6b56efa1ddf24f01b60c skills/privacy/privacy.sh
 5a6bbfe55753bc12a19874500d9854089355cabc skills/sync/CLI.md
 5a7113e72aa64f34bc3ce43b26b853897867a2e4 skills/add-teammate/CLI.md
+5a73d6db859b28363208103edea92cc08dc3a102 skills/_host/README.md
 5aaee4780a6104ff4602ffbfed5d5e5cfb06790f skills/sync/CLI.md
 5b4c92b5660423a69f5b7ed08e3700cb277d6a94 skills/upgrade/SKILL.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
@@ -773,6 +774,8 @@
 9833cc96f6161f63a1085da41fb5d343fc868bfb skills/sync/push.sh
 983b94ebd18c22b59791018fdcea40df4f74ff56 skills/sync/helper.sh
 983c79fe61803327f10466b06eb0767e23391292 skills/add-area/templates/_area/AGENTS.md
+990ee9f14d3e5d9e1a2edc4f686bc5693d6525c8 .github/scripts/tools/host/lib.sh
+990ee9f14d3e5d9e1a2edc4f686bc5693d6525c8 skills/_host/lib.sh
 9937b642837ad6c081c5960980aed0b1dc44b087 skills/add-teammate/team-on.sh
 9942c80aeacc023ee328b753a7a2eab5dbf39b8e .github/scripts/tools/add-teammate/lib.sh
 9942c80aeacc023ee328b753a7a2eab5dbf39b8e skills/add-teammate/lib.sh
