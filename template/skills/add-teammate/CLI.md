@@ -56,7 +56,7 @@ One `key=value` per line. Blank lines and lines starting with `#` are ignored. S
 | `person.<slug>.role` | `admin`, `director`, or `writer`. |
 | `person.<slug>.areas` | Comma list of area slugs. |
 | `person.<slug>.manager` | Optional slug. Used later if this person leaves. |
-| `person.<slug>.holder` | `true`: a person of the holder (held mode). In held mode the admin must be one: the owner on record until handover. Their page gets `holder: true`. |
+| `person.<slug>.holder` | `true`: a person of the holder (held mode). In held mode every person must be one, and the admin is the owner on record until handover. Their page gets `holder: true`. Any other person stops the run with exit 2 before any write: write a company person's page as a note. |
 | `area.<area>.director` | Person slug. Default: the admin. |
 | `review_vendor` | `anthropic`, `openai`, `xai`, or `openrouter`. Optional. |
 | `review_kind` | `second-vendor` or `same-vendor`. Default: `second-vendor` when a vendor is set, otherwise `same-vendor`. |
@@ -249,6 +249,8 @@ Same person steps as `team-on.sh` for one person, on a team that is already on. 
 The people-page commit goes by pull request, because `main` is already protected. It builds the branch in a temporary worktree on `origin/main` (as join does), never over the admin's folder, where notes from a sync push may sit untracked. The director's area branch is built the same way. The admin's folder stays on `main` and gets the new page with the next pull once that pull request merges: a copy left in the folder would go up with the admin's own sync pull request. A second run rebuilds the branch from `origin/main`, replaces it on the host, and opens the pull request if none is open. It turns on auto-merge right after it opens the pull request, before the workspace, like `join`, so the pull request merges by itself when its checks pass (`auto-merge: on`). If the checks are already green, GitHub will not wait: the host merges it at once (`merged: <repo> <n> (its checks were already green)`), or prints `pull request <n> is green: merge it`. If the host refuses, it prints one line that auto-merge is off and what the admin runs. The workspace repo is created the same way, including `CLAUDE.md` when the workspace template has it.
 
 Answers keys: `root` (optional), and one `person.<slug>.*` block. `area.<area>.director` when this person becomes a director.
+
+Held mode (`host_mode: held`): the person must have `person.<slug>.holder=true`, else exit 2 before any write. Their page gets `holder: true`, so handover never moves their page or workspace. Team names have the slug in front, as in `team-on.sh`.
 
 ### Exit codes
 

@@ -195,6 +195,16 @@ fi
 if [ "$OS_HOST_MODE" = "held" ] && [ "$(os_answer_or "person.${ADMIN}.holder" "$ANSWERS" "")" != "true" ]; then
   os_die 2 "host_mode is held: the admin must be the holder's person (person.${ADMIN}.holder=true) until handover"
 fi
+# Held mode: only the holder's people get access until handover. Checked before any write.
+if [ "$OS_HOST_MODE" = "held" ]; then
+  while IFS= read -r s; do
+    [ -n "$s" ] || continue
+    [ "$(os_answer_or "person.${s}.holder" "$ANSWERS" "")" = "true" ] \
+      || os_die 2 "host_mode is held: only a holder person gets access until handover (person.${s}.holder=true). Write a company person's page as a note instead."
+  done << EOF
+$(os_person_slugs "$ANSWERS")
+EOF
+fi
 
 ADMIN_GH=$(os_answer_or "person.${ADMIN}.github" "$ANSWERS" "")
 [ -n "$ADMIN_GH" ] || os_die 2 "admin github username is required"

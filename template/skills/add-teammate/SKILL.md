@@ -31,7 +31,7 @@ For each part: ask one question at a time, with a suggested answer. Write the an
 6. **Area directors.** Who approves each area's rules changes? Suggest the admin.
 7. **Nightly check engine.** Which AI does the admin use most? Suggest its headless command with a small model, for example `claude -p --model haiku`.
 8. **Own org.** GitHub only. Does the org hold any repos that are not this company's? Yes: put `org_own=no` in the answers. Then setup never changes the org settings.
-9. **Held mode only.** The admin is the advisor firm's owner: `role=admin` and `holder=true` (the owner on record until handover). The company's own people are not added yet. Their people pages may be written as notes.
+9. **Held mode only.** The admin is the advisor firm's owner: `role=admin` and `holder=true` (the owner on record until handover). Each other person is also the advisor firm's, with `holder=true`. The company's own people are not added yet. Their people pages may be written as notes.
 
 ### A3. The review key
 
@@ -87,7 +87,7 @@ Then show the **hand-off message** the script printed for each teammate. The adm
 
 ### A6. Add one more person later
 
-Ask A2 items 5 and 6 for the new person. First run the sweep (A4 step 0) for them, show the admin, and wait for a clear yes. Then run `skills/add-teammate/add-person.sh --answers <file>`. Their people page goes in by pull request. It waits for the admin's `/approve` (it changes the company root): tell the admin in plain words, and never type `/approve` yourself. Show the hand-off message. If it printed an `invite:` line (GitHub, a person outside the org), tell the admin: the person accepts the org invite before they join.
+Ask A2 items 5 and 6 for the new person. Held mode: only a person of the advisor firm, with `holder=true` (A2 item 9). First run the sweep (A4 step 0) for them, show the admin, and wait for a clear yes. Then run `skills/add-teammate/add-person.sh --answers <file>`. Their people page goes in by pull request. It waits for the admin's `/approve` (it changes the company root): tell the admin in plain words, and never type `/approve` yourself. Show the hand-off message. If it printed an `invite:` line (GitHub, a person outside the org), tell the admin: the person accepts the org invite before they join.
 
 If `library/.git` exists on this computer: a new admin gets `skills/_host/host.sh grant {{COMPANY_SLUG}}-library <login> admin`. Anyone else gets the access gate from `library/README.md`: `skills/_host/host.sh user-access {{COMPANY_SLUG}}-library <login>` must print exactly `{"access":"none"}`. If it prints anything else, or fails, stop and tell the admin. Push nothing to the library until it passes.
 

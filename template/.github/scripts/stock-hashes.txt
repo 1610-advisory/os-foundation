@@ -702,6 +702,7 @@
 8c1f5a0915ff8626cfd7b193a24eda9084d9e8f7 skills/add-teammate/add-person.sh
 8cdb5bf44396d4d28b56368c4207bc76fbc9447b skills/_host/README.md
 8ce534bca2974684281be7965678df4be99a5e60 skills/sync/push-check.md
+8cf9775c52a4d094d30bfbdd1b373f9bf07afbe0 skills/add-teammate/team-on.sh
 8d11b8cceed05ab113121d88690713deb0dbe056 skills/remote-setup/SKILL.md
 8d142f7e09245f136b90c32a2dfc1ae4342cba16 .github/scripts/tools-release
 8d83552eb46d3f66264d6269d90d9e1108c008df .github/scripts/tools/secret-scan.sh
@@ -775,6 +776,7 @@
 9c2038aeeed4bfa3169c4da2e9dff22fb3f74144 skills/_host/github.sh
 9c71b2a22bcfc9d628da27171fc9d5e642a32f34 skills/upgrade/CLI.md
 9c94d146a9d7faef865038a8e49e10703677ba47 skills/undo-run/undo-run.sh
+9cabe1eef4022b0fe0c829d2de1e0c5753a23f27 skills/add-teammate/SKILL.md
 9cd3a5b6407cb8e25357826914f54a1747ff6af6 skills/upgrade/upgrade.sh
 9d2a8650d28a36a47820368464a81044d8e1c64c skills/orchestrator/SKILL.md
 9d39fe1fc7f03a7de8912e06673fce74cbbdf54d skills/add-teammate/SKILL.md
@@ -789,6 +791,7 @@
 9f0c35ec123909da8d50fff421bbcdc5eac6070a skills/add-automation/git-credential-os-automation
 9f2803cbf187d5a2792bdd5790d0681287e7f15f skills/add-teammate/join.sh
 9f982256f92c91fcc67b518171173b41229aa506 skills/sync/sync.ps1
+9fdfa3aff1b512daad320e4faa93565eb29c6f1b skills/add-teammate/CLI.md
 a02fae685a63bcfd40fa07c10bf2d3153a08f946 skills/sync/CLI.md
 a04f7c78bc309ff992ee7a69dda3b4b7080487ce skills/sync/CLI.md
 a0a87e9786c85f1bd21cc37b2459159ac6db0c65 skills/nightly-review/SKILL.md
@@ -917,6 +920,7 @@ be16187d98c2a943d9f693ba71018979ff1108be skills/upgrade/upgrade.sh
 be447e1bef301e32f35bb547bd88eaf25e74e557 skills/nightly-review/lib.sh
 be7c5a45f0c46268cd25bbd69eddcab048f7f74c skills/upgrade/CLI.md
 bed4d7776b04a9017fbac52980b4c6c9e2964ebe .github/scripts/tools-release
+bf3e05d38e58f9692ea0ba10f0356faf7d47aaea skills/add-teammate/add-person.sh
 bf87db2bfce064bf7d3d23b115bf46c97e95aee8 skills/remove-teammate/CLI.md
 c027394f3469e83444d9997d72e286db0ac2372f skills/add-area/templates/apps/AGENTS.md
 c02940f7c5be014aa16439aa6db434a817c02ae7 skills/upgrade/upgrade.sh

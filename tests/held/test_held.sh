@@ -145,6 +145,7 @@ no_org_calls "team-on acmeb"
 (
   # shellcheck disable=SC1091
   . "$root/template/skills/add-teammate/lib.sh"
+  # shellcheck disable=SC2034  # read by os_team_names in lib.sh
   OS_HOST_MODE=held
   os_team_names acme
   [ "$(os_team_company) $(os_team_area finance)" = "acme-company acme-area-finance" ] || team_fail "held names: $(os_team_company)"
@@ -179,6 +180,56 @@ host secret-exists OS_REVIEW_KEY --repo acme-os --repo acme-marketing > "$work/e
 [ "$(state "s['orgs']['$HOLDER']['secrets']")" = "[]" ] || team_fail "a secret reached the holder org"
 grep -q 'k-123' "$FAKE_GH_DIR/gh.log" && team_fail "the key is in the gh argv log"
 no_org_calls "set-secret"
+
+# 3b. add-person in held mode: only a holder person; their page says holder: true, so
+# handover never moves it. Pull requests are stubbed; every other call is the real adapter.
+cat > "$work/bin/host-stub.sh" << EOF
+#!/bin/bash
+case "\$1" in
+  open-pr) printf '%s\n' '{"number":7,"url":"http://example.test/7"}'; exit 0 ;;
+  auto-merge|auto-merge-off|close-pr|pr-comment) printf '%s\n' '{"ok":true}'; exit 0 ;;
+esac
+exec bash "$work/acme/skills/_host/host.sh" "\$@"
+EOF
+chmod 700 "$work/bin/host-stub.sh"
+add_person() {
+  set +e
+  (cd "$work/acme" && OS_HOST_SH="$work/bin/host-stub.sh" bash skills/add-teammate/add-person.sh --answers "$1") >"$work/ap.out" 2>"$work/ap.err"
+  aprc=$?
+  set -e
+}
+cat > "$work/cy.answers" << EOF
+root=$work/acme
+person.cy.name=Cy Company
+person.cy.github=acme-cy
+person.cy.role=writer
+person.cy.areas=marketing
+EOF
+add_person "$work/cy.answers"
+if ! { [ "$aprc" -eq 2 ] && grep -q 'only a holder person gets access until handover' "$work/ap.err"; }; then
+  team_fail "add-person took a company person in held mode: exit $aprc $(cat "$work/ap.err")"
+fi
+[ "$(state "'acme-user-cy' in s['orgs']['$HOLDER']['repos']")" = "False" ] || team_fail "add-person made a workspace for a refused person"
+cat > "$work/kim.answers" << EOF
+root=$work/acme
+person.kim.name=Kim Holder
+person.kim.github=holder-kim
+person.kim.role=writer
+person.kim.holder=true
+person.kim.areas=marketing
+EOF
+add_person "$work/kim.answers"
+[ "$aprc" -eq 0 ] || team_fail "add-person kim exit $aprc: $(cat "$work/ap.err") $(tail -5 "$work/ap.out")"
+no_org_calls "add-person"
+git -C "$work/acme" fetch -q origin
+git -C "$work/acme" show "origin/rules/hal/add-kim:people/Kim Holder.md" | grep -qx 'holder: true' \
+  || team_fail "add-person: kim's page has no holder: true"
+[ "$(state "sorted(s['orgs']['$HOLDER']['teams'])")" = "['acme-area-marketing', 'acme-company', 'acmeb-area-marketing', 'acmeb-company']" ] \
+  || team_fail "add-person teams: $(state "sorted(s['orgs']['$HOLDER']['teams'])")"
+[ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acme-area-marketing']['members']")" = "True" ] || team_fail "kim is not on acme-area-marketing"
+[ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acmeb-area-marketing']['members']")" = "False" ] || team_fail "kim reached the other company's team"
+git -C "$work/acme" merge -q --ff-only origin/rules/hal/add-kim
+git -C "$work/acme" push -q origin main
 
 # 4. Lint in held mode.
 lint_held() {
