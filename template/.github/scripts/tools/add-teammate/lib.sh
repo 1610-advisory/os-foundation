@@ -1129,7 +1129,9 @@ os_review_command() {
 # areas/ or an area on a people page), <slug>-user-<person> (users/ or a people page).
 # The same rule as host_company_repo in skills/_host/lib.sh.
 os_held_company_repo() {
-  local root=$1 slug=$2 name=$3 rest page a
+  local root=$1 slug name rest page a d
+  slug=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
+  name=$(printf '%s' "$3" | tr '[:upper:]' '[:lower:]')
   [ -n "$slug" ] && [ -d "$root" ] || return 1
   ! os_held_slug_bad "$slug" >/dev/null || return 1
   case "$name" in
@@ -1138,24 +1140,30 @@ os_held_company_repo() {
   esac
   rest=${name#"${slug}"-}
   case "$rest" in
-    ""|.*|*[!A-Za-z0-9._-]*) return 1 ;;
+    ""|.*|*[!a-z0-9._-]*) return 1 ;;
     os|library) return 0 ;;
     user-*)
       rest=${rest#user-}
       [ -n "$rest" ] || return 1
-      [ ! -d "$root/users/$rest" ] || return 0
+      for d in "$root"/users/*; do
+        [ -d "$d" ] || continue
+        [ "$(basename "$d" | tr '[:upper:]' '[:lower:]')" != "$rest" ] || return 0
+      done
       for page in "$root"/people/*.md; do
         [ -f "$page" ] || continue
-        [ "$(os_fm_get "$page" slug 2>/dev/null || true)" != "$rest" ] || return 0
+        [ "$(os_fm_get "$page" slug 2>/dev/null | tr '[:upper:]' '[:lower:]' || true)" != "$rest" ] || return 0
       done
       return 1
       ;;
   esac
   ! os_area_name_bad "$rest" held >/dev/null || return 1
-  [ ! -d "$root/areas/$rest" ] || return 0
+  for d in "$root"/areas/*; do
+    [ -d "$d" ] || continue
+    [ "$(basename "$d" | tr '[:upper:]' '[:lower:]')" != "$rest" ] || return 0
+  done
   for page in "$root"/people/*.md; do
     [ -f "$page" ] || continue
-    for a in $(os_fm_get "$page" areas 2>/dev/null | tr -d '[]"' | tr ',' ' '); do
+    for a in $(os_fm_get "$page" areas 2>/dev/null | tr -d '[]"' | tr ',' ' ' | tr '[:upper:]' '[:lower:]'); do
       [ "$a" != "$rest" ] || return 0
     done
   done

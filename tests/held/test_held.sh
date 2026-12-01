@@ -329,6 +329,25 @@ if tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E -q 'acme-labs|--meth
 fi
 no_org_calls "held verb table"
 host team-repos acme-company >/dev/null || team_fail "held mode: team-repos on acme's own team was refused"
+# GitHub repo and team names do not care about case: ACME-OS is acme-os, and
+# ACME-LABS-OS is still the other company's repo.
+for args in "repo-access ACME-OS" "protect Acme-Marketing" "team-repos ACME-Company" "user-access acme-USER-hal holder-admin"; do
+  # shellcheck disable=SC2086
+  HOST_DRY_RUN=1 host $args >/dev/null 2>"$work/c.err" || team_fail "held mode: ${args} was refused: $(cat "$work/c.err")"
+done
+for args in "repo-access ACME-LABS-OS" "protect Acme-Labs-Os" "team-repos ACME-LABS-COMPANY" "repo-access ACME-labs-marketing"; do
+  set +e
+  # shellcheck disable=SC2086
+  HOST_DRY_RUN=1 host $args >/dev/null 2>"$work/c.err"
+  rc=$?
+  set -e
+  if ! { [ "$rc" -eq 1 ] && grep -q 'held mode: ' "$work/c.err"; }; then
+    team_fail "held mode: ${args} was taken as acme's: exit $rc $(cat "$work/c.err")"
+  fi
+done
+# shellcheck disable=SC1091
+(. "$work/acme/skills/add-teammate/lib.sh"; os_held_company_repo "$work/acme" acme ACME-Marketing && ! os_held_company_repo "$work/acme" ACME Acme-Labs-OS) \
+  || team_fail "os_held_company_repo: names in another case"
 
 # 3b. add-person in held mode: only a holder person; their page says holder: true, so
 # handover never moves it. Pull requests are stubbed; every other call is the real adapter.

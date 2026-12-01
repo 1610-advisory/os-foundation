@@ -37,11 +37,11 @@
 3b0b61505e889307d496a576ae80079b0a3f62a0 skills/sync/SKILL.md
 3b59a75c6f9d29153f6579687bafb1eefdaf8d8d .github/scripts/lib.sh
 3bb9ce306e69bb91f4ec1d9324a90f38be91abc3 skills/kernel-cli/SKILL.md
+3ce58860c88983ed0ecd0b559f23a4a2c14a3dd9 .github/scripts/tools/add-teammate/lib.sh
+3ce58860c88983ed0ecd0b559f23a4a2c14a3dd9 skills/add-teammate/lib.sh
 3d3a7ec60fe556fe1555c4fa1dad6a5e7d2689e5 skills/upgrade/v0/areas/finance/AGENTS.md
 3e66e8c105be9bab9f0e9c61f0d1482619401580 skills/skill-creator/scripts/aggregate_benchmark.py
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/upgrade/v0/areas/_area/CLAUDE.md
-4458d4e51c6ef9f6e34474b199d58f331753319c .github/scripts/tools/host/lib.sh
-4458d4e51c6ef9f6e34474b199d58f331753319c skills/_host/lib.sh
 456e6990a7c0b1d1eb90efe11c455eddb31b591e skills/nightly-review/lib.sh
 459b2e9e879109b02eaa81e8fdf61d38e155b664 .github/scripts/owner-gate.sh
 463490a499d07d11fe1e9b7293dc7e11583c833a skills/add-automation/add-automation.sh
@@ -51,6 +51,8 @@
 4f3b31bf41ae59a696da8a5c87c0c2ad0ae24073 skills/remove-leak/SKILL.md
 4f674302a9901b195fe58ef9135f4f0618ce8e71 skills/add-teammate/sweep.sh
 4f881c52d1f72f4cfb720e339e2d35c3058d01a9 skills/skill-creator/LICENSE.txt
+50ee80321d8d8f6c5ccb6e15f42d5ca268b5a748 .github/scripts/tools/host/lib.sh
+50ee80321d8d8f6c5ccb6e15f42d5ca268b5a748 skills/_host/lib.sh
 518412511eaa108a82d0c3988c35146ff10ec037 skills/sync/jobs.sh
 51b6a07dd57174197a937034b7eecebd5768ff8a skills/skill-creator/scripts/utils.py
 53dc991b44933048031a2d7070f3127be4993c8b skills/sync/collect.sh
@@ -58,6 +60,7 @@
 558ab05c0a9a8bb062ef4c51823d4d76c3acf7c4 skills/skill-creator/agents/grader.md
 57808ed82b3a2a20a9503ef9d671429988d8a6ee skills/privacy/SKILL.md
 5837ccdec70a0a43951893806d1bc1b9c85e5c4b skills/remove-teammate/CLI.md
+5aa6271fce6bea94ae28859bcf84909cece59e90 skills/_host/README.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
 5ca8a70109b3e3d8b30feac8fe583459900680b7 skills/suggest/tell.sh
 5ecf6f4de67e2cafde44f0c2b1b7fa5a85b99ee4 skills/nightly-review/review-prompt.md
@@ -101,7 +104,6 @@
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9b08784608c5570f05c7d6beef25fefe1f550d19 skills/reports/SKILL.md
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh
-9b76299b77c1320ae4e420cd86f01a4e3f169f4a skills/_host/README.md
 9d2a8650d28a36a47820368464a81044d8e1c64c skills/orchestrator/SKILL.md
 9dc47430bc0620bbbbc5da082af988ba0e1b175b skills/undo-run/CLI.md
 9ec1abfba7ebefcbec529d62640c9709fb1fa1a1 skills/skill-creator/SKILL.md
@@ -144,8 +146,6 @@ d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh
 d788c08c1adb3ce89a3791d5cb17fbfec704018d .github/scripts/tools/lint.sh
 d94f97f52ee36eecb35937f982104a57ec21098b skills/add-area/templates/_area/datasets.md
 dbf0207afdaeab5cf39ae56e8ecd02e27501e084 skills/skill-creator/eval-viewer/generate_review.py
-e2eeb64fa947269e6137c2fff8fa54ca3aa21cfc .github/scripts/tools/add-teammate/lib.sh
-e2eeb64fa947269e6137c2fff8fa54ca3aa21cfc skills/add-teammate/lib.sh
 e35986600c0803937991233fa382bf45517329fc skills/ingest/SKILL.md
 e569eb49d95ec7a79aab8b6640e4b12294b69943 skills/upgrade/root-router.sh
 e58c70bea39d5b252a1e819f242bbdcdf20e8b87 skills/skill-creator/scripts/run_eval.py

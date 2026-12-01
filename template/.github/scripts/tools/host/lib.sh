@@ -368,29 +368,36 @@ host_held_guard() {
 # the names this company folder knows count: <slug>-os, <slug>-library,
 # <slug>-<area> for a folder in areas/ or an area on a people page, and
 # <slug>-user-<person> for a folder in users/ or a people page.
+# GitHub repo names do not care about case (ACME-OS is acme-os), so each name is
+# compared in lower case, and folder names are read from the list, not by a path test.
 host_company_repo() {
-  local name=$1 root=${OS_ROOT:-} rest page line
-  [ -n "${OS_SLUG:-}" ] || return 1
-  case "$OS_SLUG" in
+  local name slug root=${OS_ROOT:-} rest page line d
+  name=$(host_lc "$1")
+  slug=$(host_lc "${OS_SLUG:-}")
+  [ -n "$slug" ] || return 1
+  case "$slug" in
     *-user|*-user-*) return 1 ;;
   esac
   [ -n "$root" ] && [ -d "$root" ] || return 1
   case "$name" in
-    "${OS_SLUG}"-*) ;;
+    "${slug}"-*) ;;
     *) return 1 ;;
   esac
-  rest=${name#"${OS_SLUG}"-}
+  rest=${name#"${slug}"-}
   case "$rest" in
-    ""|.*|*[!A-Za-z0-9._-]*) return 1 ;;
+    ""|.*|*[!a-z0-9._-]*) return 1 ;;
     os|library) return 0 ;;
     user-*)
       rest=${rest#user-}
       [ -n "$rest" ] || return 1
-      [ ! -d "$root/users/$rest" ] || return 0
+      for d in "$root"/users/*; do
+        [ -d "$d" ] || continue
+        [ "$(host_lc "$(basename "$d")")" != "$rest" ] || return 0
+      done
       for page in "$root"/people/*.md; do
         [ -f "$page" ] || continue
         line=$(sed -n 's/^slug:[[:space:]]*//p' "$page" | head -n 1 | tr -d "\"'" | tr -d '[:space:]')
-        [ "$line" != "$rest" ] || return 0
+        [ "$(host_lc "$line")" != "$rest" ] || return 0
       done
       return 1
       ;;
@@ -399,25 +406,33 @@ host_company_repo() {
 }
 
 # Held mode: is <area> one of this company's areas? A folder in areas/, or an area on
-# a people page.
+# a people page. In lower case, as host_company_repo.
 host_company_area() {
-  local area=$1 root=${OS_ROOT:-} page line a
+  local area root=${OS_ROOT:-} page line a d
+  area=$(host_lc "$1")
   [ -n "$root" ] && [ -d "$root" ] || return 1
   case "$area" in
-    ""|.*|*[!A-Za-z0-9._-]*) return 1 ;;
+    ""|.*|*[!a-z0-9._-]*) return 1 ;;
     # Reserved: a name with a "-" could be another company's repo or team (acme area
     # labs-os is acme-labs-os). "company" is the company team. Same rule as add-teammate.
     *-*|os|library|company) return 1 ;;
   esac
-  [ ! -d "$root/areas/$area" ] || return 0
+  for d in "$root"/areas/*; do
+    [ -d "$d" ] || continue
+    [ "$(host_lc "$(basename "$d")")" != "$area" ] || return 0
+  done
   for page in "$root"/people/*.md; do
     [ -f "$page" ] || continue
     line=$(sed -n 's/^areas:[[:space:]]*//p' "$page" | head -n 1 | tr -d "[]\"'")
     for a in $(printf '%s' "$line" | tr ',' ' '); do
-      [ "$a" != "$area" ] || return 0
+      [ "$(host_lc "$a")" != "$area" ] || return 0
     done
   done
   return 1
+}
+
+host_lc() {
+  printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
 }
 
 # Held mode: stop unless <name> is one of this company's repos. Nothing is sent before.
@@ -433,13 +448,15 @@ host_held_require_repo() {
 # Held mode: is <team> one of this company's teams? <slug>-company, or
 # <slug>-area-<area> for an area that host_company_area knows.
 host_company_team() {
-  local name=$1 rest
-  [ -n "${OS_SLUG:-}" ] || return 1
+  local name slug rest
+  name=$(host_lc "$1")
+  slug=$(host_lc "${OS_SLUG:-}")
+  [ -n "$slug" ] || return 1
   case "$name" in
-    "${OS_SLUG}"-*) ;;
+    "${slug}"-*) ;;
     *) return 1 ;;
   esac
-  rest=${name#"${OS_SLUG}"-}
+  rest=${name#"${slug}"-}
   case "$rest" in
     company) return 0 ;;
     area-*) host_company_area "${rest#area-}" ;;

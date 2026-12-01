@@ -323,6 +323,8 @@
 3c4607f1a3ffc829d45c6536a0cfce5a83611219 skills/add-area/SKILL.md
 3c5bf7f4fd9d9d71a367e487c1a5f192499a24b0 skills/add-teammate/add-person.sh
 3cb02b0951956c3f074a77f51b12cffdcb82272b skills/remove-teammate/SKILL.md
+3ce58860c88983ed0ecd0b559f23a4a2c14a3dd9 .github/scripts/tools/add-teammate/lib.sh
+3ce58860c88983ed0ecd0b559f23a4a2c14a3dd9 skills/add-teammate/lib.sh
 3d3a5cddd84f2cc5daacc226458a4593f43dc206 skills/upgrade/CLI.md
 3d3a7ec60fe556fe1555c4fa1dad6a5e7d2689e5 skills/add-area/templates/finance/AGENTS.md
 3d3a7ec60fe556fe1555c4fa1dad6a5e7d2689e5 skills/upgrade/v0/areas/finance/AGENTS.md
@@ -414,6 +416,8 @@
 508efbf8c018689fe678e43be12664d30fc2bc83 skills/remove-teammate/CLI.md
 50d5f541abf333d4fa16b9c0198705ecc305167b skills/suggest/SKILL.md
 50e81be4f4be987aaa62bb36ffbb31874f9b9de7 skills/_host/README.md
+50ee80321d8d8f6c5ccb6e15f42d5ca268b5a748 .github/scripts/tools/host/lib.sh
+50ee80321d8d8f6c5ccb6e15f42d5ca268b5a748 skills/_host/lib.sh
 514bf03b082e8ee7e7b6690db01555cc13231c09 skills/upgrade/upgrade.sh
 5158de74edbe30e1b08ce27deaf2a3c969d8ad74 skills/remove-leak/SKILL.md
 516d8b5b479a2b74c97e7b6b29887152671f996b skills/remove-leak/SKILL.md
@@ -468,6 +472,7 @@
 5a6bbfe55753bc12a19874500d9854089355cabc skills/sync/CLI.md
 5a7113e72aa64f34bc3ce43b26b853897867a2e4 skills/add-teammate/CLI.md
 5a73d6db859b28363208103edea92cc08dc3a102 skills/_host/README.md
+5aa6271fce6bea94ae28859bcf84909cece59e90 skills/_host/README.md
 5aaee4780a6104ff4602ffbfed5d5e5cfb06790f skills/sync/CLI.md
 5b4c92b5660423a69f5b7ed08e3700cb277d6a94 skills/upgrade/SKILL.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
