@@ -155,6 +155,8 @@
 1d1c08180ad40f4e0abc75e247c5f87e1fd0915b .github/scripts/checkout.sh
 1d3e372c2b8ce6aaa5122deb2e3ac3a5fe1beeb8 skills/add-teammate/workspace/AGENTS.md
 1dbad70c8b023bd56bf9ddaa0ea794610486166a .github/scripts/model-review.sh
+1ddd381ccdb434f2f321d47a9ec9adee783580c4 .github/scripts/tools/add-teammate/lib.sh
+1ddd381ccdb434f2f321d47a9ec9adee783580c4 skills/add-teammate/lib.sh
 1e095e7c0d0d4a84c3604fcd88082fbdff114557 skills/add-area/templates/_area/AGENTS.md
 1e1b150e11f701961262c43d9a46e159b872c22c skills/lint/lint.sh
 1e884afad90bdd0c11e30a56a96912d6324fdb94 .github/scripts/tools-release
@@ -306,6 +308,8 @@
 3acb83e7081b80171e418a9f840fb791da784d86 skills/add-bot/add-bot.sh
 3b0b61505e889307d496a576ae80079b0a3f62a0 skills/sync/SKILL.md
 3b1ff3c15356d0763d1c7396b17c12b653b515a7 skills/add-area/templates/_area/AGENTS.md
+3b5654cc11bd2e857648e916bebeceb6fdbba379 .github/scripts/tools/host/lib.sh
+3b5654cc11bd2e857648e916bebeceb6fdbba379 skills/_host/lib.sh
 3b59a75c6f9d29153f6579687bafb1eefdaf8d8d .github/scripts/lib.sh
 3b916f61e26c8203f3ca37874a4802fb25bf7f90 skills/sync/SKILL.md
 3bb9ce306e69bb91f4ec1d9324a90f38be91abc3 skills/kernel-cli/SKILL.md
@@ -560,6 +564,7 @@
 6da010297ab5724c0a36e632ff45e2fecf9c794f skills/add-bot/templates/BOT.md
 6dc203c10dcc1f768665ac2b96235db9c9a3cef1 .github/scripts/tools/add-teammate/lib.sh
 6dc203c10dcc1f768665ac2b96235db9c9a3cef1 skills/add-teammate/lib.sh
+6dcee74c21275b6be6f34c659d4ca6b01faa46b9 skills/_host/README.md
 6e5567827e0abbfadf43da20bef5c3c5d8c89705 skills/sync/lib.sh
 6e590975b5bc7673b8431959d0a72ae2eba12171 skills/add-area/templates/finance/AGENTS.md
 6f1da741c8263a479f349ca7923ce02e9aa6ba92 skills/reports/CLI.md
@@ -1070,6 +1075,7 @@ d9e2aba18ffcce870cf36707cab4e9774f78c2ab skills/sync/CLI.md
 da4485c5962fe1ab966054403b14e025273661ea .github/scripts/run-checks.sh
 da5e3af3403eb09a13fdaa236eb287465fe52ff4 skills/add-area/templates/apps/AGENTS.md
 da774305122fee0a951c18993bcc78034e007e7e skills/upgrade/CLI.md
+da7a45dcbb86f7bc666f417381e4af47b7633d68 skills/add-teammate/CLI.md
 da7e71384c885275a7ae0371f3721bc1613dd5df skills/upgrade/CLI.md
 da811bfc4928d1e4ee3f1613704de6ec890aee6e skills/undo-run/undo-run.sh
 db25807f38fbf75d2eaada5c76e0939b45c062d6 skills/add-teammate/join.sh

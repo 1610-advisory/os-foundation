@@ -561,11 +561,17 @@ os_area_name_ok() {
 # one org never share a team. A v1 company whose plain team "company" already grants its
 # repo keeps the plain names. Call os_team_names <slug> once, before the names are used.
 OS_TEAM_PREFIX=""
-# own or held. OS_HOST_MODE wins, then host_mode in OS_PROFILE. Default own.
+# own or held. host_mode: held in OS_PROFILE always wins: OS_HOST_MODE can turn held
+# mode on, never off. Else OS_HOST_MODE, then the profile. Default own.
 os_host_mode() {
-  local mode=${OS_HOST_MODE:-}
-  if [ -z "$mode" ] && [ -n "${OS_PROFILE:-}" ] && [ -f "${OS_PROFILE}" ]; then
-    mode=$(os_fm_get "$OS_PROFILE" host_mode 2>/dev/null || true)
+  local mode="" file=""
+  if [ -n "${OS_PROFILE:-}" ] && [ -f "${OS_PROFILE}" ]; then
+    file=$(os_fm_get "$OS_PROFILE" host_mode 2>/dev/null || true)
+  fi
+  if [ "$file" = "held" ]; then
+    mode=held
+  else
+    mode=${OS_HOST_MODE:-$file}
   fi
   printf '%s\n' "${mode:-own}"
 }
@@ -1133,6 +1139,10 @@ EOF
 os_held_settings() {
   local answers=$1 profile=$2 mode holder
   mode=$(os_answer_or host_mode "$answers" "")
+  # held in the profile is switched off only by handover (a fresh copy in the own org).
+  if [ "$(os_fm_get "$profile" host_mode 2>/dev/null || true)" = "held" ] && [ -n "$mode" ] && [ "$mode" != "held" ]; then
+    os_die 2 "host_mode is held in company-profile.md: only skills/handover switches it to own"
+  fi
   [ -n "$mode" ] || mode=$(os_fm_get "$profile" host_mode 2>/dev/null || true)
   mode=${mode:-own}
   case "$mode" in

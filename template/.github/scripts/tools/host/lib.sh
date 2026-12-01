@@ -250,12 +250,19 @@ host_load_context() {
     OS_SLUG=$val
   fi
   # Held mode (v1.1): the repos sit in an advisor firm's org (the holder) until handover.
-  if [ -z "${OS_HOST_MODE:-}" ]; then
-    val=""
-    if [ -n "$file" ]; then
-      val=$(host_profile_raw "$file" host_mode 2>/dev/null) || true
-    fi
+  # held in the profile always wins: OS_HOST_MODE can turn held mode on, never off.
+  val=""
+  if [ -n "$file" ]; then
+    val=$(host_profile_raw "$file" host_mode 2>/dev/null) || true
+  fi
+  if [ "$val" = "held" ]; then
+    OS_HOST_MODE=held
+  elif [ -z "${OS_HOST_MODE:-}" ]; then
     OS_HOST_MODE=${val:-own}
+  fi
+  # Every held check needs the slug. Never go on without it.
+  if [ "$OS_HOST_MODE" = "held" ] && [ -z "${OS_SLUG:-}" ]; then
+    host_die 1 "held mode: company_slug is not set (company-profile.md or OS_SLUG). Nothing was changed."
   fi
 
   OS_HOST_URL=${OS_HOST_URL%/}

@@ -204,6 +204,31 @@ if ! { [ "$rc" -eq 1 ] && grep -q "held mode: repo acme-labs-os is not one of th
   team_fail "acme took the key for acme-labs-os: exit $rc $(cat "$work/dl.err")"
 fi
 [ "$(state "s['orgs']['$HOLDER']['repos']['acme-labs-os']['secrets']")" = "[]" ] || team_fail "a key reached acme-labs-os"
+# The environment never turns held mode off, and held mode never goes on with no slug.
+set +e
+OS_HOST_MODE=own host org-lock >/dev/null 2>"$work/e1.err"
+rc1=$?
+OS_SLUG="" host secret-exists OS_REVIEW_KEY --repo acmeb-os >/dev/null 2>"$work/e2.err"
+rc2=$?
+set -e
+if ! { [ "$rc1" -eq 1 ] && grep -q 'held mode: the org settings belong to the holder org' "$work/e1.err"; }; then
+  team_fail "OS_HOST_MODE=own turned held mode off: exit $rc1 $(cat "$work/e1.err")"
+fi
+if ! { [ "$rc2" -eq 1 ] && grep -q 'held mode: company_slug is not set' "$work/e2.err"; }; then
+  team_fail "held mode with no slug went on: exit $rc2 $(cat "$work/e2.err")"
+fi
+[ "$(OS_HOST_MODE=own OS_PROFILE="$work/acme/company-profile.md" bash -c '. "$1"; os_host_mode' _ "$work/acme/skills/add-teammate/lib.sh")" = "held" ] \
+  || team_fail "os_host_mode: OS_HOST_MODE=own turned held mode off"
+sed 's/^host_mode=held$/host_mode=own/' "$(answers acme)" > "$work/acme-own.answers"
+set +e
+bash "$work/acme/skills/add-teammate/team-on.sh" --answers "$work/acme-own.answers" >/dev/null 2>"$work/e3.err"
+rc3=$?
+set -e
+if ! { [ "$rc3" -eq 2 ] && grep -q 'only skills/handover switches it to own' "$work/e3.err"; }; then
+  team_fail "team-on switched held mode off: exit $rc3 $(cat "$work/e3.err")"
+fi
+grep -qx 'host_mode: held' "$work/acme/company-profile.md" || team_fail "the profile left held mode"
+no_org_calls "held mode from the environment"
 
 # 3b. add-person in held mode: only a holder person; their page says holder: true, so
 # handover never moves it. Pull requests are stubbed; every other call is the real adapter.

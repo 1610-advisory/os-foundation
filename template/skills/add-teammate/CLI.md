@@ -46,7 +46,7 @@ One `key=value` per line. Blank lines and lines starting with `#` are ignored. S
 | `runner` | `runs-on` label. Default `ubuntu-latest`. |
 | `admin_slug` | Person slug of the admin. Default: the first `role=admin`. |
 | `company_slug` | Used only when `company-profile.md` still has a placeholder slug. |
-| `host_mode` | `own` (default) or `held`. `held`: the repos sit in an advisor firm's org (the holder) until handover. Default: `host_mode` in `company-profile.md`, else `own`. |
+| `host_mode` | `own` (default) or `held`. `held`: the repos sit in an advisor firm's org (the holder) until handover. Default: `host_mode` in `company-profile.md`, else `own`. When the profile says `held`, only `held` is accepted (exit 2): only handover switches it to `own`. |
 | `holder_org` | `held` only, and required there: the holder's org. `org` must be the same, or empty (then it is `holder_org`). |
 | `org_own` | `no`: the org also holds repos that are not this company's. team-on then never changes the org settings. It prints the settings link. Default: empty. |
 | `company_name` | Used in the hand-off and the workspace fill. Default: the profile heading. |
