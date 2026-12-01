@@ -32,6 +32,7 @@
 33c6267104c2b6decfea9d3cb236f8616d66da8d .github/scripts/tools/host/github.sh
 33c6267104c2b6decfea9d3cb236f8616d66da8d skills/_host/github.sh
 34f8858c91a3a650ca29ce0b4a266bed9849fa24 skills/sync/CLI.md
+37bbba0d5864cc76bc9c0551bfb04ebe79bad696 skills/add-teammate/SKILL.md
 38ce0f252d6b0c4b4eae027927190651129195de skills/add-automation/SKILL.md
 3b0b61505e889307d496a576ae80079b0a3f62a0 skills/sync/SKILL.md
 3b59a75c6f9d29153f6579687bafb1eefdaf8d8d .github/scripts/lib.sh
@@ -102,7 +103,6 @@
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9b08784608c5570f05c7d6beef25fefe1f550d19 skills/reports/SKILL.md
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh
-9cabe1eef4022b0fe0c829d2de1e0c5753a23f27 skills/add-teammate/SKILL.md
 9d2a8650d28a36a47820368464a81044d8e1c64c skills/orchestrator/SKILL.md
 9dc47430bc0620bbbbc5da082af988ba0e1b175b skills/undo-run/CLI.md
 9ec1abfba7ebefcbec529d62640c9709fb1fa1a1 skills/skill-creator/SKILL.md

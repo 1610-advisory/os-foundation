@@ -112,6 +112,11 @@ team_on() {
   [ "$rc" -eq 0 ] || team_fail "team-on $slug exit $rc: $(cat "$work/$slug.err") $(tail -5 "$work/$slug.out")"
 }
 
+# 0. The answers file is trusted: add-teammate says who may write holder=true.
+# shellcheck disable=SC2016  # the backticks are text in the SKILL
+grep -q 'trust `person.<slug>.holder=true` in the answers file: only the holder.s owner writes it' "$root/template/skills/add-teammate/SKILL.md" \
+  || team_fail "add-teammate SKILL does not say who may write holder=true"
+
 # 1. team-on in held mode: no org-wide call, slug names, owner on record.
 make_company acme
 team_on acme

@@ -289,6 +289,7 @@
 364506f0297c393279d1ec329ee8338e011434ee skills/reports/CLI.md
 368d7b2fc578dfdf3aa674e24f3fd92ea87e964c skills/add-bot/CLI.md
 36c7fdd42f772546b7ca5bcaa6bb50fb98412f75 skills/add-teammate/team-on.sh
+37bbba0d5864cc76bc9c0551bfb04ebe79bad696 skills/add-teammate/SKILL.md
 37dc0ff9852633602fc970381db6e98d4a02a02e skills/add-teammate/CLI.md
 37fb740583e4b793248283666866e37a243ad48b skills/remove-teammate/SKILL.md
 3888f01530d5d1a94aa450f715d9056010f7a2d2 .github/scripts/tools/add-teammate/lib.sh

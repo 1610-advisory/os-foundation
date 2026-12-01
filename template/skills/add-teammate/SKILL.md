@@ -31,7 +31,7 @@ For each part: ask one question at a time, with a suggested answer. Write the an
 6. **Area directors.** Who approves each area's rules changes? Suggest the admin.
 7. **Nightly check engine.** Which AI does the admin use most? Suggest its headless command with a small model, for example `claude -p --model haiku`.
 8. **Own org.** GitHub only. Does the org hold any repos that are not this company's? Yes: put `org_own=no` in the answers. Then setup never changes the org settings.
-9. **Held mode only.** The admin is the advisor firm's owner: `role=admin` and `holder=true` (the owner on record until handover). Each other person is also the advisor firm's, with `holder=true`. The company's own people are not added yet. Their people pages may be written as notes.
+9. **Held mode only.** The admin is the advisor firm's owner: `role=admin` and `holder=true` (the owner on record until handover). Each other person is also the advisor firm's, with `holder=true`. The company's own people are not added yet. Their people pages may be written as notes. The scripts trust `person.<slug>.holder=true` in the answers file: only the holder's owner writes it, and only for a person of the advisor firm.
 
 ### A3. The review key
 
