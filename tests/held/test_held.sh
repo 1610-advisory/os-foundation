@@ -280,11 +280,14 @@ out=$(lint_held)
 git -C "$work/acmeb/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/marketing.git"
 out=$( (bash "$work/acmeb/skills/lint/lint.sh" --root "$work/acmeb" 2>&1 || true) | grep 'held:' || true)
 printf '%s\n' "$out" | grep -q 'held: repo marketing (areas/marketing) does not start with acmeb-' || team_fail "lint: no slug finding: $out"
+[ "$(printf '%s\n' "$out" | grep -c 'held: repo marketing')" = "1" ] || team_fail "lint: the slug finding is printed more than once: $out"
 printf '%s\n' "$out" | grep -q 'held: no review key on acmeb-os, acmeb-marketing' || team_fail "lint: no repo key finding: $out"
 git -C "$work/acmeb/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/acmeb-marketing.git"
 sed -i.bak '/^holder: true$/d' "$work/acmeb/people/Hal Holder.md" && rm -f "$work/acmeb/people/Hal Holder.md.bak"
 out=$( (OS_LINT_NO_HOST=1 bash "$work/acmeb/skills/lint/lint.sh" --root "$work/acmeb" 2>&1 || true) | grep 'held:' || true)
 printf '%s\n' "$out" | grep -q 'held: no owner on record' || team_fail "lint: no owner finding: $out"
+# Each held finding is printed once, not once per lint pass.
+[ "$(printf '%s\n' "$out" | grep -c 'held: no owner on record')" = "1" ] || team_fail "lint: the owner finding is printed more than once: $out"
 no_org_calls "lint"
 
 # 5. Handover. The company admin's page is a note on main (no access in the holder org).

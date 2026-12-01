@@ -25,7 +25,6 @@
 23dbbbb0548b514bad67859e72598ee6660cc4f1 skills/sync/jobs/linux.service
 247517446aa3dd9e513b23ad9b910144aab1a3e9 skills/remote-setup/SKILL.md
 24c538c7526969aaa8f04e2d6c08103dbcce9112 skills/add-area/templates/marketing/AGENTS.md
-292958c7ab214aaf4f36fcb168426dda2c5dc093 skills/lint/CLI.md
 2b69b621ea3fb40bed1c1d4c115a686534a79eef skills/add-automation/lib.sh
 2bc4ce80ec2255f07abb34d5f12916fff22a8b1f skills/app-setup/SKILL.md
 2ccdf86ffcc19d9a4185b874e8eff666a40b9b5d skills/add-automation/run.sh
@@ -89,6 +88,7 @@
 8cf9775c52a4d094d30bfbdd1b373f9bf07afbe0 skills/add-teammate/team-on.sh
 8d83552eb46d3f66264d6269d90d9e1108c008df .github/scripts/tools/secret-scan.sh
 8d83552eb46d3f66264d6269d90d9e1108c008df skills/sync/secret-scan.sh
+8ecd9a68bc61d6bc5d04f4096baaf2773caf9489 skills/lint/CLI.md
 907594b83ad405abfaaeba58006c02074e5a1ca0 skills/privacy/places.md
 91eee2cc3187da9930aaf6e513a1398da23b692e skills/add-automation/templates/AUTOMATION.md
 93eb85cc23663adf23ee6594d3a0ef6b35e2edbc skills/upgrade/rename.sh
@@ -140,6 +140,8 @@ cf81ceff96aa1060243e97b34906b90a4e0c2b38 skills/add-area/templates/marketing/per
 d186693498a8f79859737ba592cf70adee3720ee skills/sync/push-check.md
 d470f10e25501f91fc03cdf41d564a14d679e9d8 skills/handover/handover.sh
 d484c357e4657d55403715cae7b018e29d697eb2 skills/privacy/privacy.sh
+d5a4771f2888ce9442c26c0b8b852ae592320713 .github/scripts/tools/lint/lint.sh
+d5a4771f2888ce9442c26c0b8b852ae592320713 skills/lint/lint.sh
 d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh
 d788c08c1adb3ce89a3791d5cb17fbfec704018d .github/scripts/tools/lint.sh
 d94f97f52ee36eecb35937f982104a57ec21098b skills/add-area/templates/_area/datasets.md
@@ -160,8 +162,6 @@ e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 skills/add-area/templates/marketing/pla
 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 skills/skill-creator/scripts/__init__.py
 e9278ad07cd5c2b0b7738f778e68963b6c613580 skills/undo-run/SKILL.md
 eb3c81fa9a680eba98538adf0a3f60d433023211 skills/sync/re-apply.md
-ebacc57314c8ee2c30e19fa1051d3465397a80d9 .github/scripts/tools/lint/lint.sh
-ebacc57314c8ee2c30e19fa1051d3465397a80d9 skills/lint/lint.sh
 ec4ee780c35f2cc50b12ce2dc8a1f736b1db9d5a .github/scripts/tools/host/forgejo.sh
 ec4ee780c35f2cc50b12ce2dc8a1f736b1db9d5a skills/_host/forgejo.sh
 ec7ea755f5d7d038730ab7b4ce20ad0e66bfb423 skills/reports/CLI.md

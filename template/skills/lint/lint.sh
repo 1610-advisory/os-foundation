@@ -187,7 +187,7 @@ else
     fi
     # Names: every repo of this company starts with the slug, so two companies in one
     # holder org never collide.
-    for d in "$ROOT" "$ROOT"/areas/* "$ROOT"/users/*; do
+    for d in "$ROOT" "$ROOT"/areas/* "$ROOT"/library "$ROOT"/users/*; do
       [ -e "$d/.git" ] || continue
       url=$(git -C "$d" remote get-url origin 2>/dev/null || true)
       [ -n "$url" ] || continue
@@ -343,52 +343,6 @@ if [ "$CI" -eq 0 ] && [ -f "$PROFILE" ]; then
   fi
 
   LEVEL=$(os_fm_get "$PROFILE" level 2>/dev/null || true)
-  # Held mode (v1.1): the repos sit in an advisor firm's org (the holder) until handover.
-  HOST_MODE=$(os_fm_get "$PROFILE" host_mode 2>/dev/null || true)
-  HOST_MODE=${HOST_MODE:-own}
-  case "$HOST_MODE" in
-    own|held) ;;
-    *) finding "host_mode: $HOST_MODE (own or held)" ;;
-  esac
-  if [ "$HOST_MODE" = "held" ]; then
-    held_slug=$(os_fm_get "$PROFILE" company_slug 2>/dev/null || true)
-    held_org=$(os_unquote "$(os_fm_get "$PROFILE" org 2>/dev/null || true)")
-    held_holder=$(os_unquote "$(os_fm_get "$PROFILE" holder_org 2>/dev/null || true)")
-    if [ -z "$held_holder" ]; then
-      finding "held: holder_org is empty in company-profile.md"
-    elif [ -n "$held_org" ] && [ "$held_org" != "$held_holder" ]; then
-      finding "held: org (${held_org}) is not holder_org (${held_holder})"
-    fi
-    # Names: every repo of this company starts with the slug, so two companies in one
-    # holder org never collide.
-    for d in "$ROOT" "$ROOT"/areas/* "$ROOT"/users/*; do
-      [ -e "$d/.git" ] || continue
-      url=$(git -C "$d" remote get-url origin 2>/dev/null || true)
-      [ -n "$url" ] || continue
-      name=$(basename "$url" .git)
-      case "$name" in
-        "${held_slug}"-*) ;;
-        *) finding "held: repo ${name} (${d#"$ROOT"/}) does not start with ${held_slug}-" ;;
-      esac
-    done
-    # Owner on record: the holder's admin, until handover.
-    held_owner=0
-    for page in "$ROOT"/people/*.md; do
-      [ -f "$page" ] || continue
-      if [ "$(os_fm_get "$page" holder 2>/dev/null || true)" = "true" ] \
-        && [ "$(os_fm_get "$page" role 2>/dev/null || true)" = "admin" ]; then
-        held_owner=1
-      fi
-    done
-    if [ "$held_owner" -eq 0 ] && { [ "$LEVEL" = "team" ] || [ "$LEVEL" = "app" ]; }; then
-      finding "held: no owner on record: a people page with role: admin and holder: true"
-    fi
-    # No org-wide change: the host scripts here must refuse org settings and org secrets.
-    if [ -f "$ROOT/skills/_host/lib.sh" ] && ! grep -q 'host_held_guard' "$ROOT/skills/_host/lib.sh"; then
-      finding "held: skills/_host is older than held mode and could change the holder org's settings: run the upgrade refresh"
-    fi
-  fi
-
   SWITCHES=$(os_fm_get "$PROFILE" switches 2>/dev/null || true)
   SWITCHES=$(printf '%s' "$SWITCHES" | tr -d '[]' | tr ',' ' ')
   automations_on=0

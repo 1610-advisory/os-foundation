@@ -716,6 +716,7 @@
 8e27a5a8ba3986f92e361b4162a65d358fc854f6 skills/add-teammate/workspace/AGENTS.md
 8e4732612eaadaf96ff85a2db0e3c9aa13a546b8 skills/sync/push.sh
 8e6999f2dbe2ade83120e31af852f052a1b2fa18 skills/sync/CLI.md
+8ecd9a68bc61d6bc5d04f4096baaf2773caf9489 skills/lint/CLI.md
 8ef52e45410a2ff83beceafbcbe693e0af117d17 .github/scripts/run-checks.sh
 8f23214d0e8287bcfcb432b6b92a2f411b663293 skills/sync/CLI.md
 8fe67ef5343383046d65733a88d1d16a3968e5dc skills/add-teammate/team-on.sh
@@ -1025,6 +1026,8 @@ d484c357e4657d55403715cae7b018e29d697eb2 skills/privacy/privacy.sh
 d4cfa32b2a2669f7d77eec2241368e8f473c61b7 .github/scripts/tools/host/github.sh
 d4cfa32b2a2669f7d77eec2241368e8f473c61b7 skills/_host/github.sh
 d4fcbaa3debbc570466792d2d4122a8f80a4eea2 skills/upgrade/SKILL.md
+d5a4771f2888ce9442c26c0b8b852ae592320713 .github/scripts/tools/lint/lint.sh
+d5a4771f2888ce9442c26c0b8b852ae592320713 skills/lint/lint.sh
 d5e1ddc98e82e0452dcfd5f8f900f52d4cd0d609 skills/add-bot/git-guard.sh
 d604bc9cf3dc76202fe4aa436982f29bd98acb5e skills/_host/README.md
 d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh
