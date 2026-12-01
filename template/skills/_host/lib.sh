@@ -264,6 +264,14 @@ host_load_context() {
   if [ "$OS_HOST_MODE" = "held" ] && [ -z "${OS_SLUG:-}" ]; then
     host_die 1 "held mode: company_slug is not set (company-profile.md or OS_SLUG). Nothing was changed."
   fi
+  # A slug like acme-user gives repo names that are acme's workspace names.
+  if [ "$OS_HOST_MODE" = "held" ]; then
+    case "$OS_SLUG" in
+      *-user|*-user-*)
+        host_die 1 "held mode: company_slug ${OS_SLUG} ends in -user or has -user- in it: its repo names could be another company's workspace names. Nothing was changed."
+        ;;
+    esac
+  fi
 
   OS_HOST_URL=${OS_HOST_URL%/}
   export OS_HOST OS_HOST_URL OS_ORG OS_SLUG OS_HOST_MODE
@@ -355,6 +363,9 @@ host_held_guard() {
 host_company_repo() {
   local name=$1 root=${OS_ROOT:-} rest page line
   [ -n "${OS_SLUG:-}" ] || return 1
+  case "$OS_SLUG" in
+    *-user|*-user-*) return 1 ;;
+  esac
   [ -n "$root" ] && [ -d "$root" ] || return 1
   case "$name" in
     "${OS_SLUG}"-*) ;;
@@ -386,6 +397,9 @@ host_company_area() {
   [ -n "$root" ] && [ -d "$root" ] || return 1
   case "$area" in
     ""|.*|*[!A-Za-z0-9._-]*) return 1 ;;
+    # Reserved: a name with a "-" could be another company's repo or team (acme area
+    # labs-os is acme-labs-os). "company" is the company team. Same rule as add-teammate.
+    *-*|os|library|company) return 1 ;;
   esac
   [ ! -d "$root/areas/$area" ] || return 0
   for page in "$root"/people/*.md; do

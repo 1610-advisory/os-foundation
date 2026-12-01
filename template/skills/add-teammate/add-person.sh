@@ -75,6 +75,10 @@ holder=$(os_answer_or "person.${PERSON}.holder" "$ANSWERS" "")
 [ -n "$name" ] || os_die 2 "person needs a name"
 [ -n "$gh" ] || os_die 2 "person needs a github username"
 [ -n "$role" ] || os_die 2 "person needs a role"
+for a in $(printf '%s' "$areas" | tr ',' ' '); do
+  a=$(os_trim "$a")
+  [ -z "$a" ] || os_area_name_ok "$a"
+done
 # Held mode: only the holder's people get access until handover. Their page gets
 # holder: true, so handover never moves their page or workspace.
 if [ "$(os_host_mode)" = "held" ] && [ "$holder" != "true" ]; then

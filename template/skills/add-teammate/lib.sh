@@ -547,14 +547,54 @@ os_user_repo() {
 }
 
 # B86: an area repo is <slug>-<area>. These area names would take the name of the
-# company repo (<slug>-os), the library (<slug>-library) or a workspace (<slug>-user-*).
-os_area_name_ok() {
-  case "$1" in
-    os|library|user-*)
-      os_die 2 "area name ${1} is not allowed: its repo name would be the same as the company, library or workspace repo. Rename the folder areas/${1} (for example ${1}-team), then run this again."
+# company repo (<slug>-os), the library (<slug>-library) or a workspace (<slug>-user-*),
+# of this company or of a company whose slug starts with this one (acme area labs-os is
+# acme-labs-os). Held mode (other companies in one org): an area name has no "-" at all
+# (acme area labs-finance is acme-labs area finance), and "company" is not an area
+# (acme team acme-area-company is the company team of acme-area).
+# Prints why the name is not allowed. Exit 0 when it is not allowed.
+os_area_name_bad() {
+  local area=$1 mode=${2:-own}
+  case "$area" in
+    os|library|user-*|*-os|*-library|*-user-*)
+      printf '%s' "its repo name could be the same as a company, library or workspace repo"
+      return 0
       ;;
   esac
+  if [ "$mode" = "held" ]; then
+    case "$area" in
+      *-*)
+        printf '%s' "held mode: an area name has no \"-\" (other companies share the holder org, and their slugs may have a \"-\" in them)"
+        return 0
+        ;;
+      company)
+        printf '%s' "held mode: its team name could be the same as another company's team"
+        return 0
+        ;;
+    esac
+  fi
+  return 1
+}
+
+os_area_name_ok() {
+  local why
+  if why=$(os_area_name_bad "$1" "$(os_host_mode)"); then
+    os_die 2 "area name ${1} is not allowed: ${why}. Rename the folder areas/${1}, then run this again."
+  fi
   return 0
+}
+
+# Held mode: a slug that ends in -user or has -user- in it gives repo names that are
+# another company's workspace names (acme-user area kim is acme-user-kim, the workspace
+# of kim at acme). Prints why. Exit 0 when the slug is not allowed.
+os_held_slug_bad() {
+  case "$1" in
+    *-user|*-user-*)
+      printf '%s' "held mode: a company slug does not end in -user or have -user- in it (its repo names could be another company's workspace names)"
+      return 0
+      ;;
+  esac
+  return 1
 }
 
 # Team names. A new company gets <slug>-company and <slug>-area-<a>, so two companies in
@@ -1091,6 +1131,7 @@ os_review_command() {
 os_held_company_repo() {
   local root=$1 slug=$2 name=$3 rest page a
   [ -n "$slug" ] && [ -d "$root" ] || return 1
+  ! os_held_slug_bad "$slug" >/dev/null || return 1
   case "$name" in
     "${slug}"-*) ;;
     *) return 1 ;;
@@ -1110,6 +1151,7 @@ os_held_company_repo() {
       return 1
       ;;
   esac
+  ! os_area_name_bad "$rest" held >/dev/null || return 1
   [ ! -d "$root/areas/$rest" ] || return 0
   for page in "$root"/people/*.md; do
     [ -f "$page" ] || continue

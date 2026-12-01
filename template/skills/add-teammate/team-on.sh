@@ -77,6 +77,9 @@ esac
 case "$SLUG" in
   ""|*'{{'*) os_die 2 "company_slug is not set" ;;
 esac
+if [ "$OS_HOST_MODE" = "held" ] && why=$(os_held_slug_bad "$SLUG"); then
+  os_die 2 "company_slug ${SLUG} is not allowed: ${why}"
+fi
 
 COMPANY_NAME=$(os_answer_or company_name "$ANSWERS" "")
 if [ -z "$COMPANY_NAME" ]; then

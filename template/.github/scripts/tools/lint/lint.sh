@@ -176,8 +176,18 @@ else
     own|held) ;;
     *) finding "host_mode: $HOST_MODE (own or held)" ;;
   esac
+  # Area names that could be another repo's or team's name (B86; held mode is stricter).
+  for d in "$ROOT"/areas/*; do
+    [ -d "$d" ] || continue
+    if why=$(os_area_name_bad "$(basename "$d")" "$HOST_MODE"); then
+      finding "area: areas/$(basename "$d") is not an allowed area name: ${why}"
+    fi
+  done
   if [ "$HOST_MODE" = "held" ]; then
     held_slug=$(os_fm_get "$PROFILE" company_slug 2>/dev/null || true)
+    if why=$(os_held_slug_bad "$held_slug"); then
+      finding "held: company_slug ${held_slug} is not allowed: ${why}"
+    fi
     held_org=$(os_unquote "$(os_fm_get "$PROFILE" org 2>/dev/null || true)")
     held_holder=$(os_unquote "$(os_fm_get "$PROFILE" holder_org 2>/dev/null || true)")
     if [ -z "$held_holder" ]; then

@@ -103,6 +103,21 @@ class AreaNameTests(unittest.TestCase):
         for good in ("sales", "admin", "os-team", "everyone"):
             self.assertEqual(self.check(good).returncode, 0, good)
 
+    def test_names_that_could_be_another_company(self):
+        # acme area labs-os is acme-labs-os: the OS repo of a company acme-labs.
+        for bad in ("labs-os", "x-library", "x-user-y"):
+            result = self.check(bad)
+            self.assertEqual(result.returncode, 2, bad)
+            self.assertIn("is not allowed", result.stderr)
+
+    def test_held_names(self):
+        script = f'OS_HOST_MODE=held; . "{LIB}"; os_area_name_ok "$1"'
+        for bad in ("labs-finance", "os-team", "company"):
+            result = subprocess.run(["bash", "-c", script, "x", bad], text=True, capture_output=True)
+            self.assertEqual(result.returncode, 2, bad)
+        result = subprocess.run(["bash", "-c", script, "x", "finance"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0)
+
 
 class RulesTextTests(unittest.TestCase):
     def test_routing_rule_in_every_rules_file(self):

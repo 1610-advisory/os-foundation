@@ -423,6 +423,48 @@ git -C "$work/acme/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT
 out=$( (OS_LINT_NO_HOST=1 bash "$work/acme/skills/lint/lint.sh" --root "$work/acme" 2>&1 || true) | grep 'held:' || true)
 printf '%s\n' "$out" | grep -q 'held: repo acme-labs-marketing (areas/marketing) is not acme-marketing' || team_fail "lint took acme-labs-marketing as acme's: $out"
 git -C "$work/acme/areas/marketing" remote set-url origin "file://$FAKE_GIT_ROOT/$HOLDER/acme-marketing.git"
+# Area names that could be another company's repo or team: acme area labs-os is
+# acme-labs-os, labs-marketing is acme-labs-marketing, and company gives the team
+# acme-area-company (the company team of a company acme-area). The host never takes
+# them, lint says so, and add-teammate refuses them.
+mkdir "$work/acme/areas/labs-os" "$work/acme/areas/labs-marketing" "$work/acme/areas/company"
+for args in "protect acme-labs-os" "repo-access acme-labs-marketing" "team-repos acme-area-company"; do
+  set +e
+  # shellcheck disable=SC2086
+  host $args >/dev/null 2>"$work/r.err"
+  rc=$?
+  set -e
+  if ! { [ "$rc" -eq 1 ] && grep -q 'held mode: ' "$work/r.err"; }; then
+    team_fail "held mode: ${args} was taken as acme's from a reserved area name: exit $rc $(cat "$work/r.err")"
+  fi
+done
+# shellcheck disable=SC1091
+(. "$work/acme/skills/add-teammate/lib.sh"; ! os_held_company_repo "$work/acme" acme acme-labs-os) \
+  || team_fail "os_held_company_repo took acme-labs-os from areas/labs-os"
+out=$( (OS_LINT_NO_HOST=1 bash "$work/acme/skills/lint/lint.sh" --root "$work/acme" 2>&1 || true) | grep '^finding: area:' || true)
+for a in labs-os labs-marketing company; do
+  printf '%s\n' "$out" | grep -q "area: areas/${a} is not an allowed area name" || team_fail "lint: no finding for areas/${a}: $out"
+done
+rmdir "$work/acme/areas/labs-os" "$work/acme/areas/labs-marketing" "$work/acme/areas/company"
+area_ok() {
+  # shellcheck disable=SC2016  # $1 and $2 expand in the inner shell
+  OS_HOST_MODE=$1 bash -c '. "$1"; os_area_name_ok "$2"' _ "$work/acme/skills/add-teammate/lib.sh" "$2" >/dev/null 2>&1
+}
+for a in os library user-x labs-os x-library x-user-y; do
+  if area_ok own "$a"; then team_fail "add-teammate took area name ${a}"; fi
+done
+for a in labs-finance company; do
+  if area_ok held "$a"; then team_fail "add-teammate took area name ${a} in held mode"; fi
+  area_ok own "$a" || team_fail "add-teammate refused area name ${a} in own mode"
+done
+area_ok held finance || team_fail "add-teammate refused area name finance"
+# A company slug acme-user: its area kim would be acme-user-kim, kim's workspace at acme.
+# shellcheck disable=SC1091
+(. "$work/acme/skills/add-teammate/lib.sh"; os_held_slug_bad acme-user >/dev/null && os_held_slug_bad x-user-y >/dev/null && ! os_held_slug_bad acme-users >/dev/null) \
+  || team_fail "os_held_slug_bad: acme-user"
+# shellcheck disable=SC2016  # $1 expands in the inner shell
+(OS_ROOT="$work/acme" OS_SLUG=acme-user bash -c '. "$1"; host_company_repo acme-user-os' _ "$work/acme/skills/_host/lib.sh") \
+  && team_fail "host_company_repo took a repo for the slug acme-user"
 sed -i.bak '/^holder: true$/d' "$work/acmeb/people/Hal Holder.md" && rm -f "$work/acmeb/people/Hal Holder.md.bak"
 out=$( (OS_LINT_NO_HOST=1 bash "$work/acmeb/skills/lint/lint.sh" --root "$work/acmeb" 2>&1 || true) | grep 'held:' || true)
 printf '%s\n' "$out" | grep -q 'held: no owner on record' || team_fail "lint: no owner finding: $out"
