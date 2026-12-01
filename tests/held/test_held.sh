@@ -219,8 +219,28 @@ set -e
 if ! { [ "$rc1" -eq 1 ] && grep -q 'held mode: the org settings belong to the holder org' "$work/e1.err"; }; then
   team_fail "OS_HOST_MODE=own turned held mode off: exit $rc1 $(cat "$work/e1.err")"
 fi
-if ! { [ "$rc2" -eq 1 ] && grep -q 'held mode: company_slug is not set' "$work/e2.err"; }; then
-  team_fail "held mode with no slug went on: exit $rc2 $(cat "$work/e2.err")"
+if ! { [ "$rc2" -eq 1 ] && grep -q "held mode: repo acmeb-os is not one of this company's repos" "$work/e2.err"; }; then
+  team_fail "OS_SLUG= changed the held slug: exit $rc2 $(cat "$work/e2.err")"
+fi
+# The slug comes from the profile in held mode: OS_SLUG never makes acme-labs-os acme's.
+set +e
+OS_SLUG=acme-labs host repo-access acme-labs-os >/dev/null 2>"$work/e4.err"
+rc4=$?
+set -e
+if ! { [ "$rc4" -eq 1 ] && grep -q "held mode: repo acme-labs-os is not one of this company's repos (acme-os" "$work/e4.err"; }; then
+  team_fail "OS_SLUG=acme-labs took acme-labs-os from acme's folder: exit $rc4 $(cat "$work/e4.err")"
+fi
+# Held mode with no slug anywhere stops.
+sed 's/^company_slug: .*/company_slug: {{COMPANY_SLUG}}/' "$work/acme/company-profile.md" > "$work/noslug-profile.md"
+mkdir -p "$work/noslug/skills"
+cp "$work/noslug-profile.md" "$work/noslug/company-profile.md"
+cp -R "$work/acme/skills/_host" "$work/noslug/skills/_host"
+set +e
+(cd "$work/noslug" && OS_SLUG="" bash skills/_host/host.sh repo-access acme-os) >/dev/null 2>"$work/e5.err"
+rc5=$?
+set -e
+if ! { [ "$rc5" -eq 1 ] && grep -q 'held mode: company_slug is not set' "$work/e5.err"; }; then
+  team_fail "held mode with no slug went on: exit $rc5 $(cat "$work/e5.err")"
 fi
 [ "$(OS_HOST_MODE=own OS_PROFILE="$work/acme/company-profile.md" bash -c '. "$1"; os_host_mode' _ "$work/acme/skills/add-teammate/lib.sh")" = "held" ] \
   || team_fail "os_host_mode: OS_HOST_MODE=own turned held mode off"

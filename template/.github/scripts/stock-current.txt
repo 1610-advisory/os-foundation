@@ -3,8 +3,6 @@
 01df5a50afb5da04cc282ff7421e4ec00720c8c4 skills/sync/links.sh
 06bcec76122446986e3610c20a39c466de36f495 skills/skill-creator/scripts/improve_description.py
 07a83887af44629afd5d9d3974be16f818617af6 skills/orchestrator/templates/ORCHESTRATOR.md
-09bddf59fd6d58fafd159fb80f42a3f21e619835 .github/scripts/tools/host/lib.sh
-09bddf59fd6d58fafd159fb80f42a3f21e619835 skills/_host/lib.sh
 0aaff68c800c2e03570bd28e89e7aaee0c8b5d1b skills/sync/jobs/macos-admin.plist
 0b25922bb81894236916ea32c5e143aad47959c0 skills/add-teammate/joining-terms.template.md
 0cb1e67260291e1dd7c7e8d62d7fd951c1b90c69 skills/add-area/templates/_area/memory/MEMORY.md
@@ -42,6 +40,8 @@
 3d3a7ec60fe556fe1555c4fa1dad6a5e7d2689e5 skills/upgrade/v0/areas/finance/AGENTS.md
 3e66e8c105be9bab9f0e9c61f0d1482619401580 skills/skill-creator/scripts/aggregate_benchmark.py
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/upgrade/v0/areas/_area/CLAUDE.md
+4458d4e51c6ef9f6e34474b199d58f331753319c .github/scripts/tools/host/lib.sh
+4458d4e51c6ef9f6e34474b199d58f331753319c skills/_host/lib.sh
 456e6990a7c0b1d1eb90efe11c455eddb31b591e skills/nightly-review/lib.sh
 459b2e9e879109b02eaa81e8fdf61d38e155b664 .github/scripts/owner-gate.sh
 463490a499d07d11fe1e9b7293dc7e11583c833a skills/add-automation/add-automation.sh
@@ -55,7 +55,6 @@
 51b6a07dd57174197a937034b7eecebd5768ff8a skills/skill-creator/scripts/utils.py
 53dc991b44933048031a2d7070f3127be4993c8b skills/sync/collect.sh
 5444082f2d271717c401208d204995834d80a97b skills/upgrade/v0/areas/apps/AGENTS.md
-546ef043dd863493f5b67dbdbe62d01c093c7a96 skills/_host/README.md
 558ab05c0a9a8bb062ef4c51823d4d76c3acf7c4 skills/skill-creator/agents/grader.md
 57808ed82b3a2a20a9503ef9d671429988d8a6ee skills/privacy/SKILL.md
 5837ccdec70a0a43951893806d1bc1b9c85e5c4b skills/remove-teammate/CLI.md
@@ -102,6 +101,7 @@
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9b08784608c5570f05c7d6beef25fefe1f550d19 skills/reports/SKILL.md
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh
+9b76299b77c1320ae4e420cd86f01a4e3f169f4a skills/_host/README.md
 9d2a8650d28a36a47820368464a81044d8e1c64c skills/orchestrator/SKILL.md
 9dc47430bc0620bbbbc5da082af988ba0e1b175b skills/undo-run/CLI.md
 9ec1abfba7ebefcbec529d62640c9709fb1fa1a1 skills/skill-creator/SKILL.md

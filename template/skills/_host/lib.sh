@@ -215,7 +215,7 @@ host_env_override() {
 }
 
 host_load_context() {
-  local file val
+  local file val prof_slug
   file=""
   file=$(host_find_profile) || true
   if [ -n "$file" ]; then
@@ -242,12 +242,15 @@ host_load_context() {
     fi
     OS_ORG=$val
   fi
+  prof_slug=""
+  if [ -n "$file" ]; then
+    prof_slug=$(host_profile_raw "$file" company_slug 2>/dev/null) || true
+  fi
+  case "$prof_slug" in
+    *'{{'*) prof_slug="" ;;
+  esac
   if [ -z "${OS_SLUG+x}" ]; then
-    val=""
-    if [ -n "$file" ]; then
-      val=$(host_profile_raw "$file" company_slug) || true
-    fi
-    OS_SLUG=$val
+    OS_SLUG=$prof_slug
   fi
   # Held mode (v1.1): the repos sit in an advisor firm's org (the holder) until handover.
   # held in the profile always wins: OS_HOST_MODE can turn held mode on, never off.
@@ -259,6 +262,11 @@ host_load_context() {
     OS_HOST_MODE=held
   elif [ -z "${OS_HOST_MODE:-}" ]; then
     OS_HOST_MODE=${val:-own}
+  fi
+  # Held mode: the profile's slug always wins, as host_mode does. OS_SLUG sets it only
+  # when the profile has none yet (team-on's first run takes it from the answers).
+  if [ "$OS_HOST_MODE" = "held" ] && [ -n "$prof_slug" ]; then
+    OS_SLUG=$prof_slug
   fi
   # Every held check needs the slug. Never go on without it.
   if [ "$OS_HOST_MODE" = "held" ] && [ -z "${OS_SLUG:-}" ]; then
