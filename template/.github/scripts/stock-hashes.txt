@@ -97,6 +97,8 @@
 10c319524f2068e2b81768172319458380eb386b .github/scripts/review-diff.sh
 10c9627956a3f011bb4012a0aeaebdf245eb32e2 skills/sync/pull.sh
 10ec355e35179b1b12c13e536b56bdddd7a87046 skills/sync/pull.sh
+110923766e5c2186682b15417cd365808f46d760 .github/scripts/tools/host/lib.sh
+110923766e5c2186682b15417cd365808f46d760 skills/_host/lib.sh
 1116088b3913422e9ec0a5281c00974d9b548a14 skills/_host/README.md
 1143505386d04837363a415d51b74bbdb4a33209 skills/connect-tool/SKILL.md
 114aa45fe10ced6398a10d2e8b793e1c0fcd6433 skills/add-bot/add-bot.sh
@@ -464,6 +466,7 @@
 5e70f51838f1120aa9c22a234fd3c16ae9fdf634 skills/sync/pull.sh
 5e9202d94d46bff263b54499050be51286a34389 skills/_host/README.md
 5e97fcab82707b9734ea815bb8121e833a64e92d skills/add-teammate/join.sh
+5ea8f4fde80500b2f16811553a12dfaae073e928 skills/remove-teammate/remove.sh
 5ecf6f4de67e2cafde44f0c2b1b7fa5a85b99ee4 skills/nightly-review/review-prompt.md
 5ef02f54e2a638f54c9187708156aab7c849e462 skills/sync/lib.sh
 5f0553580f7987f9e6f5bfcc831d43edccf92c41 skills/sync/jobs/macos-calendar.plist
@@ -503,6 +506,7 @@
 646341034b13c9e21a6db07331028554efaede85 skills/sync/jobs/linux.service
 64a71a8617a210d291725b31178be2dcf1991449 skills/nightly-review/CLI.md
 64b9112248c775447221bc81d6614b468c3ed019 skills/add-teammate/SKILL.md
+6517a351826dc6d3a8f3b1806f207b140c2459d4 skills/_host/README.md
 6525d20c4fc050aa79da470c4f645679fc394e2f skills/upgrade/upgrade.sh
 6530f46ab51088d3baf14832db0f3877fc4f4b21 skills/add-teammate/join.sh
 657fdbbfc58c696100ed33d87cc9f51fccb98a88 skills/_host/README.md
@@ -622,6 +626,7 @@
 7b862064662352d31cd4a159616b790e412199bf skills/add-area/templates/apps/AGENTS.md
 7bb2c704721a7bdb2ee7aaca50885305cd8df636 skills/add-teammate/CLI.md
 7bc4c26c5cecf0e1c7db98d66306a9b127c0c182 skills/suggest/SKILL.md
+7c0e8d7d0c327734992a48f06edfef1547ba3493 skills/remove-teammate/SKILL.md
 7c4f248fabe78cf71e2fe4c1843656fb9a894f6f skills/upgrade/rules-merge.awk
 7cdc6d0e271b5d93f203b7a0e6bcd58afadcdc68 .github/scripts/checkout.sh
 7cef456a5f7364d3afc32de12f95b95b82ca6cf8 skills/add-teammate/team-on.sh
@@ -1101,6 +1106,7 @@ e4b56067cd4c7f51a4f779d5669864ddda46f7b3 .github/scripts/tools/add-teammate/lib.
 e4b56067cd4c7f51a4f779d5669864ddda46f7b3 skills/add-teammate/lib.sh
 e50b197b5c1d39f5f71f155bd50486fe86a1e6c1 skills/upgrade/rules.sh
 e521bcd842dc7ecd63b84852b3bb03c2c666a4ed skills/logs-folder/SKILL.md
+e55ccead00941d7588f71e0b3d197214fc683495 skills/remove-teammate/CLI.md
 e569eb49d95ec7a79aab8b6640e4b12294b69943 skills/upgrade/root-router.sh
 e58c70bea39d5b252a1e819f242bbdcdf20e8b87 skills/skill-creator/scripts/run_eval.py
 e5a936f9065a42864a5a2c4b18121fed5e34aa9c .github/scripts/review-rules.default.md

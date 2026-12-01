@@ -112,6 +112,10 @@ try_host() {
 }
 
 os_team_names "$SLUG"
+# Held mode (v1.1): the org is the holder's, with other companies in it. Only this
+# company's repos and teams change. The person stays in the holder org.
+HELD=0
+[ "$(os_host_mode)" != "held" ] || HELD=1
 
 STILL=""
 
@@ -168,9 +172,14 @@ org_repos() {
     STILL="${STILL} org repos (not checked)"
     return 1
   fi
+  out=$(printf '%s' "$out" | jq -r '(.repos // [])[]')
+  if [ "$HELD" -eq 1 ]; then
+    # Held mode: another company's repos in the holder org are never touched.
+    out=$(printf '%s\n' "$out" | awk -v p="${SLUG}-" 'index($0, p) == 1')
+  fi
   # Each repo gets a revoke and a check. That can take minutes, so say so first (B44).
-  printf 'checking %s repos in the org...\n' "$(printf '%s' "$out" | jq -r '(.repos // []) | length')"
-  for r in $(printf '%s' "$out" | jq -r '(.repos // [])[]'); do
+  printf 'checking %s repos in the org...\n' "$(printf '%s\n' "$out" | grep -c . || true)"
+  for r in $out; do
     add_repo "$r"
   done
 }
@@ -203,8 +212,12 @@ for repo in $REPOS; do
   try_host revoke "$repo" "$GH"
   try_host cancel-invites "$GH" "$repo"
 done
-try_host cancel-invites "$GH"
-try_host org-remove "$GH"
+if [ "$HELD" -eq 1 ]; then
+  printf 'org: held mode. %s stays in the holder org %s (other companies may use them). Only the holder'"'"'s owner removes a person from it.\n' "$GH" "$ORG"
+else
+  try_host cancel-invites "$GH"
+  try_host org-remove "$GH"
+fi
 
 check_gone() {
   local repo=$1 out access rc
@@ -271,8 +284,10 @@ tries=0
 while :; do
   failed=$before_failed
   STILL=$before_still
-  check_org_invite || failed=1
-  check_org_member || failed=1
+  if [ "$HELD" -eq 0 ]; then
+    check_org_invite || failed=1
+    check_org_member || failed=1
+  fi
   for repo in $REPOS; do
     check_gone "$repo" || failed=1
   done

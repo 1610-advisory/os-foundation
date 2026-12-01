@@ -151,6 +151,10 @@ def main(argv: list[str]) -> None:
             forbidden(f"PATCH /orgs/{m.group(1)}")
         if rest.startswith("/actions/secrets"):
             forbidden(f"{method} /orgs/{m.group(1)}{rest}")
+        # A person out of the whole holder org, or an org invite cancelled: other
+        # companies in the holder org lose them too.
+        if method == "DELETE" and (rest.startswith("/members/") or rest.startswith("/invitations")):
+            forbidden(f"DELETE /orgs/{m.group(1)}{rest}")
 
     if m and m.group(2) is None:
         o = org(s, m.group(1))
@@ -239,6 +243,22 @@ def main(argv: list[str]) -> None:
         save(s)
         sys.exit(0)
 
+    m = re.fullmatch(r"/orgs/([^/]+)/members/([^/]+)", base)
+    if m and method == "DELETE":
+        if org(s, m.group(1)).get("members", {}).pop(m.group(2), None) is None:
+            refuse(404, "Not Found")
+        save(s)
+        sys.exit(0)
+
+    m = re.fullmatch(r"/orgs/([^/]+)/teams/([^/]+)/memberships/([^/]+)", base)
+    if m and method == "DELETE":
+        t = org(s, m.group(1)).get("teams", {}).get(m.group(2))
+        if t is None or m.group(3) not in t["members"]:
+            refuse(404, "Not Found")
+        t["members"].remove(m.group(3))
+        save(s)
+        sys.exit(0)
+
     m = re.fullmatch(r"/orgs/([^/]+)/teams/([^/]+)/memberships/([^/]+)", base)
     if m and method == "PUT":
         t = org(s, m.group(1)).get("teams", {}).get(m.group(2))
@@ -287,6 +307,20 @@ def main(argv: list[str]) -> None:
             rr["collaborators"][m2.group(1)] = (body or {}).get("permission", "push")
             save(s)
             sys.exit(0)
+        if m2 and method == "DELETE":
+            if rr["collaborators"].pop(m2.group(1), None) is None:
+                refuse(404, "Not Found")
+            save(s)
+            sys.exit(0)
+        m2 = re.fullmatch(r"/collaborators/([^/]+)/permission", rest)
+        if m2 and method == "GET":
+            u = m2.group(1)
+            perm = rr["collaborators"].get(u)
+            if perm is None and any(u in t["members"] and r in t["repos"] for t in org(s, o).get("teams", {}).values()):
+                perm = "write"
+            if perm is None:
+                refuse(404, "Not Found")
+            out({"permission": {"push": "write", "pull": "read"}.get(perm, perm)})
         if rest == "/invitations":
             listing([])
         if rest == "/pulls":

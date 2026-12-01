@@ -231,6 +231,46 @@ git -C "$work/acme" show "origin/rules/hal/add-kim:people/Kim Holder.md" | grep 
 git -C "$work/acme" merge -q --ff-only origin/rules/hal/add-kim
 git -C "$work/acme" push -q origin main
 
+# 3c. remove-teammate in held mode: only this company's teams and repos. Kim also works
+# for the other company and stays in the holder org: that access must stay.
+python3 - "$FAKE_GH_DIR/state.json" "$HOLDER" << 'PY'
+import json, sys
+path, holder = sys.argv[1], sys.argv[2]
+s = json.load(open(path))
+o = s["orgs"][holder]
+o["members"]["holder-kim"] = "member"
+o["repos"]["acmeb-os"]["collaborators"]["holder-kim"] = "push"
+o["teams"]["acmeb-company"]["members"].append("holder-kim")
+json.dump(s, open(path, "w"))
+PY
+mark=$(wc -l < "$FAKE_GH_DIR/gh.log")
+set +e
+(cd "$work/acme" && OS_HOST_SH="$work/bin/host-stub.sh" OS_RECHECK_WAIT=0 bash skills/remove-teammate/remove.sh --person kim --date 2026-12-01) \
+  >"$work/rm.out" 2>"$work/rm.err"
+rmrc=$?
+set -e
+[ "$rmrc" -eq 0 ] || team_fail "remove kim exit $rmrc: $(cat "$work/rm.err") $(tail -5 "$work/rm.out")"
+grep -qx 'remove: ok' "$work/rm.out" || team_fail "remove: no remove: ok: $(tail -5 "$work/rm.out")"
+grep -q "^org: held mode. holder-kim stays in the holder org ${HOLDER}" "$work/rm.out" || team_fail "remove: no held org line"
+no_org_calls "remove-teammate"
+tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -q 'acmeb-' && team_fail "remove touched the other company: $(tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep 'acmeb-')"
+[ "$(state "s['orgs']['$HOLDER']['members'].get('holder-kim')")" = "member" ] || team_fail "remove took kim out of the holder org"
+[ "$(state "s['orgs']['$HOLDER']['repos']['acmeb-os']['collaborators'].get('holder-kim')")" = "push" ] || team_fail "remove revoked kim on the other company's repo"
+[ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acmeb-company']['members']")" = "True" ] || team_fail "remove took kim off the other company's team"
+[ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acme-company']['members']")" = "False" ] || team_fail "kim is still on acme-company"
+[ "$(state "'holder-kim' in s['orgs']['$HOLDER']['teams']['acme-area-marketing']['members']")" = "False" ] || team_fail "kim is still on acme-area-marketing"
+[ "$(state "s['orgs']['$HOLDER']['repos']['acme-user-kim']['archived']")" = "True" ] || team_fail "kim's workspace is not archived"
+# The host refuses the org-wide steps in held mode, before any call.
+set +e
+host org-remove holder-kim >/dev/null 2>"$work/or.err"
+rc1=$?
+host cancel-invites holder-kim >/dev/null 2>"$work/ci.err"
+rc2=$?
+set -e
+if ! { [ "$rc1" -eq 1 ] && grep -q 'held mode: the person is in the holder org for other companies too' "$work/or.err"; }; then team_fail "org-remove in held mode: exit $rc1"; fi
+if ! { [ "$rc2" -eq 1 ] && grep -q 'held mode: the org invites belong to the holder org' "$work/ci.err"; }; then team_fail "org cancel-invites in held mode: exit $rc2"; fi
+no_org_calls "org-remove guard"
+
 # 4. Lint in held mode.
 lint_held() {
   (cd "$work/acme" && bash skills/lint/lint.sh --root "$work/acme" 2>&1 || true) | grep 'held' || true

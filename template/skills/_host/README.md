@@ -91,4 +91,4 @@ Forgejo automation: `token_path` in `AUTOMATION.md`, or `<config>/<slug>-os/auto
 
 ## Held mode
 
-`host_mode: held` in `company-profile.md` (or `OS_HOST_MODE=held`): the repos sit in an advisor firm's org (the holder), with other companies' repos. Every adapter refuses `org-lock` (exit 1), and `set-secret` and `secret-exists` without `--repo` (exit 1): an org secret is readable from every repo in that org. Each `--repo` must start with `<slug>-`. Nothing is sent before these checks.
+`host_mode: held` in `company-profile.md` (or `OS_HOST_MODE=held`): the repos sit in an advisor firm's org (the holder), with other companies' repos. Every adapter refuses `org-lock` and `org-remove` (exit 1), `cancel-invites` without a repo (exit 1: the org invites are the holder's, for every company in it), and `set-secret` and `secret-exists` without `--repo` (exit 1): an org secret is readable from every repo in that org. Each `--repo` must start with `<slug>-`. Nothing is sent before these checks.

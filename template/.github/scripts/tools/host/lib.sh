@@ -284,6 +284,15 @@ host_held_guard() {
     org-lock)
       host_die 1 "held mode: the org settings belong to the holder org. Nothing was changed."
       ;;
+    org-remove)
+      host_die 1 "held mode: the person is in the holder org for other companies too. Only the holder's owner removes a person from it. Nothing was changed."
+      ;;
+    cancel-invites)
+      # The org invite list is the holder's, for every company in it. One repo is fine.
+      if [ -z "${POS2:-}" ]; then
+        host_die 1 "held mode: the org invites belong to the holder org. Name a repo. Nothing was changed."
+      fi
+      ;;
     set-secret|secret-exists)
       if [ -z "${REPOS:-}" ]; then
         host_die 1 "held mode: an org secret is readable from every repo in the holder org. Name each repo with --repo <name>. Nothing was changed."
@@ -813,11 +822,11 @@ Verbs:
   org-lock                       (base permission none, members cannot make repos; refused in held mode)
   grant <name> <user|team:<team>> <read|write|admin>
   revoke <name> <user|team:<team>>
-  org-remove <user>
+  org-remove <user>              (refused in held mode)
   org-membership <user>
   my-membership
   invites <user> [<repo>]
-  cancel-invites <user> [<repo>]
+  cancel-invites <user> [<repo>] (held mode: <repo> is required)
   archive-repo <name>
   open-pr <name> --head <branch> --base main --title <text> [--body-file <file>]
   auto-merge <name> <number>
