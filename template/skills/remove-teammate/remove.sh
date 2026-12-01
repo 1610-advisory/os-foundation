@@ -148,6 +148,11 @@ team_repos() {
     return 1
   fi
   for r in $(printf '%s' "$out" | jq -r '(.repos // [])[]'); do
+    # Held mode: a team of this company that grants another company's repo is never
+    # used to touch that repo. Only this company's repo names count.
+    if [ "$HELD" -eq 1 ] && ! os_held_company_repo "$ROOT" "$SLUG" "$r"; then
+      continue
+    fi
     add_repo "$r"
   done
 }
@@ -173,21 +178,17 @@ org_repos() {
     return 1
   fi
   out=$(printf '%s' "$out" | jq -r '(.repos // [])[]')
-  if [ "$HELD" -eq 1 ]; then
-    # Held mode: another company's repos in the holder org are never touched. A slug
-    # may have a "-" in it, so only this company's known repo names count.
-    out=$(printf '%s\n' "$out" | while IFS= read -r r; do
-      [ -n "$r" ] || continue
-      if os_held_company_repo "$ROOT" "$SLUG" "$r"; then printf '%s\n' "$r"; fi
-    done)
-  fi
   # Each repo gets a revoke and a check. That can take minutes, so say so first (B44).
   printf 'checking %s repos in the org...\n' "$(printf '%s\n' "$out" | grep -c . || true)"
   for r in $out; do
     add_repo "$r"
   done
 }
-org_repos || failed=1
+# Held mode: the org repo list has other companies' repos in it, and the host refuses
+# it. The company, area, workspace and library repos above are this company's repos.
+if [ "$HELD" -eq 0 ]; then
+  org_repos || failed=1
+fi
 
 # The admin's private library repo has direct grants, not a team. When it exists, clear
 # it like the others. An answer the host cannot give is not checked, never gone.

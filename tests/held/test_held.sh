@@ -249,6 +249,66 @@ done
 [ "$(state "s['orgs']['$HOLDER']['repos']['acmeb-os']['collaborators'].get('holder-x')")" = "None" ] || team_fail "a grant reached acmeb-os"
 [ "$(state "s['orgs']['$HOLDER']['repos']['acme-labs-os']['archived']")" = "False" ] || team_fail "acme archived acme-labs-os"
 host user-access acme-os holder-admin >/dev/null || team_fail "held mode: user-access on acme's own repo was refused"
+# Every verb of both adapters is a row in the held verb table (an allow list), and none
+# reaches acme-labs from acme's folder. The list comes from the adapters' dispatch, so a
+# new verb with no row breaks this test.
+held_rows=$(awk '/^host_held_guard\(\)/,/^}/' "$work/acme/skills/_host/lib.sh" \
+  | grep -E '^    [a-z][a-z-]*(\|[a-z-]*)*(\)|\|\\)$' | tr -d ' )\134' | tr '|' '\n' | grep . | sort -u)
+# shellcheck disable=SC2016  # $VERB is text in the sed pattern
+verbs=$(for a in github forgejo; do
+  sed -n '/^case "\$VERB" in$/,/^esac$/p' "$work/acme/skills/_host/${a}.sh" | sed -n 's/^  \([a-z-]*\)) .*/\1/p'
+done | sort -u)
+[ "$(printf '%s\n' "$verbs" | grep -c .)" -ge 30 ] || team_fail "held verbs: the adapter dispatch list is short: ${verbs}"
+verb_args() {
+  case "$1" in
+    invites|cancel-invites) printf '%s' "holder-admin acme-labs-os" ;;
+    grant) printf '%s' "acme-labs-os holder-admin write" ;;
+    revoke|user-access) printf '%s' "acme-labs-os holder-admin" ;;
+    auto-merge|auto-merge-off|close-pr|pr-status|pr-comment) printf '%s' "acme-labs-os 1" ;;
+    open-pr) printf '%s' "acme-labs-os --head x --title t" ;;
+    set-secret|secret-exists) printf '%s' "OS_REVIEW_KEY --repo acme-labs-os" ;;
+    team-create|team-repos) printf '%s' "acme-labs-company" ;;
+    team-add|team-remove) printf '%s' "acme-labs-company holder-admin" ;;
+    delete-repo) printf '%s' "acme-labs-os --yes-test-only" ;;
+    org-membership|org-remove) printf '%s' "holder-admin" ;;
+    whoami|get-token|my-membership|plan-check|org-lock|org-settings|org-repos) ;;
+    create-repo|repo-access|protect|unprotect|archive-repo|open-prs|drop-logs|purge-request) printf '%s' "acme-labs-os" ;;
+    *) return 1 ;;
+  esac
+}
+mark=$(wc -l < "$FAKE_GH_DIR/gh.log")
+for v in $verbs; do
+  printf '%s\n' "$held_rows" | grep -qx -- "$v" || team_fail "held verbs: ${v} has no row in host_held_guard"
+  args=$(verb_args "$v") || team_fail "held verbs: ${v} has no case in this test"
+  set +e
+  # shellcheck disable=SC2086
+  host "$v" $args </dev/null >/dev/null 2>"$work/v.err"
+  rc=$?
+  set -e
+  case "$v" in
+    whoami|get-token|my-membership|org-membership|plan-check) ;;
+    *)
+      if ! { [ "$rc" -eq 1 ] && grep -q 'held mode: ' "$work/v.err"; }; then
+        team_fail "held mode: ${v} $(verb_args "$v") was not refused: exit $rc $(cat "$work/v.err")"
+      fi
+      ;;
+  esac
+done
+for args in "grant acme-os team:acme-labs-company write" "revoke acme-os team:acme-labs-company" "invites holder-admin"; do
+  set +e
+  # shellcheck disable=SC2086
+  host $args >/dev/null 2>"$work/v.err"
+  rc=$?
+  set -e
+  if ! { [ "$rc" -eq 1 ] && grep -q 'held mode: ' "$work/v.err"; }; then
+    team_fail "held mode: ${args} was not refused: exit $rc $(cat "$work/v.err")"
+  fi
+done
+if tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E -q 'acme-labs|--method (POST|PUT|PATCH|DELETE)|-X (POST|PUT|PATCH|DELETE)'; then
+  team_fail "held verbs: a call was sent: $(tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E 'acme-labs|POST|PUT|PATCH|DELETE')"
+fi
+no_org_calls "held verb table"
+host team-repos acme-company >/dev/null || team_fail "held mode: team-repos on acme's own team was refused"
 
 # 3b. add-person in held mode: only a holder person; their page says holder: true, so
 # handover never moves it. Pull requests are stubbed; every other call is the real adapter.

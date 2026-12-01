@@ -282,34 +282,67 @@ host_held() {
   [ "${OS_HOST_MODE:-own}" = "held" ]
 }
 
-# Held mode: the org belongs to the holder, and other companies' repos sit in it.
-# Never change org settings there, and never use an org secret: every repo in the
-# org could read it. A secret goes on each repo of this company (--repo).
+# Held mode: the org belongs to the holder, and other companies' repos and teams sit in
+# it. This is an allow list: each verb is in the table below, and a verb that is not in
+# it stops (exit 1). A new verb is refused in held mode until it gets a row here.
+#   repo verbs: the repo name must be one of this company's repos.
+#   team verbs: the team name must be one of this company's teams.
+#   org reads: they name no repo and change nothing. Each one is needed by a held step.
+#   refused: org settings, the org repo list, org membership changes.
+# The test tests/held/test_held.sh checks that every verb of both adapters is a row.
 host_held_guard() {
   host_held || return 0
   case "$1" in
-    org-lock)
-      host_die 1 "held mode: the org settings belong to the holder org. Nothing was changed."
+    # held-verbs: repo POS1
+    create-repo|repo-access|protect|unprotect|user-access|archive-repo|open-pr|auto-merge|\
+    auto-merge-off|open-prs|close-pr|drop-logs|pr-status|pr-comment|purge-request|delete-repo)
+      host_held_require_repo "${POS1:-}"
       ;;
-    org-remove)
-      host_die 1 "held mode: the person is in the holder org for other companies too. Only the holder's owner removes a person from it. Nothing was changed."
+    # held-verbs: repo POS1, and a team in POS2 must be this company's team too
+    grant|revoke)
+      host_held_require_repo "${POS1:-}"
+      case "${POS2:-}" in
+        team:*) host_held_require_team "${POS2#team:}" ;;
+      esac
       ;;
-    cancel-invites)
-      # The org invite list is the holder's, for every company in it. One repo of this
-      # company is fine.
+    # held-verbs: repo POS2 (the org invite list is the holder's, for every company in it)
+    invites|cancel-invites)
       if [ -z "${POS2:-}" ]; then
         host_die 1 "held mode: the org invites belong to the holder org. Name a repo. Nothing was changed."
       fi
       host_held_require_repo "$POS2"
       ;;
-    grant|revoke|user-access|archive-repo)
-      # The repo is the first name. Another company's repo in the holder org is never touched.
-      host_held_require_repo "${POS1:-}"
-      ;;
+    # held-verbs: repo --repo (an org secret is readable from every repo in the holder org)
     set-secret|secret-exists)
       if [ -z "${REPOS:-}" ]; then
         host_die 1 "held mode: an org secret is readable from every repo in the holder org. Name each repo with --repo <name>. Nothing was changed."
       fi
+      host_repo_lines >/dev/null
+      ;;
+    # held-verbs: team POS1
+    team-create|team-add|team-remove|team-repos)
+      host_held_require_team "${POS1:-}"
+      ;;
+    # held-verbs: org read
+    # whoami and get-token: the signed-in account or the automation's token (sync, upgrade,
+    # nightly-review, undo-run). my-membership: the caller's own membership (join).
+    # org-membership: one person's state (add-teammate says when a team add sends an org
+    # invite; handover reads the admin in the new org). plan-check: protection needs the
+    # Team plan (team-on, upgrade, handover).
+    whoami|get-token|my-membership|org-membership|plan-check)
+      ;;
+    # held-verbs: refused
+    org-lock|org-settings)
+      host_die 1 "held mode: the org settings belong to the holder org. Nothing was changed."
+      ;;
+    org-remove)
+      host_die 1 "held mode: the person is in the holder org for other companies too. Only the holder's owner removes a person from it. Nothing was changed."
+      ;;
+    org-repos)
+      host_die 1 "held mode: the org repo list has other companies' repos in it. Use this company's repo names. Nothing was changed."
+      ;;
+    *)
+      host_die 1 "held mode: ${1} is not in the held mode verb table (skills/_host/lib.sh host_held_guard). Nothing was changed."
       ;;
   esac
 }
@@ -320,7 +353,7 @@ host_held_guard() {
 # <slug>-<area> for a folder in areas/ or an area on a people page, and
 # <slug>-user-<person> for a folder in users/ or a people page.
 host_company_repo() {
-  local name=$1 root=${OS_ROOT:-} rest page line a
+  local name=$1 root=${OS_ROOT:-} rest page line
   [ -n "${OS_SLUG:-}" ] || return 1
   [ -n "$root" ] && [ -d "$root" ] || return 1
   case "$name" in
@@ -343,12 +376,23 @@ host_company_repo() {
       return 1
       ;;
   esac
-  [ ! -d "$root/areas/$rest" ] || return 0
+  host_company_area "$rest"
+}
+
+# Held mode: is <area> one of this company's areas? A folder in areas/, or an area on
+# a people page.
+host_company_area() {
+  local area=$1 root=${OS_ROOT:-} page line a
+  [ -n "$root" ] && [ -d "$root" ] || return 1
+  case "$area" in
+    ""|.*|*[!A-Za-z0-9._-]*) return 1 ;;
+  esac
+  [ ! -d "$root/areas/$area" ] || return 0
   for page in "$root"/people/*.md; do
     [ -f "$page" ] || continue
     line=$(sed -n 's/^areas:[[:space:]]*//p' "$page" | head -n 1 | tr -d "[]\"'")
     for a in $(printf '%s' "$line" | tr ',' ' '); do
-      [ "$a" != "$rest" ] || return 0
+      [ "$a" != "$area" ] || return 0
     done
   done
   return 1
@@ -361,6 +405,33 @@ host_held_require_repo() {
   [ -n "${OS_SLUG:-}" ] || host_die 1 "held mode: company_slug is not set. Nothing was changed."
   if ! host_company_repo "$1"; then
     host_die 1 "held mode: repo ${1} is not one of this company's repos (${OS_SLUG}-os, ${OS_SLUG}-library, ${OS_SLUG}-<area>, ${OS_SLUG}-user-<person>, from this company folder). Nothing was changed."
+  fi
+}
+
+# Held mode: is <team> one of this company's teams? <slug>-company, or
+# <slug>-area-<area> for an area that host_company_area knows.
+host_company_team() {
+  local name=$1 rest
+  [ -n "${OS_SLUG:-}" ] || return 1
+  case "$name" in
+    "${OS_SLUG}"-*) ;;
+    *) return 1 ;;
+  esac
+  rest=${name#"${OS_SLUG}"-}
+  case "$rest" in
+    company) return 0 ;;
+    area-*) host_company_area "${rest#area-}" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Held mode: stop unless <team> is one of this company's teams. Nothing is sent before.
+host_held_require_team() {
+  host_held || return 0
+  host_require_team "$1"
+  [ -n "${OS_SLUG:-}" ] || host_die 1 "held mode: company_slug is not set. Nothing was changed."
+  if ! host_company_team "$1"; then
+    host_die 1 "held mode: team ${1} is not one of this company's teams (${OS_SLUG}-company, ${OS_SLUG}-area-<area>). Nothing was changed."
   fi
 }
 
@@ -875,15 +946,15 @@ Verbs:
   team-add <team> <user>
   team-remove <team> <user>
   team-repos <team>
-  org-repos
-  org-settings                   (base permission, member repo creation, owner)
+  org-repos                      (refused in held mode)
+  org-settings                   (base permission, member repo creation, owner; refused in held mode)
   org-lock                       (base permission none, members cannot make repos; refused in held mode)
   grant <name> <user|team:<team>> <read|write|admin>
   revoke <name> <user|team:<team>>
   org-remove <user>              (refused in held mode)
   org-membership <user>
   my-membership
-  invites <user> [<repo>]
+  invites <user> [<repo>]        (held mode: <repo> is required)
   cancel-invites <user> [<repo>] (held mode: <repo> is required)
   archive-repo <name>
   open-pr <name> --head <branch> --base main --title <text> [--body-file <file>]
@@ -899,6 +970,7 @@ Verbs:
   purge-request <name>
   delete-repo <name> --yes-test-only
 
+Held mode: only the verbs in the held verb table run (host_held_guard).
 Exit: 0 ok, 1 usage, 2 not found or no access, 3 host error, 4 auth failed, 5 offline.
 JSON on stdout. get-token prints the token only. It is the one exception.
 HOST_DRY_RUN=1 prints each GitHub call and changes nothing.
