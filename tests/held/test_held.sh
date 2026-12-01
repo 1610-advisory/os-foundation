@@ -254,6 +254,59 @@ if ! { [ "$rc3" -eq 2 ] && grep -q 'only skills/handover switches it to own' "$w
 fi
 grep -qx 'host_mode: held' "$work/acme/company-profile.md" || team_fail "the profile left held mode"
 no_org_calls "held mode from the environment"
+# host_mode is read in lower case with no spaces around it: "Held" is held. Any other
+# value stops (exit 1): a typo never turns the held checks off.
+hm_dir() {
+  mkdir -p "$work/hm-$1/skills"
+  sed "s/^host_mode: .*/host_mode: $2/" "$work/acme/company-profile.md" > "$work/hm-$1/company-profile.md"
+  cp -R "$work/acme/skills/_host" "$work/hm-$1/skills/_host"
+}
+hm_dir cap "Held"
+hm_dir bad "held-mode"
+hm_dir x "x"
+mark=$(wc -l < "$FAKE_GH_DIR/gh.log")
+set +e
+(cd "$work/hm-cap" && bash skills/_host/host.sh create-repo other-os) >/dev/null 2>"$work/m1.err"
+rc1=$?
+(cd "$work/hm-bad" && bash skills/_host/host.sh create-repo other-os) >/dev/null 2>"$work/m2.err"
+rc2=$?
+(cd "$work/hm-x" && bash skills/_host/host.sh create-repo other-os) >/dev/null 2>"$work/m3.err"
+rc3=$?
+OS_HOST_MODE=bogus host create-repo other-os >/dev/null 2>"$work/m4.err"
+rc4=$?
+set -e
+if ! { [ "$rc1" -eq 1 ] && grep -q "held mode: repo other-os is not one of this company's repos" "$work/m1.err"; }; then
+  team_fail "host_mode: Held was not held mode: exit $rc1 $(cat "$work/m1.err")"
+fi
+for n in 2 3; do
+  eval "rc=\$rc$n"
+  if ! { [ "$rc" -eq 1 ] && grep -q 'host_mode in company-profile.md is not own or held' "$work/m$n.err"; }; then
+    team_fail "a bad host_mode did not stop the host: exit $rc $(cat "$work/m$n.err")"
+  fi
+done
+if ! { [ "$rc4" -eq 1 ] && grep -q 'OS_HOST_MODE is not own or held' "$work/m4.err"; }; then
+  team_fail "a bad OS_HOST_MODE did not stop the host: exit $rc4 $(cat "$work/m4.err")"
+fi
+tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -q 'other-os' && team_fail "a bad host_mode sent a call: $(tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log")"
+[ "$(state "'other-os' in s['orgs']['$HOLDER']['repos']")" = "False" ] || team_fail "a bad host_mode made other-os in the holder org"
+# add-teammate reads it the same way: Held is held; a bad value keeps the held checks
+# on and stops the run.
+# shellcheck disable=SC2016  # $1 expands in the inner shell
+[ "$(OS_PROFILE="$work/hm-cap/company-profile.md" bash -c '. "$1"; os_host_mode' _ "$work/acme/skills/add-teammate/lib.sh")" = "held" ] \
+  || team_fail "os_host_mode: Held is not held"
+set +e
+# shellcheck disable=SC2016  # $1 expands in the inner shell
+m5=$(OS_PROFILE="$work/hm-bad/company-profile.md" bash -c '. "$1"; os_host_mode' _ "$work/acme/skills/add-teammate/lib.sh" 2>/dev/null)
+rc5=$?
+# shellcheck disable=SC2016  # $1 expands in the inner shell
+OS_PROFILE="$work/hm-x/company-profile.md" bash -c '. "$1"; os_require_host_mode; echo went-on' _ "$work/acme/skills/add-teammate/lib.sh" >"$work/m6.out" 2>"$work/m6.err"
+rc6=$?
+set -e
+if ! { [ "$rc5" -eq 1 ] && [ "$m5" = "held" ]; }; then team_fail "os_host_mode: held-mode gave ${m5}, exit $rc5"; fi
+if ! { [ "$rc6" -eq 1 ] && ! grep -q went-on "$work/m6.out"; }; then team_fail "os_require_host_mode went on with host_mode x: exit $rc6"; fi
+cp -R "$work/acme/skills/lint" "$work/acme/skills/add-teammate" "$work/hm-bad/skills/"
+(OS_LINT_NO_HOST=1 bash "$work/hm-bad/skills/lint/lint.sh" --root "$work/hm-bad" 2>&1 || true) | grep -q 'finding: host_mode: held-mode (own or held)' \
+  || team_fail "lint: no finding for host_mode: held-mode"
 # A repo named as the first argument is checked the same way.
 for args in "grant acmeb-os holder-x write" "revoke acme-labs-os holder-admin" "user-access acmeb-os holder-admin" \
   "archive-repo acme-labs-os" "cancel-invites holder-admin acmeb-os"; do

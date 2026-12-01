@@ -170,12 +170,13 @@ else
   esac
 
   # Held mode (v1.1): the repos sit in an advisor firm's org (the holder) until handover.
-  HOST_MODE=$(os_fm_get "$PROFILE" host_mode 2>/dev/null || true)
-  HOST_MODE=${HOST_MODE:-own}
-  case "$HOST_MODE" in
-    own|held) ;;
-    *) finding "host_mode: $HOST_MODE (own or held)" ;;
-  esac
+  HOST_MODE=own
+  if raw_mode=$(os_fm_get "$PROFILE" host_mode 2>/dev/null); then
+    if ! HOST_MODE=$(os_mode_norm "$raw_mode"); then
+      finding "host_mode: ${raw_mode} (own or held): the host scripts stop on it"
+      HOST_MODE=held
+    fi
+  fi
   # Area names that could be another repo's or team's name (B86; held mode is stricter).
   for d in "$ROOT"/areas/*; do
     [ -d "$d" ] || continue
@@ -413,7 +414,7 @@ fi
 if [ "$CI" -eq 0 ] && [ -z "${OS_LINT_NO_HOST:-}" ] && [ -f "$PROFILE" ] && os_have jq; then
   org_level=$(os_fm_get "$PROFILE" level 2>/dev/null || true)
   org_host=$(os_fm_get "$PROFILE" host 2>/dev/null || true)
-  org_mode=$(os_fm_get "$PROFILE" host_mode 2>/dev/null || true)
+  org_mode=${HOST_MODE:-own}
   if [ "$org_mode" = "held" ]; then
     # The org settings are the holder's. Check instead that each repo has its own review
     # key: no org secret is used in held mode.

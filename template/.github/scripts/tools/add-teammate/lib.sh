@@ -601,19 +601,46 @@ os_held_slug_bad() {
 # one org never share a team. A v1 company whose plain team "company" already grants its
 # repo keeps the plain names. Call os_team_names <slug> once, before the names are used.
 OS_TEAM_PREFIX=""
+# A host_mode value in lower case, with no spaces around it. Prints own or held.
+# Exit 1 for any other value, an empty one too.
+os_mode_norm() {
+  local v
+  v=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  case "$v" in
+    own|held) printf '%s\n' "$v" ;;
+    *) return 1 ;;
+  esac
+}
+
 # own or held. host_mode: held in OS_PROFILE always wins: OS_HOST_MODE can turn held
-# mode on, never off. Else OS_HOST_MODE, then the profile. Default own.
+# mode on, never off. Else OS_HOST_MODE, then the profile. No key is own.
+# Any other value prints held (the held checks stay on), a line on stderr, and exit 1:
+# os_require_host_mode stops the run on it, and host.sh stops on it too.
 os_host_mode() {
-  local mode="" file=""
-  if [ -n "${OS_PROFILE:-}" ] && [ -f "${OS_PROFILE}" ]; then
-    file=$(os_fm_get "$OS_PROFILE" host_mode 2>/dev/null || true)
+  local mode="" file="" env="" raw
+  if [ -n "${OS_PROFILE:-}" ] && [ -f "${OS_PROFILE}" ] && raw=$(os_fm_get "$OS_PROFILE" host_mode 2>/dev/null); then
+    if ! file=$(os_mode_norm "$raw"); then
+      printf '%s\n' "host_mode in company-profile.md is not own or held" >&2
+      printf '%s\n' held
+      return 1
+    fi
+  fi
+  if [ -n "${OS_HOST_MODE:-}" ] && ! env=$(os_mode_norm "$OS_HOST_MODE"); then
+    printf '%s\n' "OS_HOST_MODE is not own or held" >&2
+    printf '%s\n' held
+    return 1
   fi
   if [ "$file" = "held" ]; then
     mode=held
   else
-    mode=${OS_HOST_MODE:-$file}
+    mode=${env:-$file}
   fi
   printf '%s\n' "${mode:-own}"
+}
+
+# Stop the run (exit 1) when host_mode is not own or held. Call it in the main shell.
+os_require_host_mode() {
+  os_host_mode >/dev/null || os_die 1 "host_mode must be own or held (company-profile.md, OS_HOST_MODE). Nothing was changed."
 }
 
 os_team_names() {
@@ -1188,17 +1215,20 @@ EOF
 # Sets OS_HOST_MODE and OS_HOLDER_ORG. Stops on a bad value.
 os_held_settings() {
   local answers=$1 profile=$2 mode holder
+  local raw pmode=""
   mode=$(os_answer_or host_mode "$answers" "")
+  if [ -n "$mode" ]; then
+    mode=$(os_mode_norm "$mode") || os_die 2 "host_mode must be own or held"
+  fi
+  if raw=$(os_fm_get "$profile" host_mode 2>/dev/null); then
+    pmode=$(os_mode_norm "$raw") || os_die 2 "host_mode in company-profile.md must be own or held"
+  fi
   # held in the profile is switched off only by handover (a fresh copy in the own org).
-  if [ "$(os_fm_get "$profile" host_mode 2>/dev/null || true)" = "held" ] && [ -n "$mode" ] && [ "$mode" != "held" ]; then
+  if [ "$pmode" = "held" ] && [ -n "$mode" ] && [ "$mode" != "held" ]; then
     os_die 2 "host_mode is held in company-profile.md: only skills/handover switches it to own"
   fi
-  [ -n "$mode" ] || mode=$(os_fm_get "$profile" host_mode 2>/dev/null || true)
+  [ -n "$mode" ] || mode=$pmode
   mode=${mode:-own}
-  case "$mode" in
-    own|held) ;;
-    *) os_die 2 "host_mode must be own or held" ;;
-  esac
   holder=$(os_answer_or holder_org "$answers" "")
   [ -n "$holder" ] || holder=$(os_fm_get "$profile" holder_org 2>/dev/null || true)
   holder=$(os_unquote "$holder")

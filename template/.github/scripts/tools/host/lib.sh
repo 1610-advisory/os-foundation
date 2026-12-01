@@ -215,7 +215,7 @@ host_env_override() {
 }
 
 host_load_context() {
-  local file val prof_slug
+  local file val prof_slug env_mode
   file=""
   file=$(host_find_profile) || true
   if [ -n "$file" ]; then
@@ -254,14 +254,24 @@ host_load_context() {
   fi
   # Held mode (v1.1): the repos sit in an advisor firm's org (the holder) until handover.
   # held in the profile always wins: OS_HOST_MODE can turn held mode on, never off.
+  # Each value is read in lower case with no spaces around it ("Held" is held). Any value
+  # but own or held stops: a typo must never turn the held checks off. No key is own.
   val=""
-  if [ -n "$file" ]; then
-    val=$(host_profile_raw "$file" host_mode 2>/dev/null) || true
+  if [ -n "$file" ] && val=$(host_profile_raw "$file" host_mode 2>/dev/null); then
+    val=$(host_mode_norm "$val") \
+      || host_die 1 "host_mode in company-profile.md is not own or held. Nothing was changed."
+  else
+    val=""
+  fi
+  env_mode=""
+  if [ -n "${OS_HOST_MODE:-}" ]; then
+    env_mode=$(host_mode_norm "$OS_HOST_MODE") \
+      || host_die 1 "OS_HOST_MODE is not own or held. Nothing was changed."
   fi
   if [ "$val" = "held" ]; then
     OS_HOST_MODE=held
-  elif [ -z "${OS_HOST_MODE:-}" ]; then
-    OS_HOST_MODE=${val:-own}
+  else
+    OS_HOST_MODE=${env_mode:-${val:-own}}
   fi
   # Held mode: the profile's slug always wins, as host_mode does. OS_SLUG sets it only
   # when the profile has none yet (team-on's first run takes it from the answers).
@@ -296,6 +306,17 @@ host_require_org() {
 
 host_held() {
   [ "${OS_HOST_MODE:-own}" = "held" ]
+}
+
+# A host_mode value in lower case, with no spaces around it. Prints own or held.
+# Exit 1 for any other value, an empty one too.
+host_mode_norm() {
+  local v
+  v=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  case "$v" in
+    own|held) printf '%s\n' "$v" ;;
+    *) return 1 ;;
+  esac
 }
 
 # Held mode: the org belongs to the holder, and other companies' repos and teams sit in

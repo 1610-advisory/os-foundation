@@ -60,6 +60,8 @@ if ! OS_HOST_BIN=$(os_find_host "$ROOT" "$DIR"); then
 fi
 export OS_HOST_BIN OS_ORG="$ORG" OS_HOST="$HOST_KIND" OS_HOST_URL="$HOST_URL" OS_SLUG="$SLUG"
 export OS_PROFILE="$ROOT/company-profile.md"
+# host_mode must be own or held: a typo never turns the held checks off.
+os_require_host_mode
 os_team_names "$SLUG"
 os_team_guard "$(os_team_company)" "$(os_company_repo "$SLUG")"
 
