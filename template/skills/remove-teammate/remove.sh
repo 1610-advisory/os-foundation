@@ -307,7 +307,12 @@ if [ "$failed" -ne 0 ]; then
 fi
 os_host archive-repo "$WS_REPO" >/dev/null
 
-printf 'revoked: %s\n' "$PERSON"
+if [ "$HELD" -eq 1 ]; then
+  # Held mode: the person stays in the holder org. Say only what is true.
+  printf 'revoked: %s (repo access removed; holder org membership not changed)\n' "$PERSON"
+else
+  printf 'revoked: %s\n' "$PERSON"
+fi
 printf 'archived: %s\n' "$WS_REPO"
 
 # A pull request that adds this person would stay open and conflict forever (B37).

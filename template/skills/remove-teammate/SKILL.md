@@ -46,7 +46,7 @@ Their notes and action logs stay in the areas. They are company knowledge.
 ## 4. Tell the admin
 
 One line each:
-- Access is gone now.
+- Access is gone now. Held mode: say "Repo access is removed. Holder org membership is not changed."
 - The workspace is archived. Only you can read it.
 - `people/` is marked. Automations have a new owner (name them). Give the `pr:` link.
 - **Rotate the review key.** Anyone who could push a branch could read it. Make a new key at the vendor, set it with `skills/_host/host.sh set-secret OS_REVIEW_KEY` (the line in `add-teammate` A3; it hides the key), then delete the old key. Held mode: add `--repo <repo>` for the company repo and each area repo (`<slug>-os`, `<slug>-<area>`). Never set it on the holder org.

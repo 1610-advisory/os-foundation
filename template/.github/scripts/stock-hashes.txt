@@ -358,6 +358,7 @@
 459b2e9e879109b02eaa81e8fdf61d38e155b664 .github/scripts/owner-gate.sh
 45ab60bf57b14f47f85232db1153bfc5592386fa .github/scripts/tools/host/github.sh
 45ab60bf57b14f47f85232db1153bfc5592386fa skills/_host/github.sh
+45d316f0595589a1ed4432741f50e877eac37a45 skills/remove-teammate/CLI.md
 45eb343b6cf32e4cd42d87d1328cd42a6eb916aa skills/sync/push.sh
 463490a499d07d11fe1e9b7293dc7e11583c833a skills/add-automation/add-automation.sh
 47326fb46e748df273fa7dbc5a14ca060e2fa833 .github/scripts/run-checks.sh
@@ -587,6 +588,7 @@
 707a2203add9c652954f1fbc107a1e379ec8e47f skills/_host/forgejo.sh
 70c72973aa9ef739683e059a14e7505af4e93230 skills/sync/sync.sh
 713e77eb9fc9f5fb8bb888846e81023cf12b19ec skills/add-teammate/team-on.sh
+715674212cbd5ab8b8d1b72c315724802b00259c skills/remove-teammate/remove.sh
 715ef465dbc8a6d14e7708b60bede57fee53907e .github/scripts/tools/lint/lint.sh
 715ef465dbc8a6d14e7708b60bede57fee53907e skills/lint/lint.sh
 71784a54274ba24bf27bfcc9a3904a58cbb7122f .github/scripts/lib.sh
@@ -662,6 +664,7 @@
 81e8586a9deaecf1d1e68bf78f2f8e380abcfb7b skills/nightly-review/review-prompt.md
 81fa469650626f97732a95a97881f62c63817890 .github/scripts/tools/host/github.sh
 81fa469650626f97732a95a97881f62c63817890 skills/_host/github.sh
+81fdf94b75cd9469cc054f64c167f65253838eed skills/remove-teammate/SKILL.md
 820a5adfa29b1cf7b3909264a5237fe14cdb56a8 skills/lint/SKILL.md
 8220e0845948c1ab85c324aabfa81fdd1707831f skills/sync/push-check.md
 8259179a498c486b9879b730fb2caca02e168b46 .github/scripts/tools-release

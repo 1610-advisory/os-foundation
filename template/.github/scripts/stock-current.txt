@@ -1,7 +1,6 @@
 # git blob id and path of each stock file this release ships under skills/
 # and .github/. Written by tests/static/stock-hashes.sh --write.
 01df5a50afb5da04cc282ff7421e4ec00720c8c4 skills/sync/links.sh
-04f90ef16b48fdf7ebbdf53b2ecddbe7f07b6a29 skills/remove-teammate/remove.sh
 06bcec76122446986e3610c20a39c466de36f495 skills/skill-creator/scripts/improve_description.py
 07a83887af44629afd5d9d3974be16f818617af6 skills/orchestrator/templates/ORCHESTRATOR.md
 0aaff68c800c2e03570bd28e89e7aaee0c8b5d1b skills/sync/jobs/macos-admin.plist
@@ -28,7 +27,6 @@
 24c538c7526969aaa8f04e2d6c08103dbcce9112 skills/add-area/templates/marketing/AGENTS.md
 2b69b621ea3fb40bed1c1d4c115a686534a79eef skills/add-automation/lib.sh
 2bc4ce80ec2255f07abb34d5f12916fff22a8b1f skills/app-setup/SKILL.md
-2c694c9dcc0db36b53067ff0a331dadf7f2f9855 skills/remove-teammate/CLI.md
 2ccdf86ffcc19d9a4185b874e8eff666a40b9b5d skills/add-automation/run.sh
 30a263d674ef19de11c756d6f7537f91a421909e skills/skill-creator/scripts/run_loop.py
 33c6267104c2b6decfea9d3cb236f8616d66da8d .github/scripts/tools/host/github.sh
@@ -43,6 +41,7 @@
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/upgrade/v0/areas/_area/CLAUDE.md
 456e6990a7c0b1d1eb90efe11c455eddb31b591e skills/nightly-review/lib.sh
 459b2e9e879109b02eaa81e8fdf61d38e155b664 .github/scripts/owner-gate.sh
+45d316f0595589a1ed4432741f50e877eac37a45 skills/remove-teammate/CLI.md
 463490a499d07d11fe1e9b7293dc7e11583c833a skills/add-automation/add-automation.sh
 4c0a70b85e354f06ebe8d9b41c3be2f52724de07 .github/scripts/override.sh
 4dd6ef550eca24ad7a5bbb86fdba27436151dca9 skills/upgrade/v0/areas/marketing/AGENTS.md
@@ -68,12 +67,14 @@
 63d25127a287fab14dc74f4342a26cf838d20732 skills/sync/jobs/windows-task.xml
 64a71a8617a210d291725b31178be2dcf1991449 skills/nightly-review/CLI.md
 67b4106a8e3de916724dee9c8d6ddc07497a9a6f skills/add-area/templates/finance/AGENTS.md
+715674212cbd5ab8b8d1b72c315724802b00259c skills/remove-teammate/remove.sh
 732bc16ba947f28e0ff90e2a0b47d5d18cd30c01 skills/upgrade/SKILL.md
 753c4327724a15b18eec9341eb5198f572020672 skills/sync/jobs/linux-calendar.timer
 75b7ecd19f39bb6376ec2a76eb62662bc2a70ab2 skills/add-teammate/workspace/drafts/README.md
 799ce9685fbe9f475a720a11b754e16fa011ad6e skills/sync/pull.sh
 80e00eb45db3ee53a132fc2ba97fd59a7339e563 skills/skill-creator/agents/comparator.md
 812f53bb47aa7d9841d06ed678d5de73168a7dbd skills/remote-setup/check.sh
+81fdf94b75cd9469cc054f64c167f65253838eed skills/remove-teammate/SKILL.md
 825f0e755269091b735037a0c1182069687f3d6d .github/scripts/tools-release
 826ce3d3a06344230fa690e7bac567409effaf18 skills/undo-run/undo-run.sh
 82da3784b0da035217a68cafb7cadccdd4270d86 skills/upgrade/rules-merge.awk
@@ -90,7 +91,6 @@
 907594b83ad405abfaaeba58006c02074e5a1ca0 skills/privacy/places.md
 90d069361b50daee3756dd3947aaa58abc902e07 .github/scripts/tools/lint/lint.sh
 90d069361b50daee3756dd3947aaa58abc902e07 skills/lint/lint.sh
-90dde0a9760bd19d157079c440f660517c302a74 skills/remove-teammate/SKILL.md
 91eee2cc3187da9930aaf6e513a1398da23b692e skills/add-automation/templates/AUTOMATION.md
 93eb85cc23663adf23ee6594d3a0ef6b35e2edbc skills/upgrade/rename.sh
 94a25af4729f2b4956f921e7f4cda355b599b912 skills/reports/run.sh

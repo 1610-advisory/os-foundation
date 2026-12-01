@@ -317,6 +317,8 @@ rmrc=$?
 set -e
 [ "$rmrc" -eq 0 ] || team_fail "remove kim exit $rmrc: $(cat "$work/rm.err") $(tail -5 "$work/rm.out")"
 grep -qx 'remove: ok' "$work/rm.out" || team_fail "remove: no remove: ok: $(tail -5 "$work/rm.out")"
+grep -qx 'revoked: kim (repo access removed; holder org membership not changed)' "$work/rm.out" \
+  || team_fail "remove: held revoked line: $(grep '^revoked:' "$work/rm.out")"
 grep -q "^org: held mode. holder-kim stays in the holder org ${HOLDER}" "$work/rm.out" || team_fail "remove: no held org line"
 no_org_calls "remove-teammate"
 tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E -q 'acmeb-|acme-labs-' && team_fail "remove touched another company: $(tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E 'acmeb-|acme-labs-')"

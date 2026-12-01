@@ -49,7 +49,7 @@ Every step is safe to run again. The workspace already archived is done. The peo
 ```
 remove: ok
 org: held mode. <login> stays in the holder org <org> ...   (held mode only)
-revoked: <slug>
+revoked: <slug>                        (held mode: revoked: <slug> (repo access removed; holder org membership not changed))
 archived: <slug>-user-<slug>
 closed: <repo> <number> (it added <slug>)   (only when one was open)
 deleted: <repo> sync/<slug>/<seat>          (one per sync branch)
