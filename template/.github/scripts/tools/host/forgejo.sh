@@ -892,7 +892,7 @@ cmd_open_prs() {
       fj_offline
     fi
     fj_ok
-    all=$(jq -n --argjson a "$all" --argjson b "$FJ_BODY" '$a + [$b[] | {number:.number, head:.head.ref, body:(.body // "")}]')
+    all=$(jq -n --argjson a "$all" --argjson b "$FJ_BODY" '$a + [$b[] | {number:.number, head:.head.ref, base:(.base.ref // null), auto_merge:null, body:(.body // "")}]')
     n=$(printf '%s' "$FJ_BODY" | jq 'length')
     if [ "$n" -lt 50 ]; then
       break
@@ -962,12 +962,19 @@ cmd_close_pr() {
 
 # Cancel a scheduled merge. 404: none was scheduled, so it is already off.
 cmd_auto_merge_off() {
+  local was=on
   host_need_number
   if ! fj_call DELETE "$(host_repo "$POS1")/pulls/${POS2}/merge"; then
     fj_offline
   fi
-  [ "$FJ_HTTP" = "404" ] || fj_ok
-  jq -nc --arg name "$POS1" --argjson number "$POS2" '{ok:true, name:$name, number:$number, auto_merge:"off"}'
+  # The pull request list does not say if a merge is scheduled. The cancel does: 404 is
+  # none, so "was" tells the caller what to turn back on.
+  if [ "$FJ_HTTP" = "404" ]; then
+    was=off
+  else
+    fj_ok
+  fi
+  jq -nc --arg name "$POS1" --argjson number "$POS2" --arg was "$was" '{ok:true, name:$name, number:$number, auto_merge:"off", was:$was}'
 }
 
 cmd_pr_status() {
@@ -1053,14 +1060,18 @@ cmd_set_secret() {
 cmd_get_token() {
   local path token
   [ -z "$POS1" ] || host_die 1 "too many arguments"
-  if [ -n "$BOT" ]; then
-    path=$(host_bot_field "$BOT" token_path 2>/dev/null || true)
+  if [ -n "$AUTOMATION" ]; then
+    path=$(host_automation_field "$AUTOMATION" token_path 2>/dev/null || true)
     if [ -z "$path" ]; then
-      path="$(host_config_dir)/bots/${BOT}/token"
+      path="$(host_config_dir)/automations/${AUTOMATION}/token"
+      # Before v1.0.8 the default file was under bots/. Read it there when it was not moved.
+      if [ ! -f "$path" ] && [ -f "$(host_config_dir)/bots/${AUTOMATION}/token" ]; then
+        path="$(host_config_dir)/bots/${AUTOMATION}/token"
+      fi
     fi
-    [ -f "$path" ] || host_die 4 "bot token file is missing"
+    [ -f "$path" ] || host_die 4 "automation token file is missing"
     token=$(tr -d '\r\n' < "$path")
-    [ -n "$token" ] || host_die 4 "bot token is empty"
+    [ -n "$token" ] || host_die 4 "automation token is empty"
     printf '%s\n' "$token"
     return 0
   fi

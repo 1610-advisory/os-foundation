@@ -25,7 +25,7 @@ For each part: ask one question at a time, with a suggested answer. Write the an
    No organization yet: help make one at github.com/organizations/new on the Team plan. Do not go on with a Free organization.
 3. **Organization name.** The repos belong to the company, not to one person.
 4. **Sign-in.** GitHub: the admin runs `gh auth login` in the browser, then `gh auth refresh -s admin:org,workflow`. `admin:org` lets setup make teams and check the org review key. `workflow` lets it push the checks workflow. Forgejo: the admin puts their token in `~/.config/{{COMPANY_SLUG}}-os/forgejo-token` (mode 600). Never you.
-5. **The people.** The admin first (`role` `admin`), then each teammate: full name; slug (suggest first name, lowercase); git host username; work email; role (`director` approves rules changes in their areas, else `writer`); areas (suggest the fewest that let them do their job); manager, optional (their bots go to the manager if they leave).
+5. **The people.** The admin first (`role` `admin`), then each teammate: full name; slug (suggest first name, lowercase); git host username; work email; role (`director` approves rules changes in their areas, else `writer`); areas (suggest the fewest that let them do their job); manager, optional (their automations go to the manager if they leave).
 6. **Area directors.** Who approves each area's rules changes? Suggest the admin.
 7. **Nightly check engine.** Which AI does the admin use most? Suggest its headless command with a small model, for example `claude -p --model haiku`.
 8. **Own org.** GitHub only. Does the org hold any repos that are not this company's? Yes: put `org_own=no` in the answers. Then setup never changes the org settings.
@@ -155,6 +155,13 @@ One line each:
 - **Terms.** `terms: proposed`: their yes goes on their people page by pull request. Join's push prints that pull request's link (`pr: <url>`). Each later `sync.sh push` prints its link the same way.
 - **Where to start.** "For {{AREA_SLUG}} work, open your agent in `~/{{COMPANY_SLUG}}-os/areas/{{AREA_SLUG}}/`. General work: `~/{{COMPANY_SLUG}}-os/`."
 - **Grok users only.** The Grok CLI reads none of a folder's rules until the person trusts that folder. Ask them to start `grok` once in the company folder and once in each area folder, and say yes to trust. Check: `grok inspect --json` in that folder shows `"projectTrusted": true`. Skip this when they do not use Grok.
+
+### B6. Phone access and an orchestrator (optional)
+
+Ask once: "Do you want to use Claude from your phone, with a session that stays alive on this computer?"
+- Yes: run `skills/remote-setup/SKILL.md` on this computer. It installs Herdr, starts the company session with Remote Control on, keeps the computer awake, starts again after a restart, and ends with its own pass or fail check. Do not set up Remote Control here by hand.
+- After remote-setup passes, offer the orchestrator once: "Do you want one always-on session that starts and checks your other sessions for you?" Yes: run `skills/orchestrator/SKILL.md`, section 1. It uses the session that remote-setup made.
+- No: skip both. They can ask for either later ("set up remote", "set up my orchestrator").
 
 ## Rules for this skill
 
