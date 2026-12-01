@@ -12,6 +12,8 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   printf '%s\n' "Source this file from upgrade.sh." >&2
   exit 1
 fi
+# shellcheck disable=SC1091
+. "$(dirname "${BASH_SOURCE[0]}")/rename.sh"
 
 # The company name for a root file the template ships (B81): the answers file, then the
 # profile's first heading, else "Company".
@@ -58,6 +60,37 @@ refresh_known() {
   grep -Fxq -- "$1 $2" "$REFRESH_HASHES"
 }
 
+# A file checks-on-main replaces in this run (REFRESH_TOOLS_ON_MAIN=1): one in
+# .github/scripts, or the checks workflow. Those are the checks, not company content.
+refresh_check_tool() {
+  [ "${REFRESH_TOOLS_ON_MAIN:-0}" -eq 1 ] || return 1
+  case "$1" in
+    .github/scripts/*|.github/workflows/checks.yml) return 0 ;;
+  esac
+  return 1
+}
+
+# Before checks-on-main: name each check tool on main the company changed or added. The
+# run replaces or removes it, so the run says so and never calls it kept.
+refresh_check_tool_lines() {
+  local dir=$1 label=$2 path old new
+  while IFS= read -r -d '' path; do
+    refresh_check_tool "$path" || continue
+    old=$(git -C "$dir" rev-parse -q --verify "${REFRESH_BASE}:${path}" 2>/dev/null || true)
+    refresh_known "$old" "$path" && continue
+    case "$path" in
+      .github/scripts/stock-current.txt|.github/scripts/stock-hashes.txt) continue ;;
+    esac
+    if [ -f "$TEMPLATE/$path" ]; then
+      new=$(git hash-object -- "$TEMPLATE/$path")
+      [ "$old" != "$new" ] || continue
+      printf 'replace (check tool): %s %s (changed by the company; checks-on-main puts this release'"'"'s copy on main, because the checks run from main)\n' "$label" "$path"
+    else
+      printf 'remove (check tool): %s %s (not in this release; checks-on-main replaces all of .github/scripts on main)\n' "$label" "$path"
+    fi
+  done < <(git -C "$dir" ls-tree -r -z --name-only "$REFRESH_BASE" -- .github/scripts .github/workflows/checks.yml)
+}
+
 # Sort one repo's stock files into add, replace, remove and kept (changed by the company).
 # Writes four lists in $3.
 refresh_plan() {
@@ -69,6 +102,8 @@ refresh_plan() {
   refresh_stock_paths "$kind" > "$out/stock"
   while IFS= read -r path; do
     [ -n "$path" ] || continue
+    # The check tools go on main by checks-on-main, not by this pull request.
+    refresh_check_tool "$path" && continue
     new=$(git hash-object -- "$TEMPLATE/$path")
     old=$(git -C "$dir" rev-parse -q --verify "${REFRESH_BASE}:${path}" 2>/dev/null || true)
     if [ "$old" = "$new" ]; then
@@ -111,6 +146,7 @@ refresh_plan() {
   refresh_repo_paths "$dir" "$kind" | while IFS= read -r path; do
     [ -n "$path" ] || continue
     grep -Fxq -- "$path" "$out/stock" && continue
+    refresh_check_tool "$path" && continue
     old=$(git -C "$dir" rev-parse -q --verify "${REFRESH_BASE}:${path}" 2>/dev/null || true)
     if [ -n "$old" ] && refresh_known "$old" "$path"; then
       printf '%s\n' "$path" >> "$out/remove"
@@ -145,6 +181,7 @@ refresh_apply() {
 
 refresh_paths_args() {
   cat "$1/add" "$1/replace" "$1/remove"
+  rename_paths "$1"
 }
 
 # Why a fetch failed, in one plain line (B59). Only a network error is "could not reach".
@@ -185,14 +222,30 @@ refresh_one() {
   # Team: the checks job runs main's tools, so this release's tools and stock list go on
   # main first, by the upgrade's own path (protection lifted for that one push, then back
   # on). The pull request is then judged by them, and only skills/ is left in it.
+  REFRESH_TOOLS_ON_MAIN=0
   if [ "$REFRESH_TEAM" -eq 1 ]; then
+    if checks_replace_tools "$dir" "$REFRESH_BASE"; then
+      REFRESH_TOOLS_ON_MAIN=1
+      refresh_check_tool_lines "$dir" "$label"
+    fi
     if [ "$DRY" -eq 1 ]; then
       printf 'change: checks-on-main %s\n' "$label"
+      automerge_would_pause "$(basename "$(git -C "$dir" remote get-url origin)" .git)"
     else
       checks_on_main "$dir" "$(basename "$(git -C "$dir" remote get-url origin)" .git)"
     fi
   fi
   refresh_plan "$dir" "$kind" "$plan"
+  # v1.0.8: bots becomes automations (rename.sh). A repo with both folders stops here.
+  if ! rename_plan "$dir" "$kind" "$plan"; then
+    printf 'refresh: stopped in %s: it has both bots/ and automations/. Move each bots/<name>/ into automations/<name>/ by hand (BOT.md becomes AUTOMATION.md), then run again. Nothing was changed there.\n' "$label"
+    REFRESH_FAILED=1
+    rm -rf "$plan"
+    return 0
+  fi
+  rename_report "$dir" "$label" "$plan"
+  REFRESH_RENAMED=0
+  [ "$(rename_count "$plan")" -eq 0 ] || REFRESH_RENAMED=1
   while IFS= read -r path; do
     [ -n "$path" ] || continue
     printf 'kept: %s %s (changed by the company; compare it with the template by hand)\n' "$label" "$path"
@@ -221,8 +274,9 @@ refresh_one() {
         rm -rf "$plan"
         return 0
       fi
-    done < <(refresh_paths_args "$plan")
+    done < <(refresh_paths_args "$plan"; rename_dirty_paths "$plan")
     refresh_apply "$dir" "$plan"
+    rename_apply "$dir" "$plan"
     # shellcheck disable=SC2046
     os_git_commit "$dir" "Upgrade: refresh stock skills and checks (${REFRESH_RELEASE})" $(refresh_paths_args "$plan") >/dev/null
     printf 'committed: %s\n' "$label"
@@ -233,6 +287,7 @@ refresh_one() {
   branch="rules/${REFRESH_ME}/refresh-${REFRESH_RELEASE}"
   wt=$(os_branch_start "$dir") || { REFRESH_FAILED=1; rm -rf "$plan"; return 0; }
   refresh_apply "$wt" "$plan"
+  rename_apply "$wt" "$plan"
   # shellcheck disable=SC2046
   os_git_commit "$wt" "Upgrade: refresh stock skills and checks (${REFRESH_RELEASE})" $(refresh_paths_args "$plan") >/dev/null
   os_branch_push "$dir" "$wt" "$branch"
@@ -293,6 +348,9 @@ refresh_close_older() {
 # The body says what changed, in one line, for the review.
 refresh_body() {
   printf 'Refresh of the stock skills and checks to template release %s. Only files that were exactly as shipped are replaced; files the company changed are kept.\n' "$REFRESH_RELEASE"
+  if [ "${REFRESH_RENAMED:-0}" -eq 1 ]; then
+    printf '\nRename (v1.0.8): a company bot is now called an automation. bots/<name>/BOT.md moves to automations/<name>/AUTOMATION.md with its files, and its keys type: bot, bot: and bot_user: become type: automation, automation: and host_user:. The switch bots becomes automations. The stock CODEOWNERS line and the stock path name in AGENTS.md, CLAUDE.md and review-rules.md name the new path. The same owners and the same rules apply. No rule changes its meaning. A person'"'"'s own bots in their workspace are not touched.\n'
+  fi
 }
 
 upgrade_refresh() {
@@ -314,6 +372,7 @@ upgrade_refresh() {
     esac
   fi
   REFRESH_FAILED=0
+  REFRESH_RENAMED=0
   REFRESH_LOGS=""
   REFRESH_NAME=$(up_company_name)
   refresh_one "$ROOT" root "the company folder"

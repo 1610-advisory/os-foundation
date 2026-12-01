@@ -547,22 +547,109 @@ os_user_repo() {
 }
 
 # B86: an area repo is <slug>-<area>. These area names would take the name of the
-# company repo (<slug>-os), the library (<slug>-library) or a workspace (<slug>-user-*).
-os_area_name_ok() {
-  case "$1" in
-    os|library|user-*)
-      os_die 2 "area name ${1} is not allowed: its repo name would be the same as the company, library or workspace repo. Rename the folder areas/${1} (for example ${1}-team), then run this again."
+# company repo (<slug>-os), the library (<slug>-library) or a workspace (<slug>-user-*),
+# of this company or of a company whose slug starts with this one (acme area labs-os is
+# acme-labs-os). Held mode (other companies in one org): an area name has no "-" at all
+# (acme area labs-finance is acme-labs area finance), and "company" is not an area
+# (acme team acme-area-company is the company team of acme-area).
+# Prints why the name is not allowed. Exit 0 when it is not allowed.
+os_area_name_bad() {
+  local area=$1 mode=${2:-own}
+  case "$area" in
+    os|library|user-*|*-os|*-library|*-user-*)
+      printf '%s' "its repo name could be the same as a company, library or workspace repo"
+      return 0
       ;;
   esac
+  if [ "$mode" = "held" ]; then
+    case "$area" in
+      *-*)
+        printf '%s' "held mode: an area name has no \"-\" (other companies share the holder org, and their slugs may have a \"-\" in them)"
+        return 0
+        ;;
+      company)
+        printf '%s' "held mode: its team name could be the same as another company's team"
+        return 0
+        ;;
+    esac
+  fi
+  return 1
+}
+
+os_area_name_ok() {
+  local why
+  if why=$(os_area_name_bad "$1" "$(os_host_mode)"); then
+    os_die 2 "area name ${1} is not allowed: ${why}. Rename the folder areas/${1}, then run this again."
+  fi
   return 0
+}
+
+# Held mode: a slug that ends in -user or has -user- in it gives repo names that are
+# another company's workspace names (acme-user area kim is acme-user-kim, the workspace
+# of kim at acme). Prints why. Exit 0 when the slug is not allowed.
+os_held_slug_bad() {
+  case "$1" in
+    *-user|*-user-*)
+      printf '%s' "held mode: a company slug does not end in -user or have -user- in it (its repo names could be another company's workspace names)"
+      return 0
+      ;;
+  esac
+  return 1
 }
 
 # Team names. A new company gets <slug>-company and <slug>-area-<a>, so two companies in
 # one org never share a team. A v1 company whose plain team "company" already grants its
 # repo keeps the plain names. Call os_team_names <slug> once, before the names are used.
 OS_TEAM_PREFIX=""
+# A host_mode value in lower case, with no spaces around it. Prints own or held.
+# Exit 1 for any other value, an empty one too.
+os_mode_norm() {
+  local v
+  v=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  case "$v" in
+    own|held) printf '%s\n' "$v" ;;
+    *) return 1 ;;
+  esac
+}
+
+# own or held. host_mode: held in OS_PROFILE always wins: OS_HOST_MODE can turn held
+# mode on, never off. Else OS_HOST_MODE, then the profile. No key is own.
+# Any other value prints held (the held checks stay on), a line on stderr, and exit 1:
+# os_require_host_mode stops the run on it, and host.sh stops on it too.
+os_host_mode() {
+  local mode="" file="" env="" raw
+  if [ -n "${OS_PROFILE:-}" ] && [ -f "${OS_PROFILE}" ] && raw=$(os_fm_get "$OS_PROFILE" host_mode 2>/dev/null); then
+    if ! file=$(os_mode_norm "$raw"); then
+      printf '%s\n' "host_mode in company-profile.md is not own or held" >&2
+      printf '%s\n' held
+      return 1
+    fi
+  fi
+  if [ -n "${OS_HOST_MODE:-}" ] && ! env=$(os_mode_norm "$OS_HOST_MODE"); then
+    printf '%s\n' "OS_HOST_MODE is not own or held" >&2
+    printf '%s\n' held
+    return 1
+  fi
+  if [ "$file" = "held" ]; then
+    mode=held
+  else
+    mode=${env:-$file}
+  fi
+  printf '%s\n' "${mode:-own}"
+}
+
+# Stop the run (exit 1) when host_mode is not own or held. Call it in the main shell.
+os_require_host_mode() {
+  os_host_mode >/dev/null || os_die 1 "host_mode must be own or held (company-profile.md, OS_HOST_MODE). Nothing was changed."
+}
+
 os_team_names() {
   local slug=$1 out
+  # Held mode: other companies share the holder org. Always the slug in front.
+  if [ "$(os_host_mode)" = "held" ]; then
+    OS_TEAM_PREFIX="${slug}-"
+    return 0
+  fi
   if ! out=$(os_host team-repos company); then
     os_die 3 "could not read the teams on the host"
   fi
@@ -814,7 +901,7 @@ os_codeowners() {
     printf '%s\n' "**/area-rules.md $github_users"
     printf '%s\n' "**/review-rules.md $github_users"
     printf '%s\n' "**/skills/ $github_users"
-    printf '%s\n' "/bots/*/BOT.md $github_users"
+    printf '%s\n' "/automations/*/AUTOMATION.md $github_users"
     printf '%s\n' "**/CODEOWNERS $github_users"
     printf '%s\n' "**/.github/ $github_users"
     printf '%s\n' "**/.gitea/ $github_users"
@@ -829,7 +916,7 @@ os_codeowners() {
     printf '%s %s\n' '^(.*/)?area-rules\.md$' "$forgejo_users"
     printf '%s %s\n' '^(.*/)?review-rules\.md$' "$forgejo_users"
     printf '%s %s\n' '^(.*/)?skills/.*' "$forgejo_users"
-    printf '%s %s\n' '^bots/[^/]+/BOT\.md$' "$forgejo_users"
+    printf '%s %s\n' '^automations/[^/]+/AUTOMATION\.md$' "$forgejo_users"
     printf '%s %s\n' '^(.*/)?CODEOWNERS$' "$forgejo_users"
     printf '%s %s\n' '^(.*/)?\.github/.*' "$forgejo_users"
     printf '%s %s\n' '^(.*/)?\.gitea/.*' "$forgejo_users"
@@ -969,7 +1056,7 @@ os_write_workspace() {
 }
 
 os_write_person_page() {
-  local root=$1 slug=$2 name=$3 github=$4 email=$5 role=$6 areas=$7 manager=$8
+  local root=$1 slug=$2 name=$3 github=$4 email=$5 role=$6 areas=$7 manager=$8 holder=${9:-}
   local page dir area_yaml a first old_role
   dir="$root/people"
   mkdir -p "$dir"
@@ -1009,6 +1096,10 @@ os_write_person_page() {
     if [ -n "$manager" ]; then
       os_fm_set "$page" manager "$manager"
     fi
+    # Held mode: the holder's person is the owner on record until handover.
+    if [ "$holder" = "true" ]; then
+      os_fm_set "$page" holder true
+    fi
   else
     cat > "$page" << EOF
 ---
@@ -1034,17 +1125,119 @@ terms_accepted: ""
 
 ## Notes
 EOF
+    if [ "$holder" = "true" ]; then
+      os_fm_set "$page" holder true
+    fi
   fi
   printf '%s\n' "$page"
 }
 
 # The one safe way to set the review key: host.sh asks for it and hides it (v1.0.2).
 # The host and org go in front, so it works before team-on writes them to the profile.
+# Held mode: pass the company's repo names after the url. The key goes on each repo,
+# never on the holder org (every repo there could read an org secret).
 os_review_command() {
-  local host=$1 org=$2 url=${3:-} env
+  local host=$1 org=$2 url=${3:-} env flags="" r
+  shift 3 2>/dev/null || shift $#
   env="OS_HOST=${host} OS_ORG=${org}"
   [ "$host" != "forgejo" ] || [ -z "$url" ] || env="${env} OS_HOST_URL=${url}"
-  printf '%s\n' "review-command: ${env} skills/_host/host.sh set-secret OS_REVIEW_KEY (it asks for the key and does not show it)"
+  if [ "$(os_host_mode)" = "held" ]; then
+    env="${env} OS_HOST_MODE=held"
+    for r in "$@"; do
+      flags="${flags} --repo ${r}"
+    done
+  fi
+  printf '%s\n' "review-command: ${env} skills/_host/host.sh set-secret OS_REVIEW_KEY${flags} (it asks for the key and does not show it)"
+}
+
+# Held mode: is NAME one of this company's repos? A slug may have a "-" in it (acme
+# and acme-labs in one holder org), so a "<slug>-" prefix is not enough. Only names
+# this folder knows count: <slug>-os, <slug>-library, <slug>-<area> (a folder in
+# areas/ or an area on a people page), <slug>-user-<person> (users/ or a people page).
+# The same rule as host_company_repo in skills/_host/lib.sh.
+os_held_company_repo() {
+  local root=$1 slug name rest page a d
+  slug=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
+  name=$(printf '%s' "$3" | tr '[:upper:]' '[:lower:]')
+  [ -n "$slug" ] && [ -d "$root" ] || return 1
+  ! os_held_slug_bad "$slug" >/dev/null || return 1
+  case "$name" in
+    "${slug}"-*) ;;
+    *) return 1 ;;
+  esac
+  rest=${name#"${slug}"-}
+  case "$rest" in
+    ""|.*|*[!a-z0-9._-]*) return 1 ;;
+    os|library) return 0 ;;
+    user-*)
+      rest=${rest#user-}
+      [ -n "$rest" ] || return 1
+      for d in "$root"/users/*; do
+        [ -d "$d" ] || continue
+        [ "$(basename "$d" | tr '[:upper:]' '[:lower:]')" != "$rest" ] || return 0
+      done
+      for page in "$root"/people/*.md; do
+        [ -f "$page" ] || continue
+        [ "$(os_fm_get "$page" slug 2>/dev/null | tr '[:upper:]' '[:lower:]' || true)" != "$rest" ] || return 0
+      done
+      return 1
+      ;;
+  esac
+  ! os_area_name_bad "$rest" held >/dev/null || return 1
+  for d in "$root"/areas/*; do
+    [ -d "$d" ] || continue
+    [ "$(basename "$d" | tr '[:upper:]' '[:lower:]')" != "$rest" ] || return 0
+  done
+  for page in "$root"/people/*.md; do
+    [ -f "$page" ] || continue
+    for a in $(os_fm_get "$page" areas 2>/dev/null | tr -d '[]"' | tr ',' ' ' | tr '[:upper:]' '[:lower:]'); do
+      [ "$a" != "$rest" ] || return 0
+    done
+  done
+  return 1
+}
+
+# Held mode: the company's repos that run the checks (root and areas), one per line.
+os_held_check_repos() {
+  local root=$1 slug=$2 a
+  os_company_repo "$slug"
+  printf '\n'
+  while IFS= read -r a; do
+    [ -n "$a" ] || continue
+    os_area_repo "$slug" "$a"
+    printf '\n'
+  done << EOF
+$(os_areas_on_disk "$root")
+EOF
+}
+
+# Held mode settings: host_mode and holder_org from the answers, else the profile.
+# Sets OS_HOST_MODE and OS_HOLDER_ORG. Stops on a bad value.
+os_held_settings() {
+  local answers=$1 profile=$2 mode holder
+  local raw pmode=""
+  mode=$(os_answer_or host_mode "$answers" "")
+  if [ -n "$mode" ]; then
+    mode=$(os_mode_norm "$mode") || os_die 2 "host_mode must be own or held"
+  fi
+  if raw=$(os_fm_get "$profile" host_mode 2>/dev/null); then
+    pmode=$(os_mode_norm "$raw") || os_die 2 "host_mode in company-profile.md must be own or held"
+  fi
+  # held in the profile is switched off only by handover (a fresh copy in the own org).
+  if [ "$pmode" = "held" ] && [ -n "$mode" ] && [ "$mode" != "held" ]; then
+    os_die 2 "host_mode is held in company-profile.md: only skills/handover switches it to own"
+  fi
+  [ -n "$mode" ] || mode=$pmode
+  mode=${mode:-own}
+  holder=$(os_answer_or holder_org "$answers" "")
+  [ -n "$holder" ] || holder=$(os_fm_get "$profile" holder_org 2>/dev/null || true)
+  holder=$(os_unquote "$holder")
+  if [ "$mode" = "held" ] && [ -z "$holder" ]; then
+    os_die 2 "host_mode is held: holder_org is required (the advisor firm's org that holds the repos)"
+  fi
+  OS_HOST_MODE=$mode
+  OS_HOLDER_ORG=$holder
+  export OS_HOST_MODE OS_HOLDER_ORG
 }
 
 # The person in the answers whose github (or Forgejo login) is LOGIN. Empty when none is.
@@ -1059,10 +1252,14 @@ os_me_for_login() {
   done
 }
 
+# Held mode: pass the repo names. The key must be on each one.
 os_review_state() {
-  local out rc
+  local out rc args=() r
+  for r in "$@"; do
+    args+=(--repo "$r")
+  done
   set +e
-  out=$(os_host secret-exists OS_REVIEW_KEY 2>/dev/null)
+  out=$(os_host secret-exists OS_REVIEW_KEY ${args[@]+"${args[@]}"} 2>/dev/null)
   rc=$?
   set -e
   # 4: the sign-in may not read org secrets. The key may be there.

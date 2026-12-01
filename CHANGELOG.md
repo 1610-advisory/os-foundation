@@ -2,6 +2,60 @@
 
 Plain-word release notes for os-foundation. Newest first. Versions follow semver. Your folder records its version in `os_version:` in `company-profile.md`.
 
+## v1.0.8 — unreleased
+
+**Orchestrator (#74)**
+- **Orchestrator skill.** `skills/orchestrator/`: one always-on Claude Code session per person (their chief of staff) that starts workers in Herdr, in the company folder, an area, a project or the person's workspace, checks on them, and brings the person only what needs an answer. It drafts and never sends. It answers Claude's folder-trust question only for a folder whose real path is inside the company folder. Setup uses `remote-setup`. Personal file: `users/<me>/orchestrator/ORCHESTRATOR.md`. It asks a session for a handoff list before it closes it, can be restarted with its conversation kept (`--resume`), and lets the person's own bots talk to it, with a four-digit check code before any send.
+
+**Add a teammate (#54)**
+- **Phone access after join.** `add-teammate` has a new optional step B6: it offers `remote-setup` (phone access to a session that stays alive) and, after that passes, the `orchestrator` skill. Both can also be asked for later.
+
+**Automations (#76)**
+- **Bots are now automations.** A company agent that runs on a schedule with no person is now called an automation. The skill `add-bot` is now `add-automation`. Its folder `bots/<name>/BOT.md` is now `automations/<name>/AUTOMATION.md`. The switch `bots` is now `automations`. The word "bot" is now free for a person's own bots: `bots/<name>/` in their workspace is personal. It is not a rules file, and sync never holds it. `upgrade --refresh` does the rename in the company repo and in each area repo, in its rules pull request (solo: its commit): it moves `bots/` to `automations/` with every file, changes the keys in each `AUTOMATION.md`, changes the switch in `company-profile.md`, and changes the `CODEOWNERS` line and the stock names in `AGENTS.md`, `CLAUDE.md` and `review-rules.md`. It never touches a workspace. A repo that has both `bots/` and `automations/` stops with one line: move the files by hand, then run it again. You do nothing else. Until the rename merges, the old names still work: the switch `bots` (lint prints a notice), `--bot`, `bot_user:`, the old token file place, and an automation box's credential wrapper (its next `sync.sh pull` points it at the new helper). New commits carry `Automation-Owner:`. Old commits keep `Bot-Owner:`.
+
+## v1.0.7.1 — 2026-11-25
+
+A fix on top of v1.0.7: admins can use `/override` and `/approve` again. Check tools release `2026112501`. At team level a company gets this with `upgrade --refresh`.
+
+**Checks (issue #63)**
+- **An admin can `/override` and `/approve` again.** `override.sh` read `left:` on a people page as it stood, so `left: ""` (every people page has it) was not empty, and no person with `role: admin` counted as an owner. The template line's trailing `# comment` was kept too. Now `left:`, `role:` and `github:` are read the same way: a trailing ` # comment` goes, quotes go, then the value is trimmed. A page with a real date in `left:` still does not count. A company on the old tools needs a ruleset bypass once to take this fix, because the check runs `override.sh` from `main`.
+
+**Upgrade**
+- **`--refresh` no longer says `kept:` for a check tool it replaces.** At team level, when this release's check tools go on `main`, all of `.github/scripts/` and `.github/workflows/checks.yml` become this release's, the company's changes too. The dry run said `kept: .github/scripts/<file> (changed by the company)` all the same. Now the run prints `replace (check tool): <folder> <path>` for a check tool the company changed and `remove (check tool): <folder> <path>` for one it added, before `checks-on-main:`. When `main` has tools from the same or a newer release, they stay, and a changed file is still `kept:`.
+
+## v1.0.7 — 2026-11-24
+
+Nightly reports leave the company root, no merge on failing checks during an upgrade, projects inside areas, and a steadier phone session. A company gets this with `upgrade --refresh`.
+
+**Reports and the nightly review (#66, #70)**
+- **Report pages go to the owners' area.** The company "to decide" page and the weekly company page are now `areas/<report_area>/reports/YYYY-MM-DD-to-decide-company.md` and `YYYY-Www-company.md` (`report_area:` in `company-profile.md`, default `admin`). Before, they went to `reports/` at the company root, and the root review (check 7) failed the nightly pull request. They now go by that area's own review pull request, so no owner `/approve` is needed each night. If that area is not checked out, the job prints a clear line and exits 2. It writes nothing at the root.
+- **`--daily` publishes.** A daily-only run now publishes every report it writes.
+- **The company page has a row for each area.** A quiet area shows zeros, and an area the job could not read shows `not read`. With no area work yet, the page says `No area work yet this week.` On a Monday the weekly pages are for the week that just ended.
+- **Rules changes waiting, once each.** A rules branch shows once, even when it is both local and on the host. A branch already merged by squash or rebase no longer shows as waiting.
+- **No log fold at the company root.** The fold summary is a log. At the root it was a new file that check 7 fails. Areas still fold their old logs.
+- **A `write` fix never adds a file.** It only replaces a duplicated note that is already there.
+- Old "Review <date>" pull requests at the company root that hold `reports/` files are not closed by this release. Close them by hand.
+
+**Upgrade (#78, issue #69)**
+- **No merge on failing checks during an upgrade lift.** At team level, `upgrade` and `upgrade --refresh` lift protection on `main` for one push of the check tools. While it was off, an open pull request with auto-merge on could merge even with failing checks. Now, before the lift, each repo's open pull requests into `main` with auto-merge on get it turned off (`auto-merge: paused <repo>#<n>`). After protection is back, it goes back on (`auto-merge: restored <repo>#<n>`). If protection cannot be put back, auto-merge stays off and the run says so. If a pull request cannot be paused, the run stops before any lift. `--dry-run` lists them (`auto-merge: would pause <repo>#<n>`).
+- **The checks-on-main push uses the newest `main`.** It fetches again just before the lift and builds again if `main` moved. If the push is still not a fast-forward, it builds on the new `main` and pushes once more.
+- Host layer: `open-prs` now gives `base` and `auto_merge` for each pull request (`null` on Forgejo, which cannot say). `auto-merge-off` gives `was`: `on` when auto-merge was on before the call.
+
+**Sync (#75)**
+- **A workspace push no longer stops on its own rules files.** The range check before a push held `AGENTS.md`, `skills/*/SKILL.md`, `bots/*/BOT.md` and `bots/*/skills/*` in a commit in `users/<person>/`, with `rules file: propose it with sync.sh propose`. `propose` refuses `users/` paths, so the person had no way out. The workspace is the person's own, so its rules files are not held, as the docs say. The secret scan and every other check still run on a workspace. Areas, the company root and bot runs still hold rules files.
+
+**Areas (#73)**
+- **Projects inside areas.** A piece of work that takes many sessions gets a folder `areas/<area>/projects/<slug>/`, started from `templates/project/`: `AGENTS.md` (what it is and how to work in it), a running `LOG.md`, `status.json`, `decisions/` (short ADRs) and `compare/` (comparison matrices). Tool code still goes to its own tool repo. New areas list the folder; for an existing area, copy the one line from `skills/add-area/templates/_area/AGENTS.md` if you want it.
+- The check tools are release `2026112401`.
+
+**Remote setup (#72, #77)**
+- **Herdr starts with no window on Windows.** The remote-setup Startup shortcut now runs `herdr server` through `conhost.exe --headless`, the same way the sync jobs run. No minimized window stays in the taskbar, so the person cannot stop the session by closing it. `check.ps1` reports an older shortcut and says how to fix it.
+- **Company defaults for Claude Code.** remote-setup now sets `autoCompactWindow` to 400000 in `~/.claude/settings.json`, with no question. The value is in one file, `skills/remote-setup/defaults.txt`. `set-settings.sh` (Mac, Linux) and `set-settings.ps1` (Windows) add it and keep every other key. They make the file if it is missing, print the old and the new value, and change nothing when the file is not valid JSON. `check.sh` and `check.ps1` show the value and fail when it is not the default. A new value in `defaults.txt` reaches each company with the next `upgrade --refresh`; run `set-settings` again on each computer.
+- **Restart a session and keep the chat.** The remote-setup skill has a new section 8. A short script in another Herdr pane sends `/exit`, then starts Claude again with `--resume` and the same session id. The phone keeps the same chat. Herdr gives the session id and the pane id. Pane ids change after Herdr restarts.
+- **Do not start `herdr server` from an agent's shell.** The server stops when that shell closes. The remote-setup skill now says to start it through the LaunchAgent, the user service or the Startup shortcut.
+
+- The check tools are release `2026112401`.
+
 ## v1.0.6 — 2026-11-22
 
 Safer pushes, sync at sign-off, tighter org settings, and phone access to a live session.

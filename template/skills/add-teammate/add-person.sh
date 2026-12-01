@@ -60,6 +60,8 @@ if ! OS_HOST_BIN=$(os_find_host "$ROOT" "$DIR"); then
 fi
 export OS_HOST_BIN OS_ORG="$ORG" OS_HOST="$HOST_KIND" OS_HOST_URL="$HOST_URL" OS_SLUG="$SLUG"
 export OS_PROFILE="$ROOT/company-profile.md"
+# host_mode must be own or held: a typo never turns the held checks off.
+os_require_host_mode
 os_team_names "$SLUG"
 os_team_guard "$(os_team_company)" "$(os_company_repo "$SLUG")"
 
@@ -71,9 +73,19 @@ email=$(os_answer_or "person.${PERSON}.email" "$ANSWERS" "")
 role=$(os_answer_or "person.${PERSON}.role" "$ANSWERS" "")
 areas=$(os_answer_or "person.${PERSON}.areas" "$ANSWERS" "")
 manager=$(os_answer_or "person.${PERSON}.manager" "$ANSWERS" "")
+holder=$(os_answer_or "person.${PERSON}.holder" "$ANSWERS" "")
 [ -n "$name" ] || os_die 2 "person needs a name"
 [ -n "$gh" ] || os_die 2 "person needs a github username"
 [ -n "$role" ] || os_die 2 "person needs a role"
+for a in $(printf '%s' "$areas" | tr ',' ' '); do
+  a=$(os_trim "$a")
+  [ -z "$a" ] || os_area_name_ok "$a"
+done
+# Held mode: only the holder's people get access until handover. Their page gets
+# holder: true, so handover never moves their page or workspace.
+if [ "$(os_host_mode)" = "held" ] && [ "$holder" != "true" ]; then
+  os_die 2 "host_mode is held: only a holder person gets access until handover (person.${PERSON}.holder=true). Write a company person's page as a note instead."
+fi
 
 ADMIN=$(os_admin_slug_from_pages "$ROOT" || true)
 [ -n "$ADMIN" ] || ADMIN=$(os_answer_or admin_slug "$ANSWERS" "")
@@ -86,7 +98,7 @@ branch="rules/${ADMIN}/add-${PERSON}"
 
 git -C "$ROOT" fetch origin >/dev/null 2>&1 || true
 wt=$(os_branch_start "$ROOT") || exit 3
-tpage=$(os_write_person_page "$wt" "$PERSON" "$name" "$gh" "$email" "$role" "$areas" "$manager")
+tpage=$(os_write_person_page "$wt" "$PERSON" "$name" "$gh" "$email" "$role" "$areas" "$manager" "$holder")
 
 # Director updates CODEOWNERS on the area repo, by its own PR, after the page.
 os_git_commit "$wt" "People: add ${PERSON}" "$tpage"

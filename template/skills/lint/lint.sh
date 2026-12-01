@@ -12,7 +12,7 @@ usage: lint.sh [--ci] [--root <dir>]
 
 Check links, copies, level, switches, rules size, placeholders, and profiles.
 Exit 0 when clean. Exit 1 when there is a finding.
-Without --ci, a newer-version notice and a one-time bot offer may print.
+Without --ci, a newer-version notice and a one-time automation offer may print.
 They do not change the exit code.
 EOF
 }
@@ -169,8 +169,70 @@ else
     *) finding "host: $HOST" ;;
   esac
 
+  # Held mode (v1.1): the repos sit in an advisor firm's org (the holder) until handover.
+  HOST_MODE=own
+  if raw_mode=$(os_fm_get "$PROFILE" host_mode 2>/dev/null); then
+    if ! HOST_MODE=$(os_mode_norm "$raw_mode"); then
+      finding "host_mode: ${raw_mode} (own or held): the host scripts stop on it"
+      HOST_MODE=held
+    fi
+  fi
+  # Area names that could be another repo's or team's name (B86; held mode is stricter).
+  for d in "$ROOT"/areas/*; do
+    [ -d "$d" ] || continue
+    if why=$(os_area_name_bad "$(basename "$d")" "$HOST_MODE"); then
+      finding "area: areas/$(basename "$d") is not an allowed area name: ${why}"
+    fi
+  done
+  if [ "$HOST_MODE" = "held" ]; then
+    held_slug=$(os_fm_get "$PROFILE" company_slug 2>/dev/null || true)
+    if why=$(os_held_slug_bad "$held_slug"); then
+      finding "held: company_slug ${held_slug} is not allowed: ${why}"
+    fi
+    held_org=$(os_unquote "$(os_fm_get "$PROFILE" org 2>/dev/null || true)")
+    held_holder=$(os_unquote "$(os_fm_get "$PROFILE" holder_org 2>/dev/null || true)")
+    if [ -z "$held_holder" ]; then
+      finding "held: holder_org is empty in company-profile.md"
+    elif [ -n "$held_org" ] && [ "$held_org" != "$held_holder" ]; then
+      finding "held: org (${held_org}) is not holder_org (${held_holder})"
+    fi
+    # Names: each repo has its exact name (<slug>-os, <slug>-<area>, <slug>-library,
+    # <slug>-user-<person>). A slug may have a "-" in it, so a prefix is not enough:
+    # acme-labs-os starts with acme- too.
+    for d in "$ROOT" "$ROOT"/areas/* "$ROOT"/library "$ROOT"/users/*; do
+      [ -e "$d/.git" ] || continue
+      url=$(git -C "$d" remote get-url origin 2>/dev/null || true)
+      [ -n "$url" ] || continue
+      name=$(basename "$url" .git)
+      case "$d" in
+        "$ROOT") want=$(os_company_repo "$held_slug") ;;
+        "$ROOT"/areas/*) want=$(os_area_repo "$held_slug" "$(basename "$d")") ;;
+        "$ROOT"/library) want="${held_slug}-library" ;;
+        *) want=$(os_user_repo "$held_slug" "$(basename "$d")") ;;
+      esac
+      [ "$name" = "$want" ] || finding "held: repo ${name} (${d#"$ROOT"/}) is not ${want}"
+    done
+    # Owner on record: the holder's admin, until handover.
+    held_owner=0
+    for page in "$ROOT"/people/*.md; do
+      [ -f "$page" ] || continue
+      if [ "$(os_fm_get "$page" holder 2>/dev/null || true)" = "true" ] \
+        && [ "$(os_fm_get "$page" role 2>/dev/null || true)" = "admin" ]; then
+        held_owner=1
+      fi
+    done
+    if [ "$held_owner" -eq 0 ] && { [ "$LEVEL" = "team" ] || [ "$LEVEL" = "app" ]; }; then
+      finding "held: no owner on record: a people page with role: admin and holder: true"
+    fi
+    # No org-wide change: the host scripts here must refuse org settings and org secrets.
+    if [ -f "$ROOT/skills/_host/lib.sh" ] && ! grep -q 'host_held_guard' "$ROOT/skills/_host/lib.sh"; then
+      finding "held: skills/_host is older than held mode and could change the holder org's settings: run the upgrade refresh"
+    fi
+  fi
+
   SWITCHES=$(os_fm_get "$PROFILE" switches 2>/dev/null || true)
-  allowed=" bots traces cloud-handoff mdx-reports benchmarks "
+  # bots is the old name of automations: allowed for one release, with a notice below.
+  allowed=" automations bots traces cloud-handoff mdx-reports benchmarks "
   if [ -f "$ROOT/scale.md" ]; then
     while IFS= read -r name; do
       [ -n "$name" ] || continue
@@ -207,11 +269,16 @@ size_file "$ROOT/AGENTS.md"
 size_file "$ROOT/CLAUDE.md"
 size_file "$ROOT/company-rules.md"
 size_file "$ROOT/review-rules.md"
-if [ -d "$ROOT/bots" ]; then
-  for bot in "$ROOT"/bots/*/BOT.md; do
-    size_file "$bot"
+if [ -d "$ROOT/automations" ]; then
+  for automation in "$ROOT"/automations/*/AUTOMATION.md; do
+    size_file "$automation"
   done
 fi
+# The old name of automations/ at the company root. Never users/<person>/bots/.
+for automation in "$ROOT"/bots/*/BOT.md; do
+  [ -f "$automation" ] || continue
+  size_file "$automation"
+done
 if [ -d "$ROOT/areas" ]; then
   for area in "$ROOT"/areas/*; do
     [ -d "$area" ] || continue
@@ -293,24 +360,35 @@ if [ "$CI" -eq 0 ] && [ -f "$PROFILE" ]; then
   LEVEL=$(os_fm_get "$PROFILE" level 2>/dev/null || true)
   SWITCHES=$(os_fm_get "$PROFILE" switches 2>/dev/null || true)
   SWITCHES=$(printf '%s' "$SWITCHES" | tr -d '[]' | tr ',' ' ')
-  bots_on=0
+  automations_on=0
   for sw in $SWITCHES; do
-    if [ "$(os_trim "$sw")" = "bots" ]; then
-      bots_on=1
-    fi
+    case "$(os_trim "$sw")" in
+      automations) automations_on=1 ;;
+      bots)
+        # The old name of the switch. It still works for one release.
+        automations_on=1
+        printf '%s\n' "notice: switches: bots is the old name. Change it to automations in company-profile.md. The upgrade (--refresh) does this for you."
+        ;;
+    esac
   done
-  if [ "$bots_on" -eq 0 ] && [ -n "$SLUG" ]; then
+  for automation in "$ROOT"/bots/*/BOT.md; do
+    [ -f "$automation" ] || continue
+    printf '%s\n' "notice: bots/ at the company root is the old name of automations/. The upgrade (--refresh) renames it."
+    break
+  done
+  if [ "$automations_on" -eq 0 ] && [ -n "$SLUG" ]; then
     state="$(os_config_dir "$SLUG")/state"
     mkdir -p "$state"
     today=$(os_today)
     if [ ! -f "$state/lint-first-use" ]; then
       printf '%s\n' "$today" > "$state/lint-first-use"
     fi
-    if [ ! -f "$state/lint-bot-offer" ]; then
+    # lint-bot-offer is the old name of this state file. The offer never shows twice.
+    if [ ! -f "$state/lint-automation-offer" ] && [ ! -f "$state/lint-bot-offer" ]; then
       first=$(tr -d '\r\n' < "$state/lint-first-use")
       if os_days_at_least "$first" "$today" 14; then
-        printf '%s\n' "offer: You have used this OS for two weeks. A bot can run jobs for you. Ask to add one."
-        printf '%s\n' "$today" > "$state/lint-bot-offer"
+        printf '%s\n' "offer: You have used this OS for two weeks. An automation can run jobs for you. Ask to add one."
+        printf '%s\n' "$today" > "$state/lint-automation-offer"
       fi
     fi
   fi
@@ -336,7 +414,27 @@ fi
 if [ "$CI" -eq 0 ] && [ -z "${OS_LINT_NO_HOST:-}" ] && [ -f "$PROFILE" ] && os_have jq; then
   org_level=$(os_fm_get "$PROFILE" level 2>/dev/null || true)
   org_host=$(os_fm_get "$PROFILE" host 2>/dev/null || true)
-  if { [ "$org_level" = "team" ] || [ "$org_level" = "app" ]; } && [ "$org_host" = "github" ]; then
+  org_mode=${HOST_MODE:-own}
+  if [ "$org_mode" = "held" ]; then
+    # The org settings are the holder's. Check instead that each repo has its own review
+    # key: no org secret is used in held mode.
+    if { [ "$org_level" = "team" ] || [ "$org_level" = "app" ]; } && org_bin=$(os_find_host "$ROOT" "$DIR"); then
+      held_args=()
+      while IFS= read -r r; do
+        [ -n "$r" ] && held_args+=(--repo "$r")
+      done << EOF
+$(os_held_check_repos "$ROOT" "$(os_fm_get "$PROFILE" company_slug 2>/dev/null || true)")
+EOF
+      if held_json=$(OS_PROFILE="$PROFILE" OS_HOST_MODE=held bash "$org_bin" secret-exists OS_REVIEW_KEY ${held_args[@]+"${held_args[@]}"} 2>/dev/null); then
+        held_missing=$(printf '%s' "$held_json" | jq -r '[.repos // {} | to_entries[] | select(.value != true) | .key] | join(", ")' 2>/dev/null || true)
+        if [ -n "$held_missing" ]; then
+          finding "held: no review key on ${held_missing}. Set it on each repo, never on the holder org: skills/_host/host.sh set-secret OS_REVIEW_KEY --repo <repo>"
+        fi
+      else
+        printf '%s\n' "notice: held: could not read the repo review keys (sign in as a repo admin, or you are offline)"
+      fi
+    fi
+  elif { [ "$org_level" = "team" ] || [ "$org_level" = "app" ]; } && [ "$org_host" = "github" ]; then
     org_name=$(os_fm_get "$PROFILE" org 2>/dev/null || true)
     org_url=$(os_fm_get "$PROFILE" host_url 2>/dev/null || true)
     org_page="${org_url:-https://github.com}"

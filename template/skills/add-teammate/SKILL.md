@@ -9,6 +9,8 @@ Access works by repo. A teammate gets the company repo, their own private worksp
 
 For each part: ask one question at a time, with a suggested answer. Write the answers file (flags and keys: `skills/add-teammate/CLI.md`). Run the script. Explain the result in plain words. Never put a password, token or key in the answers file or in the chat.
 
+**Held mode.** An advisor firm may hold the company's repos in its own GitHub org until the company buys the OS. Only the advisor's people see them, and team setup changes nothing org-wide there. At handover, `skills/handover/SKILL.md` moves a fresh copy to the company's own org.
+
 ## Part A — on the admin's computer
 
 ### A1. Check first
@@ -23,12 +25,13 @@ For each part: ask one question at a time, with a suggested answer. Write the an
    > The team level needs a GitHub organization on the **Team plan** (paid). The Free plan cannot enforce review on private repos. On Free, any change could go into `main` with no check.
 
    No organization yet: help make one at github.com/organizations/new on the Team plan. Do not go on with a Free organization.
-3. **Organization name.** The repos belong to the company, not to one person.
+3. **Organization name.** The repos belong to the company, not to one person. Ask first: "Is this company's GitHub org its own, or is it held by an advisor's org for now?" Own: `host_mode=own`. Held: `host_mode=held`, `holder_org=<the advisor's org>`, and `org` is that org.
 4. **Sign-in.** GitHub: the admin runs `gh auth login` in the browser, then `gh auth refresh -s admin:org,workflow`. `admin:org` lets setup make teams and check the org review key. `workflow` lets it push the checks workflow. Forgejo: the admin puts their token in `~/.config/{{COMPANY_SLUG}}-os/forgejo-token` (mode 600). Never you.
-5. **The people.** The admin first (`role` `admin`), then each teammate: full name; slug (suggest first name, lowercase); git host username; work email; role (`director` approves rules changes in their areas, else `writer`); areas (suggest the fewest that let them do their job); manager, optional (their bots go to the manager if they leave).
+5. **The people.** The admin first (`role` `admin`), then each teammate: full name; slug (suggest first name, lowercase); git host username; work email; role (`director` approves rules changes in their areas, else `writer`); areas (suggest the fewest that let them do their job); manager, optional (their automations go to the manager if they leave).
 6. **Area directors.** Who approves each area's rules changes? Suggest the admin.
 7. **Nightly check engine.** Which AI does the admin use most? Suggest its headless command with a small model, for example `claude -p --model haiku`.
 8. **Own org.** GitHub only. Does the org hold any repos that are not this company's? Yes: put `org_own=no` in the answers. Then setup never changes the org settings.
+9. **Held mode only.** The admin is the advisor firm's owner: `role=admin` and `holder=true` (the owner on record until handover). Each other person is also the advisor firm's, with `holder=true`. The company's own people are not added yet. Their people pages may be written as notes. The scripts trust `person.<slug>.holder=true` in the answers file: only the holder's owner writes it, and only for a person of the advisor firm.
 
 ### A3. The review key
 
@@ -47,6 +50,8 @@ No key at all: say plainly: "No review key: every pull request fails the model r
 ```
 OS_HOST=<host> OS_ORG=<org> skills/_host/host.sh set-secret OS_REVIEW_KEY
 ```
+
+Held mode: never set it on the holder org (every repo there could read it). Copy the `review-command:` line from `team-on.sh`: it adds `OS_HOST_MODE=held` and one `--repo <repo>` per repo.
 
 Never run it for them, ask for the key in the chat, or read it back.
 
@@ -82,7 +87,7 @@ Then show the **hand-off message** the script printed for each teammate. The adm
 
 ### A6. Add one more person later
 
-Ask A2 items 5 and 6 for the new person. First run the sweep (A4 step 0) for them, show the admin, and wait for a clear yes. Then run `skills/add-teammate/add-person.sh --answers <file>`. Their people page goes in by pull request. It waits for the admin's `/approve` (it changes the company root): tell the admin in plain words, and never type `/approve` yourself. Show the hand-off message. If it printed an `invite:` line (GitHub, a person outside the org), tell the admin: the person accepts the org invite before they join.
+Ask A2 items 5 and 6 for the new person. Held mode: only a person of the advisor firm, with `holder=true` (A2 item 9). First run the sweep (A4 step 0) for them, show the admin, and wait for a clear yes. Then run `skills/add-teammate/add-person.sh --answers <file>`. Their people page goes in by pull request. It waits for the admin's `/approve` (it changes the company root): tell the admin in plain words, and never type `/approve` yourself. Show the hand-off message. If it printed an `invite:` line (GitHub, a person outside the org), tell the admin: the person accepts the org invite before they join.
 
 If `library/.git` exists on this computer: a new admin gets `skills/_host/host.sh grant {{COMPANY_SLUG}}-library <login> admin`. Anyone else gets the access gate from `library/README.md`: `skills/_host/host.sh user-access {{COMPANY_SLUG}}-library <login>` must print exactly `{"access":"none"}`. If it prints anything else, or fails, stop and tell the admin. Push nothing to the library until it passes.
 
@@ -155,6 +160,13 @@ One line each:
 - **Terms.** `terms: proposed`: their yes goes on their people page by pull request. Join's push prints that pull request's link (`pr: <url>`). Each later `sync.sh push` prints its link the same way.
 - **Where to start.** "For {{AREA_SLUG}} work, open your agent in `~/{{COMPANY_SLUG}}-os/areas/{{AREA_SLUG}}/`. General work: `~/{{COMPANY_SLUG}}-os/`."
 - **Grok users only.** The Grok CLI reads none of a folder's rules until the person trusts that folder. Ask them to start `grok` once in the company folder and once in each area folder, and say yes to trust. Check: `grok inspect --json` in that folder shows `"projectTrusted": true`. Skip this when they do not use Grok.
+
+### B6. Phone access and an orchestrator (optional)
+
+Ask once: "Do you want to use Claude from your phone, with a session that stays alive on this computer?"
+- Yes: run `skills/remote-setup/SKILL.md` on this computer. It installs Herdr, starts the company session with Remote Control on, keeps the computer awake, starts again after a restart, and ends with its own pass or fail check. Do not set up Remote Control here by hand.
+- After remote-setup passes, offer the orchestrator once: "Do you want one always-on session that starts and checks your other sessions for you?" Yes: run `skills/orchestrator/SKILL.md`, section 1. It uses the session that remote-setup made.
+- No: skip both. They can ask for either later ("set up remote", "set up my orchestrator").
 
 ## Rules for this skill
 

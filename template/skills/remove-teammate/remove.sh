@@ -8,7 +8,7 @@ DIR=$(cd "$(dirname "$0")" && pwd)
 
 usage() {
   cat << 'EOF'
-usage: remove.sh --person <slug> [--new-bot-owner <slug>] [--root <dir>] [--date YYYY-MM-DD]
+usage: remove.sh --person <slug> [--new-automation-owner <slug>] [--root <dir>] [--date YYYY-MM-DD]
 
 Revoke access first. Archive the workspace. Record left: by pull request.
 PHI deletion is app level and is not in v1.
@@ -30,8 +30,8 @@ while [ $# -gt 0 ]; do
       PERSON=$2
       shift 2
       ;;
-    --new-bot-owner)
-      [ $# -ge 2 ] || os_die 1 "missing new bot owner"
+    --new-automation-owner|--new-bot-owner)  # --new-bot-owner: the old name, read for one release
+      [ $# -ge 2 ] || os_die 1 "missing new automation owner"
       NEW_OWNER=$2
       shift 2
       ;;
@@ -82,14 +82,16 @@ fi
 if [ -z "$NEW_OWNER" ]; then
   NEW_OWNER=$(os_admin_slug_from_pages "$ROOT" || true)
 fi
-[ -n "$NEW_OWNER" ] || os_die 2 "no new bot owner and no admin"
-[ "$NEW_OWNER" != "$PERSON" ] || os_die 2 "new bot owner is the person leaving"
+[ -n "$NEW_OWNER" ] || os_die 2 "no new automation owner and no admin"
+[ "$NEW_OWNER" != "$PERSON" ] || os_die 2 "new automation owner is the person leaving"
 
 if ! OS_HOST_BIN=$(os_find_host "$ROOT" "$DIR"); then
   os_die 3 "host.sh is missing"
 fi
 export OS_HOST_BIN OS_ORG="$ORG" OS_HOST="$HOST_KIND" OS_HOST_URL="$HOST_URL" OS_SLUG="$SLUG"
 export OS_PROFILE="$ROOT/company-profile.md"
+# host_mode must be own or held: a typo never turns the held checks off.
+os_require_host_mode
 
 COMPANY_REPO=$(os_company_repo "$SLUG")
 WS_REPO=$(os_user_repo "$SLUG" "$PERSON")
@@ -112,6 +114,10 @@ try_host() {
 }
 
 os_team_names "$SLUG"
+# Held mode (v1.1): the org is the holder's, with other companies in it. Only this
+# company's repos and teams change. The person stays in the holder org.
+HELD=0
+[ "$(os_host_mode)" != "held" ] || HELD=1
 
 STILL=""
 
@@ -144,6 +150,11 @@ team_repos() {
     return 1
   fi
   for r in $(printf '%s' "$out" | jq -r '(.repos // [])[]'); do
+    # Held mode: a team of this company that grants another company's repo is never
+    # used to touch that repo. Only this company's repo names count.
+    if [ "$HELD" -eq 1 ] && ! os_held_company_repo "$ROOT" "$SLUG" "$r"; then
+      continue
+    fi
     add_repo "$r"
   done
 }
@@ -168,13 +179,20 @@ org_repos() {
     STILL="${STILL} org repos (not checked)"
     return 1
   fi
+  out=$(printf '%s' "$out" | jq -r '(.repos // [])[]')
   # Each repo gets a revoke and a check. That can take minutes, so say so first (B44).
-  printf 'checking %s repos in the org...\n' "$(printf '%s' "$out" | jq -r '(.repos // []) | length')"
-  for r in $(printf '%s' "$out" | jq -r '(.repos // [])[]'); do
+  printf 'checking %s repos in the org...\n' "$(printf '%s\n' "$out" | grep -c . || true)"
+  for r in $out; do
     add_repo "$r"
   done
 }
-org_repos || failed=1
+# Held mode: the org repo list has other companies' repos in it, and the host refuses
+# it. The company, area, workspace and library repos above are this company's repos.
+if [ "$HELD" -eq 0 ]; then
+  org_repos || failed=1
+else
+  printf '%s\n' "org repos: held mode, not checked. A direct grant on a repo that is no longer a known area of this company (not in areas/ or on a people page) is not checked: the holder's owner checks those by hand."
+fi
 
 # The admin's private library repo has direct grants, not a team. When it exists, clear
 # it like the others. An answer the host cannot give is not checked, never gone.
@@ -203,8 +221,12 @@ for repo in $REPOS; do
   try_host revoke "$repo" "$GH"
   try_host cancel-invites "$GH" "$repo"
 done
-try_host cancel-invites "$GH"
-try_host org-remove "$GH"
+if [ "$HELD" -eq 1 ]; then
+  printf 'org: held mode. %s stays in the holder org %s (other companies may use them). Only the holder'"'"'s owner removes a person from it.\n' "$GH" "$ORG"
+else
+  try_host cancel-invites "$GH"
+  try_host org-remove "$GH"
+fi
 
 check_gone() {
   local repo=$1 out access rc
@@ -271,8 +293,10 @@ tries=0
 while :; do
   failed=$before_failed
   STILL=$before_still
-  check_org_invite || failed=1
-  check_org_member || failed=1
+  if [ "$HELD" -eq 0 ]; then
+    check_org_invite || failed=1
+    check_org_member || failed=1
+  fi
   for repo in $REPOS; do
     check_gone "$repo" || failed=1
   done
@@ -288,7 +312,12 @@ if [ "$failed" -ne 0 ]; then
 fi
 os_host archive-repo "$WS_REPO" >/dev/null
 
-printf 'revoked: %s\n' "$PERSON"
+if [ "$HELD" -eq 1 ]; then
+  # Held mode: the person stays in the holder org. Say only what is true.
+  printf 'revoked: %s (repo access removed; holder org membership not changed)\n' "$PERSON"
+else
+  printf 'revoked: %s\n' "$PERSON"
+fi
 printf 'archived: %s\n' "$WS_REPO"
 
 # A pull request that adds this person would stay open and conflict forever (B37).
@@ -360,7 +389,7 @@ offboard_owners() {
 
 # What the offboard pull request changes, and why.
 offboard_body() {
-  local dir=$1 bots=$2 owners=$3
+  local dir=$1 automations=$2 owners=$3
   if [ "$owners" -eq 1 ]; then
     os_owners_body "$dir" "Offboard: ${PERSON} left on ${WHEN}. ${PERSON} (@${GH}) stops being a code owner; a line they owned alone now names the admin." "$ADMIN_GH"
   else
@@ -369,7 +398,7 @@ offboard_body() {
   if [ -d "$dir/people" ] && [ -n "$(os_person_file "$dir" "$PERSON" 2>/dev/null || true)" ]; then
     printf '%s\n' "people: ${PERSON}'s page gets left: ${WHEN}."
   fi
-  [ "$bots" -eq 0 ] || printf '%s\n' "bots: each bot ${PERSON} owned now has owner: ${NEW_OWNER}."
+  [ "$automations" -eq 0 ] || printf '%s\n' "automations: each automation ${PERSON} owned now has owner: ${NEW_OWNER}."
 }
 
 # The offboard branch an earlier run pushed, once main has its change (B67): delete it,
@@ -386,7 +415,7 @@ offboard_drop_stray() {
   fi
 }
 
-# How one offboard pull request merges. One that changes rules files (bots/, CODEOWNERS)
+# How one offboard pull request merges. One that changes rules files (automations/, CODEOWNERS)
 # is the admin's own: on GitHub the admin merges it by hand. Anything else merges by itself.
 offboard_merge_line() {
   local repo=$1 number=$2 what=$3
@@ -420,15 +449,15 @@ case "$LEFT_MAIN" in
 esac
 
 moved=0
-bot=""
+automation=""
 paths=("$PAGE")
-if [ -d "$wt/bots" ]; then
-  for bot in "$wt"/bots/*/BOT.md; do
-    [ -f "$bot" ] || continue
-    owner=$(os_fm_get "$bot" owner 2>/dev/null || true)
+if [ -d "$wt/automations" ]; then
+  for automation in "$wt"/automations/*/AUTOMATION.md; do
+    [ -f "$automation" ] || continue
+    owner=$(os_fm_get "$automation" owner 2>/dev/null || true)
     if [ "$owner" = "$PERSON" ]; then
-      os_fm_set "$bot" owner "$NEW_OWNER"
-      paths+=("$bot")
+      os_fm_set "$automation" owner "$NEW_OWNER"
+      paths+=("$automation")
       moved=1
     fi
   done
@@ -468,14 +497,14 @@ fi
 
 printf 'left: %s\n' "$WHEN"
 if [ "$moved" -eq 1 ]; then
-  printf 'bot-owner: %s\n' "$NEW_OWNER"
+  printf 'automation-owner: %s\n' "$NEW_OWNER"
 else
-  printf 'bot-owner: none\n'
+  printf 'automation-owner: none\n'
 fi
 if [ -n "$number" ]; then
   printf 'pr: %s\n' "$number"
   what=""
-  [ "$moved" -eq 0 ] || what="bots/"
+  [ "$moved" -eq 0 ] || what="automations/"
   [ "$owners" -eq 0 ] || what="${what:+${what} and }CODEOWNERS"
   offboard_merge_line "$COMPANY_REPO" "$number" "$what"
 fi

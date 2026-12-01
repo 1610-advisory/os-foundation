@@ -215,7 +215,7 @@ host_env_override() {
 }
 
 host_load_context() {
-  local file val
+  local file val prof_slug env_mode
   file=""
   file=$(host_find_profile) || true
   if [ -n "$file" ]; then
@@ -242,16 +242,57 @@ host_load_context() {
     fi
     OS_ORG=$val
   fi
+  prof_slug=""
+  if [ -n "$file" ]; then
+    prof_slug=$(host_profile_raw "$file" company_slug 2>/dev/null) || true
+  fi
+  case "$prof_slug" in
+    *'{{'*) prof_slug="" ;;
+  esac
   if [ -z "${OS_SLUG+x}" ]; then
+    OS_SLUG=$prof_slug
+  fi
+  # Held mode (v1.1): the repos sit in an advisor firm's org (the holder) until handover.
+  # held in the profile always wins: OS_HOST_MODE can turn held mode on, never off.
+  # Each value is read in lower case with no spaces around it ("Held" is held). Any value
+  # but own or held stops: a typo must never turn the held checks off. No key is own.
+  val=""
+  if [ -n "$file" ] && val=$(host_profile_raw "$file" host_mode 2>/dev/null); then
+    val=$(host_mode_norm "$val") \
+      || host_die 1 "host_mode in company-profile.md is not own or held. Nothing was changed."
+  else
     val=""
-    if [ -n "$file" ]; then
-      val=$(host_profile_raw "$file" company_slug) || true
-    fi
-    OS_SLUG=$val
+  fi
+  env_mode=""
+  if [ -n "${OS_HOST_MODE:-}" ]; then
+    env_mode=$(host_mode_norm "$OS_HOST_MODE") \
+      || host_die 1 "OS_HOST_MODE is not own or held. Nothing was changed."
+  fi
+  if [ "$val" = "held" ]; then
+    OS_HOST_MODE=held
+  else
+    OS_HOST_MODE=${env_mode:-${val:-own}}
+  fi
+  # Held mode: the profile's slug always wins, as host_mode does. OS_SLUG sets it only
+  # when the profile has none yet (team-on's first run takes it from the answers).
+  if [ "$OS_HOST_MODE" = "held" ] && [ -n "$prof_slug" ]; then
+    OS_SLUG=$prof_slug
+  fi
+  # Every held check needs the slug. Never go on without it.
+  if [ "$OS_HOST_MODE" = "held" ] && [ -z "${OS_SLUG:-}" ]; then
+    host_die 1 "held mode: company_slug is not set (company-profile.md or OS_SLUG). Nothing was changed."
+  fi
+  # A slug like acme-user gives repo names that are acme's workspace names.
+  if [ "$OS_HOST_MODE" = "held" ]; then
+    case "$OS_SLUG" in
+      *-user|*-user-*)
+        host_die 1 "held mode: company_slug ${OS_SLUG} ends in -user or has -user- in it: its repo names could be another company's workspace names. Nothing was changed."
+        ;;
+    esac
   fi
 
   OS_HOST_URL=${OS_HOST_URL%/}
-  export OS_HOST OS_HOST_URL OS_ORG OS_SLUG
+  export OS_HOST OS_HOST_URL OS_ORG OS_SLUG OS_HOST_MODE
   if [ -z "${OS_HOST}" ]; then
     host_die 1 "host is not set. Run add-teammate first."
   fi
@@ -261,6 +302,210 @@ host_require_org() {
   if [ -z "${OS_ORG:-}" ]; then
     host_die 1 "org is not set"
   fi
+}
+
+host_held() {
+  [ "${OS_HOST_MODE:-own}" = "held" ]
+}
+
+# A host_mode value in lower case, with no spaces around it. Prints own or held.
+# Exit 1 for any other value, an empty one too.
+host_mode_norm() {
+  local v
+  v=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  case "$v" in
+    own|held) printf '%s\n' "$v" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Held mode: the org belongs to the holder, and other companies' repos and teams sit in
+# it. This is an allow list: each verb is in the table below, and a verb that is not in
+# it stops (exit 1). A new verb is refused in held mode until it gets a row here.
+#   repo verbs: the repo name must be one of this company's repos.
+#   team verbs: the team name must be one of this company's teams.
+#   org reads: they name no repo and change nothing. Each one is needed by a held step.
+#   refused: org settings, the org repo list, org membership changes.
+# The test tests/held/test_held.sh checks that every verb of both adapters is a row.
+host_held_guard() {
+  host_held || return 0
+  case "$1" in
+    # held-verbs: repo POS1
+    create-repo|repo-access|protect|unprotect|user-access|archive-repo|open-pr|auto-merge|\
+    auto-merge-off|open-prs|close-pr|drop-logs|pr-status|pr-comment|purge-request|delete-repo)
+      host_held_require_repo "${POS1:-}"
+      ;;
+    # held-verbs: repo POS1, and a team in POS2 must be this company's team too
+    grant|revoke)
+      host_held_require_repo "${POS1:-}"
+      case "${POS2:-}" in
+        team:*) host_held_require_team "${POS2#team:}" ;;
+      esac
+      ;;
+    # held-verbs: repo POS2 (the org invite list is the holder's, for every company in it)
+    invites|cancel-invites)
+      if [ -z "${POS2:-}" ]; then
+        host_die 1 "held mode: the org invites belong to the holder org. Name a repo. Nothing was changed."
+      fi
+      host_held_require_repo "$POS2"
+      ;;
+    # held-verbs: repo --repo (an org secret is readable from every repo in the holder org)
+    set-secret|secret-exists)
+      if [ -z "${REPOS:-}" ]; then
+        host_die 1 "held mode: an org secret is readable from every repo in the holder org. Name each repo with --repo <name>. Nothing was changed."
+      fi
+      host_repo_lines >/dev/null
+      ;;
+    # held-verbs: team POS1
+    team-create|team-add|team-remove|team-repos)
+      host_held_require_team "${POS1:-}"
+      ;;
+    # held-verbs: org read
+    # whoami and get-token: the signed-in account or the automation's token (sync, upgrade,
+    # nightly-review, undo-run). my-membership: the caller's own membership (join).
+    # org-membership: one person's state (add-teammate says when a team add sends an org
+    # invite; handover reads the admin in the new org). plan-check: protection needs the
+    # Team plan (team-on, upgrade, handover).
+    whoami|get-token|my-membership|org-membership|plan-check)
+      ;;
+    # held-verbs: refused
+    org-lock|org-settings)
+      host_die 1 "held mode: the org settings belong to the holder org. Nothing was changed."
+      ;;
+    org-remove)
+      host_die 1 "held mode: the person is in the holder org for other companies too. Only the holder's owner removes a person from it. Nothing was changed."
+      ;;
+    org-repos)
+      host_die 1 "held mode: the org repo list has other companies' repos in it. Use this company's repo names. Nothing was changed."
+      ;;
+    *)
+      host_die 1 "held mode: ${1} is not in the held mode verb table (skills/_host/lib.sh host_held_guard). Nothing was changed."
+      ;;
+  esac
+}
+
+# Held mode: is <name> one of this company's repos? A slug may have a "-" in it
+# (acme and acme-labs in one holder org), so a "<slug>-" prefix is not enough. Only
+# the names this company folder knows count: <slug>-os, <slug>-library,
+# <slug>-<area> for a folder in areas/ or an area on a people page, and
+# <slug>-user-<person> for a folder in users/ or a people page.
+# GitHub repo names do not care about case (ACME-OS is acme-os), so each name is
+# compared in lower case, and folder names are read from the list, not by a path test.
+host_company_repo() {
+  local name slug root=${OS_ROOT:-} rest page line d
+  name=$(host_lc "$1")
+  slug=$(host_lc "${OS_SLUG:-}")
+  [ -n "$slug" ] || return 1
+  case "$slug" in
+    *-user|*-user-*) return 1 ;;
+  esac
+  [ -n "$root" ] && [ -d "$root" ] || return 1
+  case "$name" in
+    "${slug}"-*) ;;
+    *) return 1 ;;
+  esac
+  rest=${name#"${slug}"-}
+  case "$rest" in
+    ""|.*|*[!a-z0-9._-]*) return 1 ;;
+    os|library) return 0 ;;
+    user-*)
+      rest=${rest#user-}
+      [ -n "$rest" ] || return 1
+      for d in "$root"/users/*; do
+        [ -d "$d" ] || continue
+        [ "$(host_lc "$(basename "$d")")" != "$rest" ] || return 0
+      done
+      for page in "$root"/people/*.md; do
+        [ -f "$page" ] || continue
+        line=$(sed -n 's/^slug:[[:space:]]*//p' "$page" | head -n 1 | tr -d "\"'" | tr -d '[:space:]')
+        [ "$(host_lc "$line")" != "$rest" ] || return 0
+      done
+      return 1
+      ;;
+  esac
+  host_company_area "$rest"
+}
+
+# Held mode: is <area> one of this company's areas? A folder in areas/, or an area on
+# a people page. In lower case, as host_company_repo.
+host_company_area() {
+  local area root=${OS_ROOT:-} page line a d
+  area=$(host_lc "$1")
+  [ -n "$root" ] && [ -d "$root" ] || return 1
+  case "$area" in
+    ""|.*|*[!a-z0-9._-]*) return 1 ;;
+    # Reserved: a name with a "-" could be another company's repo or team (acme area
+    # labs-os is acme-labs-os). "company" is the company team. Same rule as add-teammate.
+    *-*|os|library|company) return 1 ;;
+  esac
+  for d in "$root"/areas/*; do
+    [ -d "$d" ] || continue
+    [ "$(host_lc "$(basename "$d")")" != "$area" ] || return 0
+  done
+  for page in "$root"/people/*.md; do
+    [ -f "$page" ] || continue
+    line=$(sed -n 's/^areas:[[:space:]]*//p' "$page" | head -n 1 | tr -d "[]\"'")
+    for a in $(printf '%s' "$line" | tr ',' ' '); do
+      [ "$(host_lc "$a")" != "$area" ] || return 0
+    done
+  done
+  return 1
+}
+
+host_lc() {
+  printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
+}
+
+# Held mode: stop unless <name> is one of this company's repos. Nothing is sent before.
+host_held_require_repo() {
+  host_held || return 0
+  host_require_name "repo" "$1"
+  [ -n "${OS_SLUG:-}" ] || host_die 1 "held mode: company_slug is not set. Nothing was changed."
+  if ! host_company_repo "$1"; then
+    host_die 1 "held mode: repo ${1} is not one of this company's repos (${OS_SLUG}-os, ${OS_SLUG}-library, ${OS_SLUG}-<area>, ${OS_SLUG}-user-<person>, from this company folder). Nothing was changed."
+  fi
+}
+
+# Held mode: is <team> one of this company's teams? <slug>-company, or
+# <slug>-area-<area> for an area that host_company_area knows.
+host_company_team() {
+  local name slug rest
+  name=$(host_lc "$1")
+  slug=$(host_lc "${OS_SLUG:-}")
+  [ -n "$slug" ] || return 1
+  case "$name" in
+    "${slug}"-*) ;;
+    *) return 1 ;;
+  esac
+  rest=${name#"${slug}"-}
+  case "$rest" in
+    company) return 0 ;;
+    area-*) host_company_area "${rest#area-}" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Held mode: stop unless <team> is one of this company's teams. Nothing is sent before.
+host_held_require_team() {
+  host_held || return 0
+  host_require_team "$1"
+  [ -n "${OS_SLUG:-}" ] || host_die 1 "held mode: company_slug is not set. Nothing was changed."
+  if ! host_company_team "$1"; then
+    host_die 1 "held mode: team ${1} is not one of this company's teams (${OS_SLUG}-company, ${OS_SLUG}-area-<area>). Nothing was changed."
+  fi
+}
+
+# The repos named with --repo, one per line. In held mode each must be this company's.
+host_repo_lines() {
+  local r
+  while IFS= read -r r; do
+    [ -n "$r" ] || continue
+    host_require_name "repo" "$r"
+    host_held_require_repo "$r"
+    printf '%s\n' "$r"
+  done << EOF
+${REPOS:-}
+EOF
 }
 
 host_require_name() {
@@ -332,7 +577,8 @@ host_parse_args() {
   HEAD=""
   TITLE=""
   BODY_FILE=""
-  BOT=""
+  AUTOMATION=""
+  REPOS=""
   YES=0
   POS1=""
   POS2=""
@@ -386,9 +632,20 @@ ${2}"
         BODY_FILE=$2
         shift 2
         ;;
-      --bot)
-        [ $# -ge 2 ] || host_die 1 "--bot needs a name"
-        BOT=$2
+      # --bot: the old name, read for one release.
+      --automation|--bot)
+        [ $# -ge 2 ] || host_die 1 "--automation needs a name"
+        AUTOMATION=$2
+        shift 2
+        ;;
+      --repo)
+        [ $# -ge 2 ] || host_die 1 "--repo needs a repo name"
+        if [ -z "$REPOS" ]; then
+          REPOS=$2
+        else
+          REPOS="${REPOS}
+${2}"
+        fi
         shift 2
         ;;
       --help|-h)
@@ -423,7 +680,7 @@ ${2}"
     esac
     shift
   done
-  : "$PRIVATE $PUSH $CODE_OWNERS $YES $SOURCE $CHECKS $APPROVALS $HEAD $BASE $TITLE $BODY_FILE $BOT $POS1 $POS2 $POS3"
+  : "$PRIVATE $PUSH $CODE_OWNERS $YES $SOURCE $CHECKS $APPROVALS $HEAD $BASE $TITLE $BODY_FILE $AUTOMATION $REPOS $POS1 $POS2 $POS3"
 }
 
 host_read_body_file() {
@@ -587,22 +844,22 @@ host_github_app_jwt() {
   printf '%s' "${signing}.${sig}"
 }
 
-host_bot_page() {
-  local bot=$1
-  host_require_name "bot" "$bot"
+host_automation_page() {
+  local automation=$1
+  host_require_name "automation" "$automation"
   if [ -z "${OS_ROOT:-}" ]; then
     host_die 1 "company root is not set"
   fi
-  printf '%s\n' "${OS_ROOT}/bots/${bot}/BOT.md"
+  printf '%s\n' "${OS_ROOT}/automations/${automation}/AUTOMATION.md"
 }
 
-host_bot_field() {
-  local bot=$1 key=$2 page val
-  page=$(host_bot_page "$bot")
-  [ -f "$page" ] || host_die 4 "bot page is missing"
-  val=$(host_profile_raw "$page" "$key") || host_die 4 "bot page has no ${key}"
+host_automation_field() {
+  local automation=$1 key=$2 page val
+  page=$(host_automation_page "$automation")
+  [ -f "$page" ] || host_die 4 "automation page is missing"
+  val=$(host_profile_raw "$page" "$key") || host_die 4 "automation page has no ${key}"
   if [ -z "$val" ]; then
-    host_die 4 "bot page has no ${key}"
+    host_die 4 "automation page has no ${key}"
   fi
   printf '%s\n' "$val"
 }
@@ -743,22 +1000,22 @@ Verbs:
   repo-access <name>
   protect <name> [--check <ctx>]... [--code-owners] [--approvals 0]
   unprotect <name>
-  secret-exists <name>
+  secret-exists <name> [--repo <repo>]...   (held mode: --repo is required)
   user-access <repo> <user>
   team-create <team>
   team-add <team> <user>
   team-remove <team> <user>
   team-repos <team>
-  org-repos
-  org-settings                   (base permission, member repo creation, owner)
-  org-lock                       (base permission none, members cannot make repos)
+  org-repos                      (refused in held mode)
+  org-settings                   (base permission, member repo creation, owner; refused in held mode)
+  org-lock                       (base permission none, members cannot make repos; refused in held mode)
   grant <name> <user|team:<team>> <read|write|admin>
   revoke <name> <user|team:<team>>
-  org-remove <user>
+  org-remove <user>              (refused in held mode)
   org-membership <user>
   my-membership
-  invites <user> [<repo>]
-  cancel-invites <user> [<repo>]
+  invites <user> [<repo>]        (held mode: <repo> is required)
+  cancel-invites <user> [<repo>] (held mode: <repo> is required)
   archive-repo <name>
   open-pr <name> --head <branch> --base main --title <text> [--body-file <file>]
   auto-merge <name> <number>
@@ -768,11 +1025,12 @@ Verbs:
   drop-logs <name>               (the old v0 logs branch: lift its rule, delete it)
   pr-status <name> <number>
   pr-comment <name> <number> --body-file <file>
-  set-secret <name>              (value on stdin)
-  get-token [--bot <bot>]
+  set-secret <name> [--repo <repo>]...      (value on stdin; held mode: --repo is required)
+  get-token [--automation <automation>]
   purge-request <name>
   delete-repo <name> --yes-test-only
 
+Held mode: only the verbs in the held verb table run (host_held_guard).
 Exit: 0 ok, 1 usage, 2 not found or no access, 3 host error, 4 auth failed, 5 offline.
 JSON on stdout. get-token prints the token only. It is the one exception.
 HOST_DRY_RUN=1 prints each GitHub call and changes nothing.

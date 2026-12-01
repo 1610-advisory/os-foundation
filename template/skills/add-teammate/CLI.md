@@ -19,6 +19,8 @@ GitHub: before any change it reads the `gh` sign-in scopes (`host.sh whoami`). I
 
 GitHub, next: `host.sh plan-check` reads the org plan. A Free org stops with exit 3, before any change: `This GitHub org is on the Free plan. Team setup needs GitHub Team (rulesets for private repos). Upgrade the plan, then run this again.` Rulesets on private repos need a paid plan. Only an org owner sees the plan, and team setup needs one. A hidden plan stops it the same way, before any change: `Could not read the plan of the GitHub org <org>: sign in as an org owner, then run this again. Team setup needs an org owner.`
 
+Held mode (`host_mode=held`): it prints `org settings: held mode, not changed (they belong to the holder org <org>)` and makes no org-settings call. Team names always have the slug in front (`<slug>-company`, `<slug>-area-<area>`). Other companies share the holder org, and a slug may have a `-` in it, so in held mode an area name has no `-` and is not `company`, and the company slug does not end in `-user` or have `-user-` in it (exit 2 before any write). In every mode an area is not `os`, `library` or `user-*`, and does not end in `-os` or `-library` or have `-user-` in it. `add-person.sh` checks the person's areas the same way. The review key goes on each repo, never on the org: `review-command:` names each repo with `--repo`, and the key check reads the repo secrets.
+
 GitHub, next: `host.sh org-settings` reads two org settings: the base permission and member repo creation. Both locked (base `none`, members cannot make repos): it prints `org settings: ok`. Else, when the sign-in is an org owner and the org is the company's own, it locks them (`host.sh org-lock`) and, only when that worked, prints `org settings: base permission none, members cannot make repos (was: <base>, <on|off>)`. The org is the company's own when `org_own` is not `no` and every repo in the org is named `<slug>-*` (the org's own `.github` repo is allowed), and that list is the whole org: its length equals the org's repo count (public plus private). A sign-in that sees only part of the org gets the ask line. Else, or when the lock fails (then with no `was` line), it prints `org settings: ask an org owner to set Base permissions to "No permission" and turn off repository creation for members: https://github.com/organizations/<org>/settings/member_privileges`. It never stops. Forgejo skips this check.
 
 Every create verb is safe to run twice: an existing repo, team, member, grant or ruleset is ok.
@@ -44,6 +46,8 @@ One `key=value` per line. Blank lines and lines starting with `#` are ignored. S
 | `runner` | `runs-on` label. Default `ubuntu-latest`. |
 | `admin_slug` | Person slug of the admin. Default: the first `role=admin`. |
 | `company_slug` | Used only when `company-profile.md` still has a placeholder slug. |
+| `host_mode` | `own` (default) or `held`, in any case (`Held` is `held`). Any other value stops (exit 2 in `team-on`; exit 1 in `add-person`, `remove-teammate` and `host.sh`): a typo never turns the held checks off. `held`: the repos sit in an advisor firm's org (the holder) until handover. Default: `host_mode` in `company-profile.md`, else `own`. When the profile says `held`, only `held` is accepted (exit 2): only handover switches it to `own`. |
+| `holder_org` | `held` only, and required there: the holder's org. `org` must be the same, or empty (then it is `holder_org`). |
 | `org_own` | `no`: the org also holds repos that are not this company's. team-on then never changes the org settings. It prints the settings link. Default: empty. |
 | `company_name` | Used in the hand-off and the workspace fill. Default: the profile heading. |
 | `person.<slug>.name` | Page title, for example `Ada Admin`. |
@@ -52,6 +56,7 @@ One `key=value` per line. Blank lines and lines starting with `#` are ignored. S
 | `person.<slug>.role` | `admin`, `director`, or `writer`. |
 | `person.<slug>.areas` | Comma list of area slugs. |
 | `person.<slug>.manager` | Optional slug. Used later if this person leaves. |
+| `person.<slug>.holder` | `true`: a person of the holder (held mode). In held mode every person must be one, and the admin is the owner on record until handover. Their page gets `holder: true`. Any other person stops the run with exit 2 before any write: write a company person's page as a note. |
 | `area.<area>.director` | Person slug. Default: the admin. |
 | `review_vendor` | `anthropic`, `openai`, `xai`, or `openrouter`. Optional. |
 | `review_kind` | `second-vendor` or `same-vendor`. Default: `second-vendor` when a vendor is set, otherwise `same-vendor`. |
@@ -244,6 +249,8 @@ Same person steps as `team-on.sh` for one person, on a team that is already on. 
 The people-page commit goes by pull request, because `main` is already protected. It builds the branch in a temporary worktree on `origin/main` (as join does), never over the admin's folder, where notes from a sync push may sit untracked. The director's area branch is built the same way. The admin's folder stays on `main` and gets the new page with the next pull once that pull request merges: a copy left in the folder would go up with the admin's own sync pull request. A second run rebuilds the branch from `origin/main`, replaces it on the host, and opens the pull request if none is open. It turns on auto-merge right after it opens the pull request, before the workspace, like `join`, so the pull request merges by itself when its checks pass (`auto-merge: on`). If the checks are already green, GitHub will not wait: the host merges it at once (`merged: <repo> <n> (its checks were already green)`), or prints `pull request <n> is green: merge it`. If the host refuses, it prints one line that auto-merge is off and what the admin runs. The workspace repo is created the same way, including `CLAUDE.md` when the workspace template has it.
 
 Answers keys: `root` (optional), and one `person.<slug>.*` block. `area.<area>.director` when this person becomes a director.
+
+Held mode (`host_mode: held`): the person must have `person.<slug>.holder=true`, else exit 2 before any write. Their page gets `holder: true`, so handover never moves their page or workspace. Team names have the slug in front, as in `team-on.sh`.
 
 ### Exit codes
 
