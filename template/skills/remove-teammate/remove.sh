@@ -190,6 +190,8 @@ org_repos() {
 # it. The company, area, workspace and library repos above are this company's repos.
 if [ "$HELD" -eq 0 ]; then
   org_repos || failed=1
+else
+  printf '%s\n' "org repos: held mode, not checked. A direct grant on a repo that is no longer a known area of this company (not in areas/ or on a people page) is not checked: the holder's owner checks those by hand."
 fi
 
 # The admin's private library repo has direct grants, not a team. When it exists, clear

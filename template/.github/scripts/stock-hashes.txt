@@ -166,6 +166,7 @@
 1e884afad90bdd0c11e30a56a96912d6324fdb94 .github/scripts/tools-release
 1ed18e600f4c462b371d640da956e5f6b4545ec2 skills/add-teammate/CLI.md
 1ed2a85c29a18e9090b5530fe7d261b79fc08984 skills/add-area/templates/admin/AGENTS.md
+1ee1e634e873e32917e34c355237b7b7f6c763ec skills/remove-teammate/SKILL.md
 1f01c3c3046f0b713ff323428e82fb9c666f24e8 skills/upgrade/CLI.md
 1f4ccf8c53243c57bb905b6721b119c82600ba4c skills/reports/SKILL.md
 1f77f74d22a5525583585a8777057e8b1c167799 skills/nightly-review/review-prompt.md
@@ -881,6 +882,7 @@ a711b776d9e46b7a683c51acbc26cecc84dee5b2 skills/reports/run.sh
 a76b32610624a0ed7a80e31e54051a8b692c74d7 skills/upgrade/SKILL.md
 a77888633d83b4e687a015431902bde6a6eb7383 .github/scripts/tools-release
 a79526863ed3df734aab076d622a1e05a8dee89b skills/add-area/templates/apps/AGENTS.md
+a7c9582af55aec125e9edc04fe0b9ad98704412c skills/remove-teammate/remove.sh
 a824e022d4889972ac3eff52f05e74056efdfe54 .github/workflows/checks.yml
 a861d826b8a38e8a77a2667ae6e98d9a0ec3c0e1 .github/scripts/tools/host/forgejo.sh
 a861d826b8a38e8a77a2667ae6e98d9a0ec3c0e1 skills/_host/forgejo.sh
@@ -908,6 +910,7 @@ ad166d90e710c593246adcae774ae4427035643d skills/upgrade/SKILL.md
 ad544c3e263556f0046f7c14ea68d4a3fc12908a skills/upgrade/upgrade.sh
 ad833cb8bed9d20aa87357dec669b6510d423a65 skills/handover/SKILL.md
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
+adff1bafc6344037e16de030d239f2d3e2922c98 skills/remove-teammate/CLI.md
 ae207a68df108509e9740b04159d7d3047496676 skills/upgrade/upgrade.sh
 aed5d758b043de0b8c97d13ff154363cfdffdf54 skills/sync/CLI.md
 af07e22974cf9ebc68c64f45a6db9922c2df3c70 skills/nightly-review/CLI.md

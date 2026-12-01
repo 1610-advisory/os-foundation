@@ -477,6 +477,8 @@ grep -qx 'remove: ok' "$work/rm.out" || team_fail "remove: no remove: ok: $(tail
 grep -qx 'revoked: kim (repo access removed; holder org membership not changed)' "$work/rm.out" \
   || team_fail "remove: held revoked line: $(grep '^revoked:' "$work/rm.out")"
 grep -q "^org: held mode. holder-kim stays in the holder org ${HOLDER}" "$work/rm.out" || team_fail "remove: no held org line"
+grep -qx "org repos: held mode, not checked. A direct grant on a repo that is no longer a known area of this company (not in areas/ or on a people page) is not checked: the holder's owner checks those by hand." "$work/rm.out" \
+  || team_fail "remove: no held org repos line"
 no_org_calls "remove-teammate"
 tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E -q 'acmeb-|acme-labs-' && team_fail "remove touched another company: $(tail -n +"$((mark + 1))" "$FAKE_GH_DIR/gh.log" | grep -E 'acmeb-|acme-labs-')"
 [ "$(state "s['orgs']['$HOLDER']['repos']['acme-labs-os']['collaborators'].get('holder-kim')")" = "push" ] || team_fail "remove revoked kim on acme-labs-os"
