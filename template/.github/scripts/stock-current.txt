@@ -32,6 +32,7 @@
 33c6267104c2b6decfea9d3cb236f8616d66da8d .github/scripts/tools/host/github.sh
 33c6267104c2b6decfea9d3cb236f8616d66da8d skills/_host/github.sh
 34f8858c91a3a650ca29ce0b4a266bed9849fa24 skills/sync/CLI.md
+37fb740583e4b793248283666866e37a243ad48b skills/remove-teammate/SKILL.md
 38ce0f252d6b0c4b4eae027927190651129195de skills/add-automation/SKILL.md
 3b0b61505e889307d496a576ae80079b0a3f62a0 skills/sync/SKILL.md
 3b59a75c6f9d29153f6579687bafb1eefdaf8d8d .github/scripts/lib.sh
@@ -56,7 +57,6 @@
 5444082f2d271717c401208d204995834d80a97b skills/upgrade/v0/areas/apps/AGENTS.md
 558ab05c0a9a8bb062ef4c51823d4d76c3acf7c4 skills/skill-creator/agents/grader.md
 57808ed82b3a2a20a9503ef9d671429988d8a6ee skills/privacy/SKILL.md
-5b4c92b5660423a69f5b7ed08e3700cb277d6a94 skills/upgrade/SKILL.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
 5ca8a70109b3e3d8b30feac8fe583459900680b7 skills/suggest/tell.sh
 5ea8f4fde80500b2f16811553a12dfaae073e928 skills/remove-teammate/remove.sh
@@ -70,10 +70,10 @@
 64a71a8617a210d291725b31178be2dcf1991449 skills/nightly-review/CLI.md
 6517a351826dc6d3a8f3b1806f207b140c2459d4 skills/_host/README.md
 67b4106a8e3de916724dee9c8d6ddc07497a9a6f skills/add-area/templates/finance/AGENTS.md
+732bc16ba947f28e0ff90e2a0b47d5d18cd30c01 skills/upgrade/SKILL.md
 753c4327724a15b18eec9341eb5198f572020672 skills/sync/jobs/linux-calendar.timer
 75b7ecd19f39bb6376ec2a76eb62662bc2a70ab2 skills/add-teammate/workspace/drafts/README.md
 799ce9685fbe9f475a720a11b754e16fa011ad6e skills/sync/pull.sh
-7c0e8d7d0c327734992a48f06edfef1547ba3493 skills/remove-teammate/SKILL.md
 80e00eb45db3ee53a132fc2ba97fd59a7339e563 skills/skill-creator/agents/comparator.md
 812f53bb47aa7d9841d06ed678d5de73168a7dbd skills/remote-setup/check.sh
 825f0e755269091b735037a0c1182069687f3d6d .github/scripts/tools-release
@@ -84,6 +84,7 @@
 86e952582ec4688465c13862a67072f455d07d0e skills/add-area/templates/marketing/goals.md
 87070577f6ec70763c8e0eff04586254d5d77e39 skills/upgrade/v0/areas/_area/AGENTS.md
 879efdc459c33da3fc70d0441c864ba320cd5763 skills/upgrade/rules.sh
+883c86db1b5dd84539784794c927be297bbf12fe skills/upgrade/CLI.md
 8aa59ab35cf71bc53f35789bbc1942869033740d skills/upgrade/v0/CLAUDE.md
 8cf9775c52a4d094d30bfbdd1b373f9bf07afbe0 skills/add-teammate/team-on.sh
 8d83552eb46d3f66264d6269d90d9e1108c008df .github/scripts/tools/secret-scan.sh
@@ -125,7 +126,6 @@ bac5b7c3cd6613148c3534c8a375828e1b9a9ff2 skills/remote-setup/defaults.txt
 bc6bfd83587a667cb25536f5e4bd36b03fd2c05c skills/nightly-review/SKILL.md
 bf3e05d38e58f9692ea0ba10f0356faf7d47aaea skills/add-teammate/add-person.sh
 c027394f3469e83444d9997d72e286db0ac2372f skills/add-area/templates/apps/AGENTS.md
-c11b87cf51de2578a2921fbc96eb8b2d0b99d842 skills/upgrade/CLI.md
 c3c18dfdfcc5e6517cf9ddab24264fddc683af98 skills/remote-setup/check.ps1
 c455395c6b356972d8543f90202d6fe7e2d4b990 skills/sync/helper.sh
 c45ddeef9d6e10e029e4c054eb549c47489ae3eb skills/add-area/templates/apps/apps.md

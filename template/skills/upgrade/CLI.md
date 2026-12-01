@@ -120,6 +120,8 @@ checks-on-main: <repo>: main moved during the push. Building again on the new ma
 
 At `team` or `app` it prints `review-command: OS_HOST=<host> OS_ORG=<org> skills/_host/host.sh set-secret OS_REVIEW_KEY (it asks for the key and does not show it)` first (Forgejo adds `OS_HOST_URL=<url>`), and `no review key yet: ...` when the org key is not there.
 
+Held mode (`host_mode: held`): the line is `review-command: OS_HOST=<host> OS_ORG=<holder org> OS_HOST_MODE=held skills/_host/host.sh set-secret OS_REVIEW_KEY --repo <slug>-os --repo <slug>-<area> ...`, one `--repo` for the company repo and each area repo here. The key check reads those repo secrets, and `no review key yet: ...` comes when one of them lacks the key. It never sets or reads an org secret in the holder org.
+
 Each area repo gets its own pull request for the check scripts, on `upgrade/scripts`. That pull request also adds `review-rules.md` when the area main lacks it, and carries the area rules merge as its own commit. It does not replace an existing file. A dry-run prints `pr-plan:` for that pull request and does not open it.
 
 ## Refresh

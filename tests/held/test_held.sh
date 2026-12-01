@@ -145,6 +145,12 @@ no_org_calls "team-on acmeb"
 (
   # shellcheck disable=SC1091
   . "$root/template/skills/add-teammate/lib.sh"
+  # The upgrade's review line, as upgrade.sh builds it from the profile: one --repo per
+  # repo that runs the checks, never the holder org (upgrade SKILL and CLI say so).
+  # shellcheck disable=SC2046
+  line=$(OS_PROFILE="$work/acme/company-profile.md" os_review_command github "$HOLDER" "" $(os_held_check_repos "$work/acme" acme))
+  [ "$line" = "review-command: OS_HOST=github OS_ORG=${HOLDER} OS_HOST_MODE=held skills/_host/host.sh set-secret OS_REVIEW_KEY --repo acme-os --repo acme-marketing (it asks for the key and does not show it)" ] \
+    || team_fail "upgrade review line: $line"
   # shellcheck disable=SC2034  # read by os_team_names in lib.sh
   OS_HOST_MODE=held
   os_team_names acme

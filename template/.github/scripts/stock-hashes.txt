@@ -284,6 +284,7 @@
 368d7b2fc578dfdf3aa674e24f3fd92ea87e964c skills/add-bot/CLI.md
 36c7fdd42f772546b7ca5bcaa6bb50fb98412f75 skills/add-teammate/team-on.sh
 37dc0ff9852633602fc970381db6e98d4a02a02e skills/add-teammate/CLI.md
+37fb740583e4b793248283666866e37a243ad48b skills/remove-teammate/SKILL.md
 3888f01530d5d1a94aa450f715d9056010f7a2d2 .github/scripts/tools/add-teammate/lib.sh
 3888f01530d5d1a94aa450f715d9056010f7a2d2 skills/add-teammate/lib.sh
 389c2af6e7584bc81790b210706150a2ea4f39fc skills/add-teammate/SKILL.md
@@ -587,6 +588,7 @@
 72a04414f1791a6da9946d56037957337f5161b2 skills/_host/github.sh
 72e007458a9e1e3a841a75c0886fd60cc069ff9b skills/upgrade/SKILL.md
 7306c714e5cde7f15ffcf22b034860c2dcabc91b skills/nightly-review/review-prompt.md
+732bc16ba947f28e0ff90e2a0b47d5d18cd30c01 skills/upgrade/SKILL.md
 7364e76e3a62b2be7a4143cb970281a22c31ccd7 skills/add-teammate/SKILL.md
 7391368316b6696fd261e5699819511fe50fe776 skills/remove-teammate/remove.sh
 73fb338ae6173dbd17e87245eb422ca2262e1135 skills/sync/SKILL.md
@@ -687,6 +689,7 @@
 87cf221ae6856f035e08a00bcc461a15755c9489 skills/nightly-review/run.sh
 8805c3ca4525c0aa772521738babcce6df566798 skills/add-teammate/CLI.md
 881d6dd38c2d61c782df436cfd268d370cb580b2 skills/_host/lib.sh
+883c86db1b5dd84539784794c927be297bbf12fe skills/upgrade/CLI.md
 884b9df4cc67833b52100a78d24dca0952c20a6a skills/sync/jobs/linux-admin.service
 886a5094aea3d15de428cc7208dc03226bb36b55 skills/sync/lib.sh
 8896cce8bcb5340f575ce2eb779e564cbc23ea2d skills/remove-leak/SKILL.md
