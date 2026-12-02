@@ -401,6 +401,7 @@
 52883a17059b879333c8a54c08eaa61acb4b376a skills/nightly-review/run.sh
 528c5ab79a700cbfcc32bee0024ea4ecd3ffcff4 skills/nightly-review/lib.sh
 52f7f55baa82b7aa0404d99b2c43e434cb20b9f1 skills/add-teammate/team-on.sh
+52f941e04d6bcd9a8a3f6873945274cfe7df12d5 skills/kernel-cli/SKILL.md
 5306ec2400b45289525fe3cd42139a896d270a1e skills/add-area/templates/marketing/AGENTS.md
 531cbe979bc7c87f0cf4afa354e6426843df1fd0 skills/add-teammate/team-on.sh
 5342ecda8a7fd86b6eee737abf594fedcce46a0c skills/add-teammate/add-person.sh
@@ -1007,6 +1008,7 @@ d678c94e3a334cd3313f7ee3f173ea44f13125ae skills/sync/CLI.md
 d684c3b11f3b278c7bc3136154de3d75912880e6 .github/scripts/tools/secret-scan.sh
 d684c3b11f3b278c7bc3136154de3d75912880e6 skills/sync/secret-scan.sh
 d68ed2bd6b454a18386f2ebd2f229e1890a87190 skills/remove-leak/CLI.md
+d6addfdf35e126f24ef908056fd6d8aa88d74fc4 skills/kernel-cli/SKILL.md
 d71872ffaa0b1edbebb24a037b15cd4c25901065 skills/add-teammate/CLI.md
 d788c08c1adb3ce89a3791d5cb17fbfec704018d .github/scripts/tools/lint.sh
 d7b581bbfd2ce528aab144db3e8b3bf5ae288ffa skills/sync/secret-scan.sh
@@ -1200,6 +1202,7 @@ fb5826e1ab58b757239c8d16017dc38a9aa591f7 skills/add-teammate/team-on.sh
 fb927d7138f754b3494f4194dc7e23881459327c skills/add-teammate/CLI.md
 fbc85ca48c7504b437aa055a0bfe523c74b7f00c skills/remove-leak/remove-leak.sh
 fbe60d0a0d3eb6031af5fd630939ddaeae44323b skills/remove-teammate/remove.sh
+fbfb68e75bf85115c1f75b3c5d90a98ec2e9ca89 skills/kernel-cli/SKILL.md
 fc1d44a9896c18eb8072f0083fcfb77a6c2ca7e2 skills/skill-creator/FOUNDATION.md
 fc556d5d3a3adcb007fc679b95a90dba22eeb635 skills/sync/sync.sh
 fc569cd4bd26c7ee3d95ae6dfdf19409b6128bd6 skills/add-teammate/SKILL.md

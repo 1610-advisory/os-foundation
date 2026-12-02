@@ -38,7 +38,6 @@
 38ce0f252d6b0c4b4eae027927190651129195de skills/add-automation/SKILL.md
 3b0b61505e889307d496a576ae80079b0a3f62a0 skills/sync/SKILL.md
 3b59a75c6f9d29153f6579687bafb1eefdaf8d8d .github/scripts/lib.sh
-3bb9ce306e69bb91f4ec1d9324a90f38be91abc3 skills/kernel-cli/SKILL.md
 3d3a7ec60fe556fe1555c4fa1dad6a5e7d2689e5 skills/upgrade/v0/areas/finance/AGENTS.md
 3e66e8c105be9bab9f0e9c61f0d1482619401580 skills/skill-creator/scripts/aggregate_benchmark.py
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/upgrade/v0/areas/_area/CLAUDE.md
@@ -174,6 +173,7 @@ f76d8c9c79e968c1c61268401c41f3f34e45ab7e skills/sync/jobs/windows-daily.xml
 f8b197c9b6cf53be765b9a1b44d21caa71c3a389 skills/skill-creator/assets/eval_review.html
 f8d9be7afd04264b697daa05a4d9ef4450eec46c skills/add-area/templates/_area/AGENTS.md
 fa6cb6017d41d736958d1cfbdfc5b0cd2712733e .github/scripts/review-rules.default.md
+fbfb68e75bf85115c1f75b3c5d90a98ec2e9ca89 skills/kernel-cli/SKILL.md
 fc1d44a9896c18eb8072f0083fcfb77a6c2ca7e2 skills/skill-creator/FOUNDATION.md
 fdc3ac8fd6c0f73c30a2c60cbeaf9b02b50633de .github/scripts/host-read.sh
 ffef92c48b351a3ed036556ed32dda934e8cf41a skills/skill-creator/UPSTREAM_NOTICES.md
