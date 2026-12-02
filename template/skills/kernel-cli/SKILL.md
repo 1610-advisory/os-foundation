@@ -3,10 +3,10 @@ name: kernel-cli
 description: >
   Use the company kernel from the terminal with the `ops` command: find a named request,
   read its input, run it as yourself, behind the same locks and audit log as the app and
-  the connector; and read the company brain (the notes your account may read) with
+  the connector; and read the company knowledge base (KB: the notes your account may read) with
   `ops notes`. Use when a git user in Claude Code (or a similar agent) asks to "look up a
   customer", "add a job", "what is on my day", "run <request>", "check the CRM", "check the
-  brain", "what do our notes say about X", "find the SOP for X", or any question about live
+  KB", "check the brain", "what do our notes say about X", "find the SOP for X", or any question about live
   records or notes outside this folder, and `level:` in company-profile.md is `app`.
 ---
 
@@ -32,7 +32,7 @@ Kinds of request:
 - **write:** say in one line what will change, then run it. Use `--dry-run` first when the change is large or you are not sure.
 - **risky** (archive, merge, bulk change, sends something outside): ask the person first. The kernel may answer "waiting for approval" (exit 2). Give the person the link. Do not run it again to get around it.
 
-## 3. Read the brain (notes)
+## 3. Read the knowledge base (notes)
 
 The door reads notes from its own copy of the area repos. It shows the notes your account may read. Your company's access rules set which areas that covers, and it can differ from what you can open in git.
 
