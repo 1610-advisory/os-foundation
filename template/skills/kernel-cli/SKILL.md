@@ -34,7 +34,11 @@ Kinds of request:
 
 ## 3. Read the knowledge base (notes)
 
-The door reads notes from its own copy of the area repos. It shows the notes your account may read. Your company's access rules set which areas that covers, and it can differ from what you can open in git.
+The door reads notes from its own copy of the area repos. It shows the notes your account may read. From door 0.5.2 on, that is:
+- the folders of the areas (and sub-areas) where you are a manager, member or viewer;
+- your own workspace folder;
+- every folder, if you are an owner or admin.
+A folder that is in no area is for owners and admins only. This can differ from what you can open in git, because git access is set in a different place. An older door can show more than this.
 
 1. `ops notes ls` lists the folders (roots) you may read. `ops notes ls <root>/<folder>` lists what is in one folder.
 2. `ops notes search <words> [--root <root>] [--limit N]` finds notes. Every word must match.
@@ -42,7 +46,7 @@ The door reads notes from its own copy of the area repos. It shows the notes you
 4. Add `--output json` when you will read the answer in code.
 
 - If the door refuses a note or says "not found", that is the answer. Do not look for the note another way (other paths, roots, copies or another person's sign-in).
-- `ops notes` lists no roots: ask the owner for access. `ops notes` is not a command: this door is older, so read the area folders on this computer.
+- `ops notes` lists no roots, or a folder you need is missing: ask the owner or an admin to add you to the area, or to link the folder to an area. `ops notes` is not a command: this door is older, so read the area folders on this computer.
 - To change a note, edit it in the area folder on this computer and let the normal sync push it. The door does not write notes yet.
 - When you use a note from the door in an answer, give its path. Do not copy a whole note into another area.
 

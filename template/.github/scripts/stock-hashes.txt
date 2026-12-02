@@ -441,6 +441,7 @@
 5a6bbfe55753bc12a19874500d9854089355cabc skills/sync/CLI.md
 5a7113e72aa64f34bc3ce43b26b853897867a2e4 skills/add-teammate/CLI.md
 5aaee4780a6104ff4602ffbfed5d5e5cfb06790f skills/sync/CLI.md
+5ab2d1c342729e3ce7ff27efee69c16a7e887366 skills/kernel-cli/SKILL.md
 5b4c92b5660423a69f5b7ed08e3700cb277d6a94 skills/upgrade/SKILL.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
 5b6949534da0ce5f8324b626bfc268ee95ef052b skills/reports/CLI.md
