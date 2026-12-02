@@ -38,7 +38,7 @@ The door reads notes from its own copy of the area repos. It shows the notes you
 - the folders of the areas (and sub-areas) where you are a manager, member or viewer;
 - your own workspace folder;
 - every folder, if you are an owner or admin.
-A folder that is in no area is for owners and admins only. This can differ from what you can open in git, because git access is set in a different place. An older door can show more than this.
+A folder that is in no area is for owners and admins only. On a client with health data (PHI), you also need the PHI read scope; without it the door refuses. This can differ from what you can open in git, because git access is set in a different place. An older door can show more than this.
 
 1. `ops notes ls` lists the folders (roots) you may read. `ops notes ls <root>/<folder>` lists what is in one folder.
 2. `ops notes search <words> [--root <root>] [--limit N]` finds notes. Every word must match.

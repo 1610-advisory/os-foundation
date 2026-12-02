@@ -609,6 +609,7 @@
 7ad6ef16a31463912488951db20b5137657fd660 skills/add-teammate/add-person.sh
 7b00ed77448037a79be829918d389910be02f360 skills/undo-run/undo-run.sh
 7b25c8383d812a1c0b792c724a2dc41c80ac219e skills/add-teammate/CLI.md
+7b269dc7accaced21a4152fec3f2bb94a0bd518e skills/kernel-cli/SKILL.md
 7b2dbde4dfadeb30ba3ad0ae3f29757f0a1bc76a skills/add-bot/SKILL.md
 7b4d16bf4ef2f76ce92bbf7fd48cfdda73527a60 skills/add-bot/run.sh
 7b6606b0b4dd5d1b216d171edc5be4bde3e52d80 skills/sync/pull.sh

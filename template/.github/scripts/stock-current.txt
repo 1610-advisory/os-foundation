@@ -57,7 +57,6 @@
 5444082f2d271717c401208d204995834d80a97b skills/upgrade/v0/areas/apps/AGENTS.md
 558ab05c0a9a8bb062ef4c51823d4d76c3acf7c4 skills/skill-creator/agents/grader.md
 57808ed82b3a2a20a9503ef9d671429988d8a6ee skills/privacy/SKILL.md
-5ab2d1c342729e3ce7ff27efee69c16a7e887366 skills/kernel-cli/SKILL.md
 5b4c92b5660423a69f5b7ed08e3700cb277d6a94 skills/upgrade/SKILL.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
 5ca8a70109b3e3d8b30feac8fe583459900680b7 skills/suggest/tell.sh
@@ -78,6 +77,7 @@
 75b7ecd19f39bb6376ec2a76eb62662bc2a70ab2 skills/add-teammate/workspace/drafts/README.md
 799ce9685fbe9f475a720a11b754e16fa011ad6e skills/sync/pull.sh
 7ad6ef16a31463912488951db20b5137657fd660 skills/add-teammate/add-person.sh
+7b269dc7accaced21a4152fec3f2bb94a0bd518e skills/kernel-cli/SKILL.md
 80e00eb45db3ee53a132fc2ba97fd59a7339e563 skills/skill-creator/agents/comparator.md
 812f53bb47aa7d9841d06ed678d5de73168a7dbd skills/remote-setup/check.sh
 826ce3d3a06344230fa690e7bac567409effaf18 skills/undo-run/undo-run.sh
