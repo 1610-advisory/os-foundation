@@ -1202,6 +1202,7 @@ fb5826e1ab58b757239c8d16017dc38a9aa591f7 skills/add-teammate/team-on.sh
 fb927d7138f754b3494f4194dc7e23881459327c skills/add-teammate/CLI.md
 fbc85ca48c7504b437aa055a0bfe523c74b7f00c skills/remove-leak/remove-leak.sh
 fbe60d0a0d3eb6031af5fd630939ddaeae44323b skills/remove-teammate/remove.sh
+fbfb68e75bf85115c1f75b3c5d90a98ec2e9ca89 skills/kernel-cli/SKILL.md
 fc1d44a9896c18eb8072f0083fcfb77a6c2ca7e2 skills/skill-creator/FOUNDATION.md
 fc556d5d3a3adcb007fc679b95a90dba22eeb635 skills/sync/sync.sh
 fc569cd4bd26c7ee3d95ae6dfdf19409b6128bd6 skills/add-teammate/SKILL.md

@@ -3,7 +3,7 @@ name: kernel-cli
 description: >
   Use the company kernel from the terminal with the `ops` command: find a named request,
   read its input, run it as yourself, behind the same locks and audit log as the app and
-  the connector; and read the company brain (the notes of every area you belong to) with
+  the connector; and read the company brain (the notes your account may read) with
   `ops notes`. Use when a git user in Claude Code (or a similar agent) asks to "look up a
   customer", "add a job", "what is on my day", "run <request>", "check the CRM", "check the
   brain", "what do our notes say about X", "find the SOP for X", or any question about live
