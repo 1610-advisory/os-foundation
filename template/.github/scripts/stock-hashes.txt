@@ -401,6 +401,7 @@
 52883a17059b879333c8a54c08eaa61acb4b376a skills/nightly-review/run.sh
 528c5ab79a700cbfcc32bee0024ea4ecd3ffcff4 skills/nightly-review/lib.sh
 52f7f55baa82b7aa0404d99b2c43e434cb20b9f1 skills/add-teammate/team-on.sh
+52f941e04d6bcd9a8a3f6873945274cfe7df12d5 skills/kernel-cli/SKILL.md
 5306ec2400b45289525fe3cd42139a896d270a1e skills/add-area/templates/marketing/AGENTS.md
 531cbe979bc7c87f0cf4afa354e6426843df1fd0 skills/add-teammate/team-on.sh
 5342ecda8a7fd86b6eee737abf594fedcce46a0c skills/add-teammate/add-person.sh
