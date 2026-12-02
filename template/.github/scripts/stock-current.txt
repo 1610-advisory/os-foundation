@@ -70,6 +70,7 @@
 64a71a8617a210d291725b31178be2dcf1991449 skills/nightly-review/CLI.md
 673d20200d3dbbcc03af01c13fd6f1ab44886957 .github/scripts/tools-release
 67b4106a8e3de916724dee9c8d6ddc07497a9a6f skills/add-area/templates/finance/AGENTS.md
+67d8c6e30ed368d77a535fb7e6d2b36a1e9ceef6 skills/kernel-cli/SKILL.md
 715ef465dbc8a6d14e7708b60bede57fee53907e .github/scripts/tools/lint/lint.sh
 715ef465dbc8a6d14e7708b60bede57fee53907e skills/lint/lint.sh
 729d7cb3de64397304317c21946b3b4f0d6bbb63 skills/lint/CLI.md
@@ -173,7 +174,6 @@ f76d8c9c79e968c1c61268401c41f3f34e45ab7e skills/sync/jobs/windows-daily.xml
 f8b197c9b6cf53be765b9a1b44d21caa71c3a389 skills/skill-creator/assets/eval_review.html
 f8d9be7afd04264b697daa05a4d9ef4450eec46c skills/add-area/templates/_area/AGENTS.md
 fa6cb6017d41d736958d1cfbdfc5b0cd2712733e .github/scripts/review-rules.default.md
-fbfb68e75bf85115c1f75b3c5d90a98ec2e9ca89 skills/kernel-cli/SKILL.md
 fc1d44a9896c18eb8072f0083fcfb77a6c2ca7e2 skills/skill-creator/FOUNDATION.md
 fdc3ac8fd6c0f73c30a2c60cbeaf9b02b50633de .github/scripts/host-read.sh
 ffef92c48b351a3ed036556ed32dda934e8cf41a skills/skill-creator/UPSTREAM_NOTICES.md

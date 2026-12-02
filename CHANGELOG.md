@@ -4,7 +4,7 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 
 ## v1.0.8 — unreleased
 
-**Company brain from the terminal**
+**Knowledge base from the terminal**
 - **`kernel-cli` reads notes.** New section 3: `ops notes ls`, `ops notes search` and `ops notes cat` read the notes your account may read through the door (kernel). A refusal or "not found" is the answer. An older door with no `ops notes`: read the area folders. Writes still go through the area folder and sync.
 
 **Orchestrator (#74)**

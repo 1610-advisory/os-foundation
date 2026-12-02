@@ -515,6 +515,7 @@
 673d20200d3dbbcc03af01c13fd6f1ab44886957 .github/scripts/tools-release
 676c761dd41a76a7e6195b83b479257544b6fdf0 skills/add-area/SKILL.md
 67b4106a8e3de916724dee9c8d6ddc07497a9a6f skills/add-area/templates/finance/AGENTS.md
+67d8c6e30ed368d77a535fb7e6d2b36a1e9ceef6 skills/kernel-cli/SKILL.md
 687e48ac938721feb571b4f2729dd6484f35f0cd skills/reports/SKILL.md
 68c6b290e6a24ea20927c17c56ca477ca9183cb9 skills/add-teammate/join.sh
 6931dfc498abd64d93b23b99ddcfc4912b9c9a2d skills/add-bot/run.sh
