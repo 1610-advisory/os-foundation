@@ -1008,6 +1008,7 @@ d678c94e3a334cd3313f7ee3f173ea44f13125ae skills/sync/CLI.md
 d684c3b11f3b278c7bc3136154de3d75912880e6 .github/scripts/tools/secret-scan.sh
 d684c3b11f3b278c7bc3136154de3d75912880e6 skills/sync/secret-scan.sh
 d68ed2bd6b454a18386f2ebd2f229e1890a87190 skills/remove-leak/CLI.md
+d6addfdf35e126f24ef908056fd6d8aa88d74fc4 skills/kernel-cli/SKILL.md
 d71872ffaa0b1edbebb24a037b15cd4c25901065 skills/add-teammate/CLI.md
 d788c08c1adb3ce89a3791d5cb17fbfec704018d .github/scripts/tools/lint.sh
 d7b581bbfd2ce528aab144db3e8b3bf5ae288ffa skills/sync/secret-scan.sh

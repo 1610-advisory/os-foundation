@@ -5,7 +5,7 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 ## v1.0.8 — unreleased
 
 **Company brain from the terminal**
-- **`kernel-cli` reads notes.** New section 3: `ops notes ls`, `ops notes search` and `ops notes cat` read the notes of the areas you belong to through the door (kernel). A note you may not read answers "not found". An older door with no `ops notes`: read the area folders. Writes still go through the area folder and sync.
+- **`kernel-cli` reads notes.** New section 3: `ops notes ls`, `ops notes search` and `ops notes cat` read the notes your account may read through the door (kernel). A refusal or "not found" is the answer. An older door with no `ops notes`: read the area folders. Writes still go through the area folder and sync.
 
 **Orchestrator (#74)**
 - **Orchestrator skill.** `skills/orchestrator/`: one always-on Claude Code session per person (their chief of staff) that starts workers in Herdr, in the company folder, an area, a project or the person's workspace, checks on them, and brings the person only what needs an answer. It drafts and never sends. It answers Claude's folder-trust question only for a folder whose real path is inside the company folder. Setup uses `remote-setup`. Personal file: `users/<me>/orchestrator/ORCHESTRATOR.md`. It asks a session for a handoff list before it closes it, can be restarted with its conversation kept (`--resume`), and lets the person's own bots talk to it, with a four-digit check code before any send.

@@ -53,7 +53,6 @@
 514bf03b082e8ee7e7b6690db01555cc13231c09 skills/upgrade/upgrade.sh
 518412511eaa108a82d0c3988c35146ff10ec037 skills/sync/jobs.sh
 51b6a07dd57174197a937034b7eecebd5768ff8a skills/skill-creator/scripts/utils.py
-52f941e04d6bcd9a8a3f6873945274cfe7df12d5 skills/kernel-cli/SKILL.md
 53dc991b44933048031a2d7070f3127be4993c8b skills/sync/collect.sh
 5444082f2d271717c401208d204995834d80a97b skills/upgrade/v0/areas/apps/AGENTS.md
 558ab05c0a9a8bb062ef4c51823d4d76c3acf7c4 skills/skill-creator/agents/grader.md
@@ -141,6 +140,7 @@ cf81ceff96aa1060243e97b34906b90a4e0c2b38 skills/add-area/templates/marketing/per
 d186693498a8f79859737ba592cf70adee3720ee skills/sync/push-check.md
 d484c357e4657d55403715cae7b018e29d697eb2 skills/privacy/privacy.sh
 d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh
+d6addfdf35e126f24ef908056fd6d8aa88d74fc4 skills/kernel-cli/SKILL.md
 d788c08c1adb3ce89a3791d5cb17fbfec704018d .github/scripts/tools/lint.sh
 d92c119887c7cabed3ccb40c1302ca5d75c5f33a .github/scripts/tools/host/github.sh
 d92c119887c7cabed3ccb40c1302ca5d75c5f33a skills/_host/github.sh
