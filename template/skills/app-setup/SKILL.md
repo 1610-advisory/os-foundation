@@ -33,15 +33,15 @@ A tool is mostly a declaration, not code. Its repo has a `tool.json` that the ke
 - **The data list** (required): each table the tool owns, its label, a one-line description, its **row lock**, its key columns, and its personal columns. The tool's data is **one plain SQLite file**, `data.sqlite`. That file is the live source.
 - **Named requests** (required): one job each, with a plain name and an input schema, such as "gross profit for a job". Define each one once. Each has a kind: `read`, `write`, or `risky` (archive, merge, bulk change, or anything that sends a message outside). The screen, the chat and the command line all use the same named request, behind the same lock.
 - **On the connector:** a request is off the connector until `tool.json` lists it as on. A `risky` request is never on the connector.
-- **Timers** (optional): scheduled scripts. A standing agent is a timer with a named human owner and an approved data list. It never sees more than its owner, and stops when the owner leaves, until someone takes it over.
+- **Timers** (optional): scheduled scripts. A timer runs as a standing agent: an identity with a named human owner. Its access is the tool's ceiling and its owner's access, whichever is less. It stops when the owner leaves, until someone takes it over.
 - **Outbound hosts** (optional): each outside address the tool may call. Nothing else is allowed. The tool logs each outbound call in its own file.
 - **Screens** (optional): React pages that show what named requests return. No access rule lives only in a screen.
-- **Nav, hooks, model and OAuth** (optional): the tool's entries in the kernel's menu (`nav`), web form hooks that a website posts to (`hooks`), the kernel's model door (`model`), and sign-in to an outside app (`oauth`, not on every kernel yet). The keys and their limits are in ops-app `docs/tool-door.md`. The kernel refuses any other top-level key.
+- **Nav, hooks, model and OAuth** (optional): the tool's entries in the kernel's menu (`nav`), web form hooks that a website's server posts to, never the visitor's browser (`hooks`), the kernel's model door (`model`), and sign-in to an outside app (`oauth`, not on every kernel yet). The keys and their limits are in ops-app `docs/tool-door.md`. The kernel refuses any other top-level key.
 - **The shared report button** (required). Use the shared part at a pinned version. Do not build your own. A person picks a kind (broken, idea or other) and writes a short text. The button adds the page, the person and the tool version. It never captures the screen or what is in a form. Each report opens an issue on the tool's repo.
 
 Write it in TypeScript, with React for screens. Generate `tool.json` from the code (for example `pnpm tool-json`) and commit it.
 
-**Worked example: the 1610 CRM.** `tool.json` names `data.sqlite` and 18 tables. `party` (customers) has `lock: { kind: "area", column: "area_id", owner_column: "owner_user_id" }`, keys `external_ref`, personal columns name, email and phone. `job_member` has `lock: { kind: "parent", table: "job", column: "job_id" }`. Company settings have `lock: { kind: "company" }`. Labor hours have `lock: { kind: "admin" }`. About 120 named requests, such as `list_parties` (read, on the connector) and `merge_party` (risky, off the connector). Timers such as `follow_through` (every 15 minutes) run as a standing agent.
+**Worked example: the 1610 CRM.** `tool.json` names `data.sqlite` and 18 tables. `party` (customers) has `lock: { kind: "area", column: "area_id", owner_column: "owner_user_id" }`, keys `external_ref`, personal columns name, email and phone. `job_member` has `lock: { kind: "parent", table: "job", column: "job_id" }`. Company pictures (`company_setting`) have `lock: { kind: "company" }`. Labor hours have `lock: { kind: "admin" }`. More than 120 named requests, such as `list_parties` (read, on the connector) and `merge_party` (risky, off the connector). Timers such as `follow_through` (every 15 minutes) run as a standing agent.
 
 ## 3. Row locks and the data file
 
@@ -87,7 +87,7 @@ In a stopgap, the tool's own server saves the reports from the button. Show the 
 
 **Build it so it can move behind the kernel.** Hosting choices for a stopgap: agree them with the owner and with 1610, and use the shape below so the move is small.
 - One Node and TypeScript process with one `data.sqlite` file on disk. Named requests at `POST /.ops/requests/<name>`. Answers are `{ok: true, data}` or `{ok: false, error: {code}}`. Health at `GET /.ops/health`.
-- Read identity in ONE adapter file: today the hosting sign-in, later the kernel's `X-Ops-User-Id`, `X-Ops-Role` and `X-Ops-Areas`. Match people by a stable id, never by email.
+- Read identity in ONE adapter file: today the hosting sign-in, later the kernel's `X-Ops-User-Id`, `X-Ops-Role` and `X-Ops-Areas`. Match people by a stable id, never by email. Behind the kernel, refuse any request without the door secret `X-Ops-Door` (401), compared in constant time.
 - Screens follow the `/t/<tool>/` rules now: relative URLs, no cookies or local storage, no redirects, no inline script or style, never write `location.hash`, built files under `/assets/`.
 - Declare locks in `tool.json`. Run timers in the tool's own process. List outside hosts in `outbound`.
 - Cloudflare Workers with their hosted database are not a clean lift: that database is not a file, and Workers do not run a long-lived Node process. Use a small Node and SQLite server, published through a Cloudflare Tunnel behind an Access rule (for example `tool.acme.com`). The server checks the Access token (signature, audience, issuer). Lock the origin to the tunnel.
@@ -99,7 +99,7 @@ In a stopgap, the tool's own server saves the reports from the button. Show the 
 - Before it is published, run the cross-read test: a person in one area tries to read another area's rows, through each named request. Each must refuse or return nothing.
 - Sharing is a grant to a group. A person sees only what they may read. The one exception is a summary: the tool writes a small dataset with a wider lock, and the manager approves it and who sees it. The approver checks that two summaries together do not reveal a locked number.
 - A published tool that changes what data it touches (its data list) needs a new approval. A change to screens only does not.
-- `risky` requests: the tool does not build its own approval. Kernel approvals for `risky` requests are not live yet. Until they ship, the kernel refuses a `risky` request on the connector.
+- `risky` requests: the tool does not build its own approval. A `risky` request is never on the connector. When a connection's writes need approval, the kernel refuses a tool write with `approval_needed` (403). It does not queue it.
 - A builder with no access of their own works on made-up test data.
 - Data about a person: a named person's mailbox, chat, texts, recordings, personal calendars and drives, HR and pay, location and activity, a person's own AI chat history, photos of customers' homes. It is never in a tool without the kernel in front. A company copy of it needs the owner to turn it on; staff are told, and it is logged. Never touch a mailbox the company does not own.
 

@@ -11,6 +11,7 @@
 0fdc603a97f596da3c797ac5ec38675d1ed32bf3 skills/upgrade/v0/AGENTS.md
 10c319524f2068e2b81768172319458380eb386b .github/scripts/review-diff.sh
 11b8847d01f240c2a8fc53463664aef0a1384867 skills/add-area/templates/_area/CLAUDE.md
+129f837a532c113f4c119a5c64e1b8b04e0fe427 skills/kernel-cli/SKILL.md
 142475e4d020622e7a27ea67102c285705c8a8ac skills/skill-creator/eval-viewer/viewer.html
 14e41d6068635f4dd3fb878fd1626312395dda63 skills/skill-creator/agents/analyzer.md
 153edac8768f7e1caa81a173f6346f758a5db6cd skills/add-teammate/workspace/profile/PROFILE.md
@@ -19,7 +20,6 @@
 1b4e5a2577c579787ea646b0e7cba1bdb7e025f0 skills/add-area/SKILL.md
 1bb246dbab2b2c861e06ff4727426ae6b466994f skills/add-area/templates/admin/AGENTS.md
 1c100f3f78a38a51d2cdbfab397ba93471bda1ed skills/add-area/templates/_area/.gitattributes
-20e4d7322541e3d93b87589e1a697a93392f3886 skills/app-setup/SKILL.md
 20fd10d94f3fcec04a96ead8d85a7fe1f0e70a4c skills/remove-leak/remove-leak.sh
 215e0a6369659b47d22d218325922ac276701f07 skills/add-teammate/workspace/memory/logs/README.md
 2216f6bc324c1f0e20f4da2eac141d413f934c80 skills/add-automation/git-guard.sh
@@ -50,6 +50,7 @@
 4f3b31bf41ae59a696da8a5c87c0c2ad0ae24073 skills/remove-leak/SKILL.md
 4f674302a9901b195fe58ef9135f4f0618ce8e71 skills/add-teammate/sweep.sh
 4f881c52d1f72f4cfb720e339e2d35c3058d01a9 skills/skill-creator/LICENSE.txt
+50398c7e6d781e65f85d0adecc5a07c8664205ad skills/app-setup/SKILL.md
 514bf03b082e8ee7e7b6690db01555cc13231c09 skills/upgrade/upgrade.sh
 518412511eaa108a82d0c3988c35146ff10ec037 skills/sync/jobs.sh
 51b6a07dd57174197a937034b7eecebd5768ff8a skills/skill-creator/scripts/utils.py
@@ -64,7 +65,6 @@
 5f0553580f7987f9e6f5bfcc831d43edccf92c41 skills/sync/jobs/macos-calendar.plist
 5f835691864e37f487635fec7385074c871a7388 skills/upgrade/refresh.sh
 60626c54d1e72cbe8f2495f59a9db0961f1ed604 .github/scripts/set-status.sh
-61f20680890cc425f6e78b4b356228154dcdcbf8 skills/kernel-cli/SKILL.md
 6299c6ac8c545cdc2f73bed025c4088afb97f53e skills/add-teammate/workspace/AGENTS.md
 6351c68e2b55b065da7b3195463d5212b7c49bd1 skills/sync/lib.sh
 63d25127a287fab14dc74f4342a26cf838d20732 skills/sync/jobs/windows-task.xml

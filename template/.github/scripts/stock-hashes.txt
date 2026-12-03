@@ -108,6 +108,7 @@
 11de9e4a038374cabeba53b29b992fa07b6e5158 skills/reports/SKILL.md
 124e3ad64efde6af17cdaf620e80578699451a51 skills/_host/github.sh
 12802908efc5502485b9f7e4fb5375a86798b211 skills/remove-teammate/remove.sh
+129f837a532c113f4c119a5c64e1b8b04e0fe427 skills/kernel-cli/SKILL.md
 12acc7ce9fa2d2148860b45eb999d4292fcc7d16 skills/add-teammate/SKILL.md
 12fbf5ddb47f94fa1bf0f139c52fb11a99f3d463 skills/add-teammate/workspace/skills/README.md
 142475e4d020622e7a27ea67102c285705c8a8ac skills/skill-creator/eval-viewer/viewer.html
@@ -387,6 +388,7 @@
 4f674302a9901b195fe58ef9135f4f0618ce8e71 skills/add-teammate/sweep.sh
 4f881c52d1f72f4cfb720e339e2d35c3058d01a9 skills/skill-creator/LICENSE.txt
 50279eb7542ed8dd0c9191efafd455668486f672 skills/add-bot/git-credential-os-bot
+50398c7e6d781e65f85d0adecc5a07c8664205ad skills/app-setup/SKILL.md
 5062ee32a16777adcd9c89b34f90b4942cb246b8 skills/add-teammate/lib.sh
 508efbf8c018689fe678e43be12664d30fc2bc83 skills/remove-teammate/CLI.md
 50d5f541abf333d4fa16b9c0198705ecc305167b skills/suggest/SKILL.md
