@@ -604,6 +604,7 @@
 76bcd6d338e81b262ff579a19151b3b6aadbf299 skills/add-teammate/team-on.sh
 7769f1c10654730ddefa51c8bd4caec36d745be5 skills/_host/README.md
 778d9b8d1f13814530b01ddefb1bee63a741075b skills/sync/CLI.md
+77a7cb1b6e1f5ae0c3fc49524133fc58cb769220 skills/orchestrator/templates/OPEN.md
 77ba52e81560072638c10e34206e7b71f394b446 skills/add-teammate/lib.sh
 7930978d3e41cdb0bda3ad92b811b92ab1679828 .github/scripts/tools/host/lib.sh
 7930978d3e41cdb0bda3ad92b811b92ab1679828 skills/_host/lib.sh
@@ -681,6 +682,7 @@
 879288f53dd676a8f9a8b4ae5762f3d19fc87c31 skills/sync/CLI.md
 879efdc459c33da3fc70d0441c864ba320cd5763 skills/upgrade/rules.sh
 87cf221ae6856f035e08a00bcc461a15755c9489 skills/nightly-review/run.sh
+87dec4215644cd93750c05e7529eeb00609a5a0f skills/orchestrator/templates/ORCHESTRATOR.md
 8805c3ca4525c0aa772521738babcce6df566798 skills/add-teammate/CLI.md
 881d6dd38c2d61c782df436cfd268d370cb580b2 skills/_host/lib.sh
 884b9df4cc67833b52100a78d24dca0952c20a6a skills/sync/jobs/linux-admin.service
@@ -1226,6 +1228,7 @@ fd1a6bbabdae0815b6d39562b13a89b2fd6ccd29 skills/nightly-review/review-prompt.md
 fd2158033d8031c4f1396ce125061b366f811828 .github/scripts/review-rules.default.md
 fd215cdd513edac6499f95c59adbd39e1c88065e skills/remove-teammate/remove.sh
 fd25e3411288633874006f47acf7792b8bf2c315 skills/add-area/SKILL.md
+fd2c2a61890d7e0abce66ce5dc0992ead96be43f skills/orchestrator/SKILL.md
 fd3aa9b3581d90f0bd14ff9301d1e3f7280d2b15 .github/scripts/tools/lint/lint.sh
 fd3aa9b3581d90f0bd14ff9301d1e3f7280d2b15 skills/lint/lint.sh
 fd9e1718d7ce77c281a6caf64327070b1c87f7e3 skills/sync/push-check.md

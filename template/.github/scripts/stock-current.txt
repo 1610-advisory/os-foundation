@@ -3,7 +3,6 @@
 01df5a50afb5da04cc282ff7421e4ec00720c8c4 skills/sync/links.sh
 05ae0dc7716450e4b5b0893b6f8eee7ccfd21ca5 skills/add-teammate/SKILL.md
 06bcec76122446986e3610c20a39c466de36f495 skills/skill-creator/scripts/improve_description.py
-07a83887af44629afd5d9d3974be16f818617af6 skills/orchestrator/templates/ORCHESTRATOR.md
 088091a87dbc92788aebef475a0fab3672f0b767 skills/ingest/SKILL.md
 0aaff68c800c2e03570bd28e89e7aaee0c8b5d1b skills/sync/jobs/macos-admin.plist
 0b25922bb81894236916ea32c5e143aad47959c0 skills/add-teammate/joining-terms.template.md
@@ -77,6 +76,7 @@
 729d7cb3de64397304317c21946b3b4f0d6bbb63 skills/lint/CLI.md
 753c4327724a15b18eec9341eb5198f572020672 skills/sync/jobs/linux-calendar.timer
 75b7ecd19f39bb6376ec2a76eb62662bc2a70ab2 skills/add-teammate/workspace/drafts/README.md
+77a7cb1b6e1f5ae0c3fc49524133fc58cb769220 skills/orchestrator/templates/OPEN.md
 799ce9685fbe9f475a720a11b754e16fa011ad6e skills/sync/pull.sh
 7ad6ef16a31463912488951db20b5137657fd660 skills/add-teammate/add-person.sh
 80e00eb45db3ee53a132fc2ba97fd59a7339e563 skills/skill-creator/agents/comparator.md
@@ -89,6 +89,7 @@
 86e952582ec4688465c13862a67072f455d07d0e skills/add-area/templates/marketing/goals.md
 87070577f6ec70763c8e0eff04586254d5d77e39 skills/upgrade/v0/areas/_area/AGENTS.md
 879efdc459c33da3fc70d0441c864ba320cd5763 skills/upgrade/rules.sh
+87dec4215644cd93750c05e7529eeb00609a5a0f skills/orchestrator/templates/ORCHESTRATOR.md
 8aa59ab35cf71bc53f35789bbc1942869033740d skills/upgrade/v0/CLAUDE.md
 8d83552eb46d3f66264d6269d90d9e1108c008df .github/scripts/tools/secret-scan.sh
 8d83552eb46d3f66264d6269d90d9e1108c008df skills/sync/secret-scan.sh
@@ -103,7 +104,6 @@
 97ad2ae46c25b094bc9fc89274f1f197c29c5afd skills/sync/jobs/linux-interval.timer
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh
-9d2a8650d28a36a47820368464a81044d8e1c64c skills/orchestrator/SKILL.md
 9dc47430bc0620bbbbc5da082af988ba0e1b175b skills/undo-run/CLI.md
 9ec1abfba7ebefcbec529d62640c9709fb1fa1a1 skills/skill-creator/SKILL.md
 9f0c35ec123909da8d50fff421bbcdc5eac6070a skills/add-automation/git-credential-os-automation
@@ -176,5 +176,6 @@ f8b197c9b6cf53be765b9a1b44d21caa71c3a389 skills/skill-creator/assets/eval_review
 f8d9be7afd04264b697daa05a4d9ef4450eec46c skills/add-area/templates/_area/AGENTS.md
 fa6cb6017d41d736958d1cfbdfc5b0cd2712733e .github/scripts/review-rules.default.md
 fc1d44a9896c18eb8072f0083fcfb77a6c2ca7e2 skills/skill-creator/FOUNDATION.md
+fd2c2a61890d7e0abce66ce5dc0992ead96be43f skills/orchestrator/SKILL.md
 fdc3ac8fd6c0f73c30a2c60cbeaf9b02b50633de .github/scripts/host-read.sh
 ffef92c48b351a3ed036556ed32dda934e8cf41a skills/skill-creator/UPSTREAM_NOTICES.md

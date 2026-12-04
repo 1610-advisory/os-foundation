@@ -32,13 +32,17 @@ It runs in **Herdr** (sessions stay alive in the background) with **Remote Contr
 ## Files
 
 - **This skill** (`skills/orchestrator/`): the method. Same for everyone. Changes go by a rules PR.
-- **The person's orchestrator file**: `users/<me>/orchestrator/ORCHESTRATOR.md` (in the person's own workspace; solo: the same path, which the company repo ignores). What it watches, active workers, waiting on the person, decisions, finished work. Start it from `templates/ORCHESTRATOR.md` here. It is personal: other people do not read it.
-- Worker briefs: `users/<me>/orchestrator/briefs/YYYY-MM-DD-<worker>.md` (optional, for long briefs).
+- **The orchestrator's own folder**: `users/<me>/orchestrator/` (in the person's own workspace; solo: the same path, which the company repo ignores). It is personal: other people do not read it. A chat does not keep its memory (section 5a), so **this folder is the orchestrator's state**:
+  - `ORCHESTRATOR.md`: what it watches, active workers, decisions, routines, settings. From `templates/ORCHESTRATOR.md`.
+  - `OPEN.md`: the to-do list. What waits on the person, and the next steps. From `templates/OPEN.md`.
+  - `logs/YYYY-MM-DD.md`: the day log. One line per action, written when it happens (section 5a).
+  - `memory/`: how to work for this person (`MEMORY.md` index, one fact per file). Corrections and preferences the person gives the orchestrator go here. Facts about the person's work stay in `users/<me>/memory/`.
+  - `briefs/YYYY-MM-DD-<worker>.md`: worker briefs (optional, for long briefs).
 
 ## 1. Set up (once per computer)
 
 1. Run the `remote-setup` skill and fix each `FAIL` (Claude Code, Herdr and its Claude link, Remote Control at startup, keep awake, start after a reboot).
-2. Make the person's file if it does not exist: copy `skills/orchestrator/templates/ORCHESTRATOR.md` to `users/<me>/orchestrator/ORCHESTRATOR.md`. Fill in the name and the areas from their people page. Ask what it should watch (three to five things).
+2. Make the orchestrator's folder if it does not exist: copy `skills/orchestrator/templates/ORCHESTRATOR.md` and `templates/OPEN.md` to `users/<me>/orchestrator/`, and make `logs/` and `memory/` there (`memory/MEMORY.md` with the line `# Memory`). Fill in the name and the areas from their people page. Ask what it should watch (three to five things).
 3. Make the Herdr workspaces if they are not there (`herdr workspace list`):
    - `orchestrator`: the orchestrator session only.
    - `workers`: one tab per worker.
@@ -55,9 +59,11 @@ It runs in **Herdr** (sessions stay alive in the background) with **Remote Contr
 ## 2. Session start (each time the orchestrator starts)
 
 1. [team] Run `skills/sync/sync.sh pull`. Say any held file in one line.
-2. Read `users/<me>/orchestrator/ORCHESTRATOR.md`.
+2. Read the orchestrator's folder: `ORCHESTRATOR.md`, `OPEN.md`, `memory/MEMORY.md`, and the day logs of today and the last day with a log. If `OPEN.md`, `logs/` or `memory/` is missing (a folder from an older version), make it now (section 1, step 2), and move any "Waiting on" lines from `ORCHESTRATOR.md` to `OPEN.md`.
 3. Run `herdr agent list`. For each row in "Active workers": `herdr agent get <name>`. `done` = finished. `blocked` = it waits for an answer or an approval.
-4. Tell the person, short: what finished, what is blocked and why, what needs their answer. Nothing else.
+4. Move finished workers to "Finished" in `ORCHESTRATOR.md` and update `OPEN.md`.
+5. Routines made with `CronCreate` live only in this chat. Check `CronList`; make again any routine in `ORCHESTRATOR.md` that is missing.
+6. Tell the person, short: what finished, what is blocked and why, what needs their answer. Nothing else.
 
 ## 3. Start a worker
 
@@ -99,6 +105,18 @@ File what matters: decisions and open items in the orchestrator file; a fact the
 ## 5. What the orchestrator does itself
 
 Short things only: answer a question from the files, plan, write a brief, check status, draft a reply. Anything longer than a few steps, or that needs an area's rules, goes to a worker.
+
+A big job (a drawing set, a build, a long report, many files, many images) never runs in the orchestrator chat: it fills the chat fast. When the person asks for one, say in one line "This is a worker job: <name> in <folder>" and start it. If `ORCHESTRATOR.md` "Settings" says "Ask before a worker", wait for the person's yes first.
+
+## 5a. Memory: the folder, not the chat
+
+A long chat fills up. Claude then replaces the old part with a short summary. A summary can be wrong: it can say a send or a report is still open when it is done. So the orchestrator never trusts its memory of the chat for what it did. It trusts its folder.
+
+- **Log each action when it happens.** Right after you make a draft, send something the person said yes to, file a report, or start, close or prompt a worker: add one line to `logs/YYYY-MM-DD.md`: `HH:MM what, where (link, path or worker)`. Write it before you answer the person.
+- **Keep `OPEN.md` current.** Add a line when something waits on the person or a next step is set. Remove it when it is done.
+- **Check before you redo.** Before any send, post, message, report or draft, look in the day logs. If it is there, do not do it again: tell the person it is done and where. If the logs do not say, check the real place (sent mail, the channel, the file) first. Still not sure: ask the person. This holds most of all after a summary.
+- **Remember corrections.** When the person corrects how the orchestrator works, or states a preference, write it to `memory/` the same turn.
+- **Fresh chat each day.** At the first message of a new day, or when the chat was summarized twice: bring `ORCHESTRATOR.md` and `OPEN.md` up to date, then tell the person "Ready for a fresh chat: send /clear." After `/clear`, do the session start (section 2). The folder holds the day, so nothing is lost. To make it automatic, a daily job (Windows Task Scheduler or cron, early morning) runs `herdr agent get orchestrator` and, when it is `idle`, runs `herdr agent prompt orchestrator "/clear"` and then the session-start prompt from section 1, step 4.
 
 ## 6. When the person is away, and after a restart
 
