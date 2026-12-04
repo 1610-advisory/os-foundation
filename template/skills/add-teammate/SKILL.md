@@ -158,7 +158,7 @@ One line each:
 
 ### B6. Chief of staff (default)
 
-Every person gets a chief of staff: one always-on session that starts and checks their other sessions, keeps their to-do list, and brings them only what needs their answer (`skills/orchestrator/`). Their workspace already has its folder, `users/<slug>/orchestrator/`.
+Every person gets a chief of staff: one always-on session that starts and checks their other sessions, keeps their to-do list, and brings them only what needs their answer (`skills/orchestrator/`). Their workspace has its folder, `users/<slug>/orchestrator/` (if not, the orchestrator skill makes it).
 
 Say: "Next I set up your chief of staff. You reach it from the Claude app on your phone. It needs this computer to stay on." Go on unless they say no.
 - Run `skills/remote-setup/SKILL.md` on this computer. It installs Herdr, starts the company session with Remote Control on, keeps the computer awake, starts again after a restart, and ends with its own pass or fail check. Do not set up Remote Control here by hand.

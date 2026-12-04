@@ -44,7 +44,7 @@ It runs in **Herdr** (sessions stay alive in the background) with **Remote Contr
 ## 1. Set up (once per computer)
 
 1. Run the `remote-setup` skill and fix each `FAIL` (Claude Code, Herdr and its Claude link, Remote Control at startup, keep awake, start after a reboot).
-2. The orchestrator's folder: a workspace made by `add-teammate` already has `users/<me>/orchestrator/`. If it does not exist (an older workspace, or solo): copy `skills/orchestrator/templates/ORCHESTRATOR.md` and `templates/OPEN.md` there, replace each `{{...}}` (name, slug, today's date), and make `logs/`, `briefs/` and `memory/` (`memory/MEMORY.md` with the line `# Memory`). Fill in the areas from their people page. Ask what it should watch (three to five things).
+2. The orchestrator's folder: a workspace made by `add-teammate` already has `users/<me>/orchestrator/`. If it does not exist (an older workspace, or solo): copy `skills/orchestrator/templates/ORCHESTRATOR.md` and `templates/OPEN.md` there, replace `{{FULL_NAME}}` with the person's name, `{{PERSON_SLUG}}` with `<me>` and `{{DATE}}` with today (YYYY-MM-DD), and make `logs/`, `briefs/` and `memory/` (`memory/MEMORY.md` with the line `# Memory`). Fill in the `areas:` line by hand from their people page. Ask what it should watch (three to five things).
 3. Make the Herdr workspaces if they are not there (`herdr workspace list`):
    - `orchestrator`: the orchestrator session only.
    - `workers`: one tab per worker.
@@ -61,7 +61,7 @@ It runs in **Herdr** (sessions stay alive in the background) with **Remote Contr
 ## 2. Session start (each time the orchestrator starts)
 
 1. [team] Run `skills/sync/sync.sh pull`. Say any held file in one line.
-2. Read the orchestrator's folder: `ORCHESTRATOR.md`, `OPEN.md`, `memory/MEMORY.md`, and the day logs of today and the last day with a log. If `OPEN.md`, `logs/` or `memory/` is missing (a folder from an older version), make only the missing parts: copy `templates/OPEN.md`, make `logs/` and `memory/MEMORY.md`. Never copy the template over an existing `ORCHESTRATOR.md`. In the old `ORCHESTRATOR.md`: move the "Waiting on" lines to `OPEN.md` and remove that heading, add an empty `## Settings` section, and rename "Routines (later)" to "Routines".
+2. Read the orchestrator's folder: `ORCHESTRATOR.md`, `OPEN.md`, `memory/MEMORY.md`, and the day logs of today and the last day with a log. If `OPEN.md`, `logs/` or `memory/` is missing (a folder from an older version), make only the missing parts: copy `templates/OPEN.md` (replace `{{FULL_NAME}}` with the person's name), make `logs/` and `memory/MEMORY.md`. Never copy the template over an existing `ORCHESTRATOR.md`. In the old `ORCHESTRATOR.md`: move the "Waiting on" lines to `OPEN.md` and remove that heading, add an empty `## Settings` section, and rename "Routines (later)" to "Routines".
 3. Run `herdr agent list`. For each row in "Active workers": `herdr agent get <name>`. `done` = finished. `blocked` = it waits for an answer or an approval.
 4. Move finished workers to "Finished" in `ORCHESTRATOR.md` and update `OPEN.md`.
 5. Routines made with `CronCreate` live only in this chat. Check `CronList`; make again any routine in `ORCHESTRATOR.md` that is missing.

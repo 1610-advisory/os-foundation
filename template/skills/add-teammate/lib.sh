@@ -947,7 +947,7 @@ os_fill_placeholders() {
 # Every person gets a chief of staff folder (skills/orchestrator). An existing one is kept.
 os_write_orchestrator_folder() {
   local dest=$1 tpl=$2
-  [ -d "$tpl" ] || return 0
+  [ -f "$tpl/ORCHESTRATOR.md" ] && [ -f "$tpl/OPEN.md" ] || return 0
   [ -e "$dest/orchestrator" ] && return 0
   mkdir -p "$dest/orchestrator/logs" "$dest/orchestrator/memory" "$dest/orchestrator/briefs"
   cp "$tpl/ORCHESTRATOR.md" "$tpl/OPEN.md" "$dest/orchestrator/"
