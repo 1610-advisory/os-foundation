@@ -944,11 +944,24 @@ os_fill_placeholders() {
   done
 }
 
+# Every person gets a chief of staff folder (skills/orchestrator). An existing one is kept.
+os_write_orchestrator_folder() {
+  local dest=$1 tpl=$2
+  [ -f "$tpl/ORCHESTRATOR.md" ] && [ -f "$tpl/OPEN.md" ] || return 0
+  [ -e "$dest/orchestrator" ] && return 0
+  mkdir -p "$dest/orchestrator/logs" "$dest/orchestrator/memory" "$dest/orchestrator/briefs"
+  cp "$tpl/ORCHESTRATOR.md" "$tpl/OPEN.md" "$dest/orchestrator/"
+  printf '%s\n' "# Memory" > "$dest/orchestrator/memory/MEMORY.md"
+  printf '%s\n' "One log file per day: YYYY-MM-DD.md, one line per action." > "$dest/orchestrator/logs/README.md"
+  printf '%s\n' "Worker briefs: YYYY-MM-DD-<worker>.md." > "$dest/orchestrator/briefs/README.md"
+}
+
 os_write_workspace() {
   local dest=$1 slug=$2 name=$3 company_slug=$4 company_name=$5 template=$6
   mkdir -p "$dest"
   if [ -d "$template" ]; then
     cp -R "$template/." "$dest/"
+    os_write_orchestrator_folder "$dest" "$template/../../orchestrator/templates"
     os_fill_placeholders "$dest" "$slug" "$name" "$company_slug" "$company_name"
     printf '%s\n' "workspace-template: copied"
   else
