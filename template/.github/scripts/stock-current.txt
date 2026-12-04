@@ -3,7 +3,6 @@
 01df5a50afb5da04cc282ff7421e4ec00720c8c4 skills/sync/links.sh
 05ae0dc7716450e4b5b0893b6f8eee7ccfd21ca5 skills/add-teammate/SKILL.md
 06bcec76122446986e3610c20a39c466de36f495 skills/skill-creator/scripts/improve_description.py
-07a83887af44629afd5d9d3974be16f818617af6 skills/orchestrator/templates/ORCHESTRATOR.md
 088091a87dbc92788aebef475a0fab3672f0b767 skills/ingest/SKILL.md
 0aaff68c800c2e03570bd28e89e7aaee0c8b5d1b skills/sync/jobs/macos-admin.plist
 0b25922bb81894236916ea32c5e143aad47959c0 skills/add-teammate/joining-terms.template.md
@@ -29,6 +28,7 @@
 259c637ee657b8308e2606b94b6a8af79b634de8 .github/scripts/tools/host/lib.sh
 259c637ee657b8308e2606b94b6a8af79b634de8 skills/_host/lib.sh
 2b69b621ea3fb40bed1c1d4c115a686534a79eef skills/add-automation/lib.sh
+2cccc09d32bdb5c1a6afc18fcb26f48acf5d74af skills/orchestrator/templates/ORCHESTRATOR.md
 2ccdf86ffcc19d9a4185b874e8eff666a40b9b5d skills/add-automation/run.sh
 2ec8e8f0873ab6c29ce2fcf949a5cdae08d237c9 skills/remove-teammate/SKILL.md
 30a263d674ef19de11c756d6f7537f91a421909e skills/skill-creator/scripts/run_loop.py
@@ -65,7 +65,6 @@
 5f0553580f7987f9e6f5bfcc831d43edccf92c41 skills/sync/jobs/macos-calendar.plist
 5f835691864e37f487635fec7385074c871a7388 skills/upgrade/refresh.sh
 60626c54d1e72cbe8f2495f59a9db0961f1ed604 .github/scripts/set-status.sh
-6299c6ac8c545cdc2f73bed025c4088afb97f53e skills/add-teammate/workspace/AGENTS.md
 6351c68e2b55b065da7b3195463d5212b7c49bd1 skills/sync/lib.sh
 63d25127a287fab14dc74f4342a26cf838d20732 skills/sync/jobs/windows-task.xml
 64a71a8617a210d291725b31178be2dcf1991449 skills/nightly-review/CLI.md
@@ -103,10 +102,10 @@
 97ad2ae46c25b094bc9fc89274f1f197c29c5afd skills/sync/jobs/linux-interval.timer
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh
-9d2a8650d28a36a47820368464a81044d8e1c64c skills/orchestrator/SKILL.md
 9dc47430bc0620bbbbc5da082af988ba0e1b175b skills/undo-run/CLI.md
 9ec1abfba7ebefcbec529d62640c9709fb1fa1a1 skills/skill-creator/SKILL.md
 9f0c35ec123909da8d50fff421bbcdc5eac6070a skills/add-automation/git-credential-os-automation
+9fc37e6b3bcc51559666afd248f7fcc6de3a5189 skills/add-teammate/workspace/AGENTS.md
 a4a41c886b142658c0e068849e34db4153e0ef17 skills/nightly-review/run.sh
 a5cfe83e1355961dbd21b5981ce890eb43b4692c skills/skill-creator/UPSTREAM.json
 a6940ee64e613e092e0c9ebb346ba149ce501138 skills/remote-setup/set-settings.sh
@@ -117,6 +116,7 @@ ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitign
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
 affcf381ec7c9757ecaf00c7af343634a1aa7668 skills/add-automation/CLI.md
 b1d8cc00e644e7fbd2c4e40f2634022eae3a62b1 skills/add-teammate/workspace/CLAUDE.md
+b38bebbda4db21dd3267f9bc1b0577b949e78d4c skills/orchestrator/SKILL.md
 b48e2800cf28411b7d0a9aa41a7b423961f4eaac skills/add-teammate/workspace/skills/README.md
 b542dbf1dd1771a0ce60c4211335383d4b3c07b2 skills/reports/report-prompt.md
 b6eeaa2d4a34c1653069585c6c5603da39a5bdbe skills/skill-creator/references/schemas.md
@@ -163,6 +163,7 @@ e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 skills/skill-creator/scripts/__init__.p
 e9278ad07cd5c2b0b7738f778e68963b6c613580 skills/undo-run/SKILL.md
 eb3c81fa9a680eba98538adf0a3f60d433023211 skills/sync/re-apply.md
 ec7ea755f5d7d038730ab7b4ce20ad0e66bfb423 skills/reports/CLI.md
+ed0f95a3a817027f4a9e268daf6487b8f21ee4d2 skills/orchestrator/templates/OPEN.md
 ed8e1dddce77b16af13c6f36b3fe86c4ac7c590c skills/skill-creator/scripts/quick_validate.py
 ee5917925c64da2b78932102e9ec73e1e869fbe4 skills/suggest/SKILL.md
 f0caea4e05e990e964c561e6dbe978c64e72af96 skills/add-teammate/team-on.sh

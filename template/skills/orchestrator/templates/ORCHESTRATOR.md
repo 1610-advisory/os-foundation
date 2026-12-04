@@ -7,7 +7,7 @@ started: YYYY-MM-DD
 
 # <Name>'s orchestrator
 
-Personal. Only <Name> and their agents read this file. Method: `skills/orchestrator/SKILL.md`.
+Personal. Only <Name> and their agents read this file. Method: `skills/orchestrator/SKILL.md`. To-do list: `OPEN.md`. Day logs: `logs/`. Memory: `memory/`.
 
 ## What it watches
 
@@ -19,9 +19,9 @@ Personal. Only <Name> and their agents read this file. Method: `skills/orchestra
 | Name | Folder | Task | Started |
 |---|---|---|---|
 
-## Waiting on <Name>
+## Settings
 
-<!-- One line each: what, which worker, since when. Remove when answered. Questions that a bot carries to <Name> go in questions.md next to this file. -->
+<!-- Optional, one line each. For example: "Ask before a worker" (wait for yes before a worker starts). -->
 
 ## Decisions
 
@@ -32,6 +32,6 @@ Personal. Only <Name> and their agents read this file. Method: `skills/orchestra
 | Name | Task | Result (where) | Done |
 |---|---|---|---|
 
-## Routines (later)
+## Routines
 
-<!-- Recurring jobs, when they exist. -->
+<!-- One line each: schedule, the prompt, and how it runs (a CronCreate job lives only in the chat and is made again at session start; a system job runs on its own). -->

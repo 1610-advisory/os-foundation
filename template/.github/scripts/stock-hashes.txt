@@ -77,6 +77,7 @@
 0dd5b0f5977ee31f504ba265bc81f24f93016e0d skills/sync/pull.sh
 0deadeef2790f1dfffec51efe994abcd67a4c9f0 skills/sync/push.sh
 0e1e44ab4838f9969172b845e0600d427487073f skills/privacy/places.md
+0e4a1f61a34b3e6a77b009403c1e3a14c77da237 skills/orchestrator/SKILL.md
 0e4ce62a302e1f15c3ce7d654ce8e27f496f73df skills/sync/push.sh
 0e95ef5b150112cf205e17285121de1ba2691a75 .github/scripts/override.sh
 0ec2e32e50964710cd013eaf5c51b4ba7b038121 skills/app-setup/SKILL.md
@@ -240,6 +241,7 @@
 2c6a9fa2c9f7b972cf1a732bc3cfd24892fe3ca6 skills/add-area/SKILL.md
 2c7243543c4bc47d53443fa15755d91a1c2ecee9 skills/sync/push-check.md
 2ca426533bf42b1d02538a73696df32e6d63d436 skills/add-area/templates/apps/AGENTS.md
+2cccc09d32bdb5c1a6afc18fcb26f48acf5d74af skills/orchestrator/templates/ORCHESTRATOR.md
 2ccdf86ffcc19d9a4185b874e8eff666a40b9b5d skills/add-automation/run.sh
 2cda8942b2cd322f844f46ef379f4509ef4240f7 skills/upgrade/CLI.md
 2e0e27072f32b26fe0a4a7c3279cabdd4c705f20 skills/add-teammate/join.sh
@@ -604,6 +606,7 @@
 76bcd6d338e81b262ff579a19151b3b6aadbf299 skills/add-teammate/team-on.sh
 7769f1c10654730ddefa51c8bd4caec36d745be5 skills/_host/README.md
 778d9b8d1f13814530b01ddefb1bee63a741075b skills/sync/CLI.md
+77a7cb1b6e1f5ae0c3fc49524133fc58cb769220 skills/orchestrator/templates/OPEN.md
 77ba52e81560072638c10e34206e7b71f394b446 skills/add-teammate/lib.sh
 7930978d3e41cdb0bda3ad92b811b92ab1679828 .github/scripts/tools/host/lib.sh
 7930978d3e41cdb0bda3ad92b811b92ab1679828 skills/_host/lib.sh
@@ -681,6 +684,7 @@
 879288f53dd676a8f9a8b4ae5762f3d19fc87c31 skills/sync/CLI.md
 879efdc459c33da3fc70d0441c864ba320cd5763 skills/upgrade/rules.sh
 87cf221ae6856f035e08a00bcc461a15755c9489 skills/nightly-review/run.sh
+87dec4215644cd93750c05e7529eeb00609a5a0f skills/orchestrator/templates/ORCHESTRATOR.md
 8805c3ca4525c0aa772521738babcce6df566798 skills/add-teammate/CLI.md
 881d6dd38c2d61c782df436cfd268d370cb580b2 skills/_host/lib.sh
 884b9df4cc67833b52100a78d24dca0952c20a6a skills/sync/jobs/linux-admin.service
@@ -791,6 +795,7 @@
 9f0c35ec123909da8d50fff421bbcdc5eac6070a skills/add-automation/git-credential-os-automation
 9f2803cbf187d5a2792bdd5790d0681287e7f15f skills/add-teammate/join.sh
 9f982256f92c91fcc67b518171173b41229aa506 skills/sync/sync.ps1
+9fc37e6b3bcc51559666afd248f7fcc6de3a5189 skills/add-teammate/workspace/AGENTS.md
 a02fae685a63bcfd40fa07c10bf2d3153a08f946 skills/sync/CLI.md
 a04f7c78bc309ff992ee7a69dda3b4b7080487ce skills/sync/CLI.md
 a0a87e9786c85f1bd21cc37b2459159ac6db0c65 skills/nightly-review/SKILL.md
@@ -866,6 +871,7 @@ b1d8cc00e644e7fbd2c4e40f2634022eae3a62b1 skills/add-teammate/workspace/CLAUDE.md
 b2ecd9e26444b04df7432a52aa984e6dcb8d1a06 skills/add-teammate/CLI.md
 b2f0dd4058b7c9b7220d0ee2b93f7366f022396d .github/scripts/tools-release
 b30b6e0de2ad9dc8dd4744435a193397510c7856 skills/lint/CLI.md
+b38bebbda4db21dd3267f9bc1b0577b949e78d4c skills/orchestrator/SKILL.md
 b3d65b1566bb1d04db6dcc996342eae808f17b11 skills/reports/run.sh
 b3e2830b728c5ecb3aa7b4023f5618cb02d7d5cd skills/sync/re-apply.md
 b3e35e445c8721113a4cc5ce68fb9f35c483e561 .github/scripts/lib.sh
@@ -1126,6 +1132,7 @@ eae30da833ff78a4ccb426b2a805d4870d59bd28 skills/_host/README.md
 eb3c81fa9a680eba98538adf0a3f60d433023211 skills/sync/re-apply.md
 eba31a45d2f00b4d3d4e2ba2e22780c69f62ed09 skills/add-teammate/join.sh
 ec7ea755f5d7d038730ab7b4ce20ad0e66bfb423 skills/reports/CLI.md
+ed0f95a3a817027f4a9e268daf6487b8f21ee4d2 skills/orchestrator/templates/OPEN.md
 ed2c161064d9dfd037da2c984afb25b936cd6c70 skills/sync/push.sh
 ed3c60fa236b8ccba5955074fbca4bac27ba5090 skills/_host/README.md
 ed8e1dddce77b16af13c6f36b3fe86c4ac7c590c skills/skill-creator/scripts/quick_validate.py
@@ -1226,6 +1233,7 @@ fd1a6bbabdae0815b6d39562b13a89b2fd6ccd29 skills/nightly-review/review-prompt.md
 fd2158033d8031c4f1396ce125061b366f811828 .github/scripts/review-rules.default.md
 fd215cdd513edac6499f95c59adbd39e1c88065e skills/remove-teammate/remove.sh
 fd25e3411288633874006f47acf7792b8bf2c315 skills/add-area/SKILL.md
+fd2c2a61890d7e0abce66ce5dc0992ead96be43f skills/orchestrator/SKILL.md
 fd3aa9b3581d90f0bd14ff9301d1e3f7280d2b15 .github/scripts/tools/lint/lint.sh
 fd3aa9b3581d90f0bd14ff9301d1e3f7280d2b15 skills/lint/lint.sh
 fd9e1718d7ce77c281a6caf64327070b1c87f7e3 skills/sync/push-check.md
