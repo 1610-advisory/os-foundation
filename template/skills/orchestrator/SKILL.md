@@ -123,6 +123,7 @@ A long chat fills up. Claude then replaces the old part with a short summary. A 
   st=$(herdr agent get orchestrator | sed -n 's/.*"agent_status":"\([a-z_]*\)".*/\1/p')
   case "$st" in idle|done) ;; *) exit 0 ;; esac
   herdr agent prompt orchestrator "/clear"
+  sleep 5
   herdr agent wait orchestrator --timeout 60000
   herdr agent prompt orchestrator "Use the orchestrator skill. Read users/<me>/orchestrator/ORCHESTRATOR.md and do the session start."
   ```

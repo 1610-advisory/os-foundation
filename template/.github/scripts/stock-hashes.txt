@@ -871,6 +871,7 @@ b1d8cc00e644e7fbd2c4e40f2634022eae3a62b1 skills/add-teammate/workspace/CLAUDE.md
 b2ecd9e26444b04df7432a52aa984e6dcb8d1a06 skills/add-teammate/CLI.md
 b2f0dd4058b7c9b7220d0ee2b93f7366f022396d .github/scripts/tools-release
 b30b6e0de2ad9dc8dd4744435a193397510c7856 skills/lint/CLI.md
+b38bebbda4db21dd3267f9bc1b0577b949e78d4c skills/orchestrator/SKILL.md
 b3d65b1566bb1d04db6dcc996342eae808f17b11 skills/reports/run.sh
 b3e2830b728c5ecb3aa7b4023f5618cb02d7d5cd skills/sync/re-apply.md
 b3e35e445c8721113a4cc5ce68fb9f35c483e561 .github/scripts/lib.sh
