@@ -4,7 +4,7 @@ The orchestrator's to-do list. Keep it current: add a line when something waits 
 
 ## Waiting on <Name>
 
-<!-- One line each: what, which worker, since when. -->
+<!-- One line each: what, which worker, since when. Pending approvals too. Questions that a bot carries to <Name> go in questions.md next to this file. -->
 
 ## Next
 

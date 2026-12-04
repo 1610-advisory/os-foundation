@@ -32,6 +32,6 @@ Personal. Only <Name> and their agents read this file. Method: `skills/orchestra
 | Name | Task | Result (where) | Done |
 |---|---|---|---|
 
-## Routines (later)
+## Routines
 
-<!-- Recurring jobs, when they exist. -->
+<!-- One line each: schedule, the prompt, and how it runs (a CronCreate job lives only in the chat and is made again at session start; a system job runs on its own). -->

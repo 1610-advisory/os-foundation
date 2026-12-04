@@ -77,6 +77,7 @@
 0dd5b0f5977ee31f504ba265bc81f24f93016e0d skills/sync/pull.sh
 0deadeef2790f1dfffec51efe994abcd67a4c9f0 skills/sync/push.sh
 0e1e44ab4838f9969172b845e0600d427487073f skills/privacy/places.md
+0e4a1f61a34b3e6a77b009403c1e3a14c77da237 skills/orchestrator/SKILL.md
 0e4ce62a302e1f15c3ce7d654ce8e27f496f73df skills/sync/push.sh
 0e95ef5b150112cf205e17285121de1ba2691a75 .github/scripts/override.sh
 0ec2e32e50964710cd013eaf5c51b4ba7b038121 skills/app-setup/SKILL.md
@@ -240,6 +241,7 @@
 2c6a9fa2c9f7b972cf1a732bc3cfd24892fe3ca6 skills/add-area/SKILL.md
 2c7243543c4bc47d53443fa15755d91a1c2ecee9 skills/sync/push-check.md
 2ca426533bf42b1d02538a73696df32e6d63d436 skills/add-area/templates/apps/AGENTS.md
+2cccc09d32bdb5c1a6afc18fcb26f48acf5d74af skills/orchestrator/templates/ORCHESTRATOR.md
 2ccdf86ffcc19d9a4185b874e8eff666a40b9b5d skills/add-automation/run.sh
 2cda8942b2cd322f844f46ef379f4509ef4240f7 skills/upgrade/CLI.md
 2e0e27072f32b26fe0a4a7c3279cabdd4c705f20 skills/add-teammate/join.sh
@@ -793,6 +795,7 @@
 9f0c35ec123909da8d50fff421bbcdc5eac6070a skills/add-automation/git-credential-os-automation
 9f2803cbf187d5a2792bdd5790d0681287e7f15f skills/add-teammate/join.sh
 9f982256f92c91fcc67b518171173b41229aa506 skills/sync/sync.ps1
+9fc37e6b3bcc51559666afd248f7fcc6de3a5189 skills/add-teammate/workspace/AGENTS.md
 a02fae685a63bcfd40fa07c10bf2d3153a08f946 skills/sync/CLI.md
 a04f7c78bc309ff992ee7a69dda3b4b7080487ce skills/sync/CLI.md
 a0a87e9786c85f1bd21cc37b2459159ac6db0c65 skills/nightly-review/SKILL.md
@@ -1128,6 +1131,7 @@ eae30da833ff78a4ccb426b2a805d4870d59bd28 skills/_host/README.md
 eb3c81fa9a680eba98538adf0a3f60d433023211 skills/sync/re-apply.md
 eba31a45d2f00b4d3d4e2ba2e22780c69f62ed09 skills/add-teammate/join.sh
 ec7ea755f5d7d038730ab7b4ce20ad0e66bfb423 skills/reports/CLI.md
+ed0f95a3a817027f4a9e268daf6487b8f21ee4d2 skills/orchestrator/templates/OPEN.md
 ed2c161064d9dfd037da2c984afb25b936cd6c70 skills/sync/push.sh
 ed3c60fa236b8ccba5955074fbca4bac27ba5090 skills/_host/README.md
 ed8e1dddce77b16af13c6f36b3fe86c4ac7c590c skills/skill-creator/scripts/quick_validate.py

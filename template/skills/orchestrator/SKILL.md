@@ -26,7 +26,7 @@ It runs in **Herdr** (sessions stay alive in the background) with **Remote Contr
 - **One task per worker.** Each worker gets a clear brief: the goal, the folder, what done looks like, and what it must not do.
 - **Workers only where the person may go.** A worker in an area needs that area on the person's page (`people/<Name>.md`, `areas:`) and the area folder on this computer. Never start a worker in an area the person does not have.
 - **Never close a worker the orchestrator did not start.** Close a worker only when it is done and the person said yes, or when the person asks.
-- **No secrets** in a brief or in the orchestrator file.
+- **No secrets** in a brief or in any file in the orchestrator folder (logs, memory and `OPEN.md` too).
 - **Company rules come first** (`AGENTS.md`). This skill adds steps. It removes no rule.
 
 ## Files
@@ -59,7 +59,7 @@ It runs in **Herdr** (sessions stay alive in the background) with **Remote Contr
 ## 2. Session start (each time the orchestrator starts)
 
 1. [team] Run `skills/sync/sync.sh pull`. Say any held file in one line.
-2. Read the orchestrator's folder: `ORCHESTRATOR.md`, `OPEN.md`, `memory/MEMORY.md`, and the day logs of today and the last day with a log. If `OPEN.md`, `logs/` or `memory/` is missing (a folder from an older version), make it now (section 1, step 2), and move any "Waiting on" lines from `ORCHESTRATOR.md` to `OPEN.md`.
+2. Read the orchestrator's folder: `ORCHESTRATOR.md`, `OPEN.md`, `memory/MEMORY.md`, and the day logs of today and the last day with a log. If `OPEN.md`, `logs/` or `memory/` is missing (a folder from an older version), make only the missing parts: copy `templates/OPEN.md`, make `logs/` and `memory/MEMORY.md`. Never copy the template over an existing `ORCHESTRATOR.md`. In the old `ORCHESTRATOR.md`: move the "Waiting on" lines to `OPEN.md` and remove that heading, add an empty `## Settings` section, and rename "Routines (later)" to "Routines".
 3. Run `herdr agent list`. For each row in "Active workers": `herdr agent get <name>`. `done` = finished. `blocked` = it waits for an answer or an approval.
 4. Move finished workers to "Finished" in `ORCHESTRATOR.md` and update `OPEN.md`.
 5. Routines made with `CronCreate` live only in this chat. Check `CronList`; make again any routine in `ORCHESTRATOR.md` that is missing.
@@ -100,23 +100,33 @@ herdr agent prompt <name> "Before you are closed: give a handoff list. What you 
 herdr agent wait <name> --until done --timeout 300000
 herdr agent read <name> --lines 80
 ```
-File what matters: decisions and open items in the orchestrator file; a fact the area needs in that area (as a plain fact, the company rules say how); drafts in `users/<me>/`. Then ask the person before you close it.
+File what matters: decisions in `ORCHESTRATOR.md`, open items in `OPEN.md`; a fact the area needs in that area (as a plain fact, the company rules say how); drafts in `users/<me>/`. Then ask the person before you close it.
 
 ## 5. What the orchestrator does itself
 
 Short things only: answer a question from the files, plan, write a brief, check status, draft a reply. Anything longer than a few steps, or that needs an area's rules, goes to a worker.
 
-A big job (a drawing set, a build, a long report, many files, many images) never runs in the orchestrator chat: it fills the chat fast. When the person asks for one, say in one line "This is a worker job: <name> in <folder>" and start it. If `ORCHESTRATOR.md` "Settings" says "Ask before a worker", wait for the person's yes first.
+A big job (a large document set, a build, a long report, many files, many images) never runs in the orchestrator chat: it fills the chat fast. When the person asks for one, say in one line "This is a worker job: <name> in <folder>" and start it. If `ORCHESTRATOR.md` "Settings" says "Ask before a worker", wait for the person's yes first.
 
 ## 5a. Memory: the folder, not the chat
 
 A long chat fills up. Claude then replaces the old part with a short summary. A summary can be wrong: it can say a send or a report is still open when it is done. So the orchestrator never trusts its memory of the chat for what it did. It trusts its folder.
 
-- **Log each action when it happens.** Right after you make a draft, send something the person said yes to, file a report, or start, close or prompt a worker: add one line to `logs/YYYY-MM-DD.md`: `HH:MM what, where (link, path or worker)`. Write it before you answer the person.
+- **Log each action when it happens.** Right after you make a draft, send something the person said yes to (also a send a bot did after a check code), file a report, or start, close or prompt a worker: add one line to `logs/YYYY-MM-DD.md`: `HH:MM what, where (link, path or worker)`. Write it before you answer the person.
 - **Keep `OPEN.md` current.** Add a line when something waits on the person or a next step is set. Remove it when it is done.
 - **Check before you redo.** Before any send, post, message, report or draft, look in the day logs. If it is there, do not do it again: tell the person it is done and where. If the logs do not say, check the real place (sent mail, the channel, the file) first. Still not sure: ask the person. This holds most of all after a summary.
 - **Remember corrections.** When the person corrects how the orchestrator works, or states a preference, write it to `memory/` the same turn.
-- **Fresh chat each day.** At the first message of a new day, or when the chat was summarized twice: bring `ORCHESTRATOR.md` and `OPEN.md` up to date, then tell the person "Ready for a fresh chat: send /clear." After `/clear`, do the session start (section 2). The folder holds the day, so nothing is lost. To make it automatic, a daily job (Windows Task Scheduler or cron, early morning) runs `herdr agent get orchestrator` and, when it is `idle`, runs `herdr agent prompt orchestrator "/clear"` and then the session-start prompt from section 1, step 4.
+- **Fresh chat each day.** At the first message of a new day, or when the chat was summarized twice: bring `ORCHESTRATOR.md` and `OPEN.md` up to date, and put each pending approval in `OPEN.md`. Then tell the person "Ready for a fresh chat: send /clear."
+- **After `/clear`:** do the session start (section 2). The folder holds the day, so nothing is lost. A check code given before the clear is void (section 7).
+- **Daily clear job (optional).** A job early each morning (cron, or Windows Task Scheduler next to the `remote-setup` start job) clears the chat for the person. It acts only when the status is `idle` or `done`, never `working` or `blocked`:
+  ```bash
+  st=$(herdr agent get orchestrator | sed -n 's/.*"agent_status":"\([a-z_]*\)".*/\1/p')
+  case "$st" in idle|done) ;; *) exit 0 ;; esac
+  herdr agent prompt orchestrator "/clear"
+  herdr agent wait orchestrator --timeout 60000
+  herdr agent prompt orchestrator "Use the orchestrator skill. Read users/<me>/orchestrator/ORCHESTRATOR.md and do the session start."
+  ```
+  Windows (PowerShell): the same steps, with `(herdr agent get orchestrator | ConvertFrom-Json).result.agent.agent_status`. Test it once by hand first.
 
 ## 6. When the person is away, and after a restart
 

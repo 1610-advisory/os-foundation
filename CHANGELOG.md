@@ -9,7 +9,6 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 
 **Orchestrator (#74)**
 - **Orchestrator skill.** `skills/orchestrator/`: one always-on Claude Code session per person (their chief of staff) that starts workers in Herdr, in the company folder, an area, a project or the person's workspace, checks on them, and brings the person only what needs an answer. It drafts and never sends. It answers Claude's folder-trust question only for a folder whose real path is inside the company folder. Setup uses `remote-setup`. Personal file: `users/<me>/orchestrator/ORCHESTRATOR.md`. It asks a session for a handoff list before it closes it, can be restarted with its conversation kept (`--resume`), and lets the person's own bots talk to it, with a four-digit check code before any send.
-
 - **The orchestrator keeps its memory in its folder.** `users/<me>/orchestrator/` now holds `OPEN.md` (the to-do list), `logs/` (one line per action, written when it happens) and `memory/` (how to work for the person), next to `ORCHESTRATOR.md` and `briefs/`. Before any send, report or draft it checks the logs (then the real place), so a summarized chat does not repeat work. It offers a fresh chat (/clear) each day, makes its session-only routines again after one, and sends a big job to a worker by default ("Ask before a worker" in Settings changes that). An older orchestrator folder gets the new parts at its next session start.
 
 **Add a teammate (#54)**
