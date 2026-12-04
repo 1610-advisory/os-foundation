@@ -5,12 +5,14 @@ description: >
   staff"). It plans, starts worker sessions in Herdr (in the company folder, in an
   area such as finance, ops or apps so the worker has that area's rules, or in the
   person's workspace), checks on them, and brings the person only what needs their
-  answer. It drafts and never sends. Use when someone says "set up my orchestrator",
+  answer. It drafts and never sends. Use when someone says "set up my chief of staff", "set up my orchestrator",
   "be my chief of staff", "start my hub", "start a worker in finance", "what are my
   agents doing", or "check on my sessions".
 ---
 
 # Orchestrator
+
+Every person in the company has one: their **chief of staff**. The folder comes with their workspace when they join, and `add-teammate` (B6) sets up the session by default.
 
 One Claude Code session that runs all day for one person. It holds the plan, not the work. It starts **workers** (other sessions), one task each, checks on them, and brings the person only what needs their answer. The pattern is called orchestrator-worker.
 
@@ -42,7 +44,7 @@ It runs in **Herdr** (sessions stay alive in the background) with **Remote Contr
 ## 1. Set up (once per computer)
 
 1. Run the `remote-setup` skill and fix each `FAIL` (Claude Code, Herdr and its Claude link, Remote Control at startup, keep awake, start after a reboot).
-2. Make the orchestrator's folder if it does not exist: copy `skills/orchestrator/templates/ORCHESTRATOR.md` and `templates/OPEN.md` to `users/<me>/orchestrator/`, and make `logs/` and `memory/` there (`memory/MEMORY.md` with the line `# Memory`). Fill in the name and the areas from their people page. Ask what it should watch (three to five things).
+2. The orchestrator's folder: a workspace made by `add-teammate` already has `users/<me>/orchestrator/`. If it does not exist (an older workspace, or solo): copy `skills/orchestrator/templates/ORCHESTRATOR.md` and `templates/OPEN.md` there, replace each `{{...}}` (name, slug, today's date), and make `logs/`, `briefs/` and `memory/` (`memory/MEMORY.md` with the line `# Memory`). Fill in the areas from their people page. Ask what it should watch (three to five things).
 3. Make the Herdr workspaces if they are not there (`herdr workspace list`):
    - `orchestrator`: the orchestrator session only.
    - `workers`: one tab per worker.
@@ -50,11 +52,11 @@ It runs in **Herdr** (sessions stay alive in the background) with **Remote Contr
    ```bash
    ws=$(herdr workspace create --cwd "<root>" --label orchestrator --no-focus)
    pane=$(printf '%s' "$ws" | sed -n 's/.*"root_pane":{[^}]*"pane_id":"\([^"]*\)".*/\1/p')
-   herdr agent start orchestrator --kind claude --pane "$pane" --timeout 60000 -- --name "<me> orchestrator" --remote-control "<me> orchestrator"
+   herdr agent start orchestrator --kind claude --pane "$pane" --timeout 60000 -- --name "Chief of Staff" --remote-control "Chief of Staff"
    herdr agent prompt orchestrator "Use the orchestrator skill. Read users/<me>/orchestrator/ORCHESTRATOR.md and do the session start."
    ```
    Windows (PowerShell): the same, with `$ws = herdr workspace create ... | ConvertFrom-Json` and `--pane $ws.result.root_pane.pane_id` (see `remote-setup`, section 3).
-5. Check: open the Claude app on the phone. "<me> orchestrator" shows there. Send it "what is open?".
+5. Check: open the Claude app on the phone. "Chief of Staff" shows there. Send it "what is open?".
 
 ## 2. Session start (each time the orchestrator starts)
 
@@ -139,9 +141,9 @@ A long chat fills up. Claude then replaces the old part with a short summary. A 
   pane=$(herdr agent get orchestrator | sed -n 's/.*"pane_id":"\([^"]*\)".*/\1/p')
   herdr agent prompt orchestrator "/exit"
   sleep 5
-  herdr agent start orchestrator --kind claude --pane "$pane" --timeout 60000 -- --resume "$id" --name "<me> orchestrator" --remote-control "<me> orchestrator"
+  herdr agent start orchestrator --kind claude --pane "$pane" --timeout 60000 -- --resume "$id" --name "Chief of Staff" --remote-control "Chief of Staff"
   ```
-  Check: the phone shows "<me> orchestrator", and it remembers the last message.
+  Check: the phone shows "Chief of Staff", and it remembers the last message.
 
 ## 7. The person's own bots
 

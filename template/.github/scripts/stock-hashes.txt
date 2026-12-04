@@ -67,6 +67,7 @@
 0c50ba9d2aaf64ce5da0bcf626622a8260d10b95 skills/upgrade/CLI.md
 0c9cbbbce26fe54d1730ed5b39994fcff523b2f0 skills/add-teammate/team-on.sh
 0cb1e67260291e1dd7c7e8d62d7fd951c1b90c69 skills/add-area/templates/_area/memory/MEMORY.md
+0cd6bcde0c28a34ac9bb7d6084a6ef942ca53e9a skills/orchestrator/SKILL.md
 0cf8a92b050cf86a901d11200bf731307537f933 skills/upgrade/CLI.md
 0d1a758784a9549a98240664f56bde1dc4fdfdb6 skills/add-area/templates/marketing/AGENTS.md
 0d6f01525acae4ee198bca0079065e766170bbc3 skills/remove-leak/CLI.md
@@ -121,6 +122,7 @@
 154646683bbdd58a891e3fb5aa495681c28b635e skills/add-area/templates/_area/AGENTS.md
 15d0d4cb30a83679e1f155284c47f60045dd672b skills/add-area/templates/marketing/AGENTS.md
 1616e08453193780524a5d3ff2749c6fcdf0d279 skills/upgrade/SKILL.md
+16bdfb9cadd3f2b312ddc59fce09b5d7074b5da5 skills/add-teammate/SKILL.md
 16dcaf98a28ac770dd6f08bcf06a481e22c35676 skills/privacy/privacy.sh
 178ff9268f1a132be0bea537705ed52ebb8ef7c5 skills/_host/README.md
 17cb7970f00ab6f02fdffc75f5f6750a45cd719f skills/lint/SKILL.md
@@ -215,6 +217,7 @@
 270074a990f057a703858f9596e5a26a7d0f5935 .github/scripts/tools/host/github.sh
 270074a990f057a703858f9596e5a26a7d0f5935 skills/_host/github.sh
 27850aed78bb7821af071bab80af4942fe44070f .github/scripts/tools/lint.sh
+27d3244c5fa7cc77eb0126ea3ff9c1fd1c1a3392 skills/add-teammate/workspace/AGENTS.md
 27ec1cb0c31b5f378bbb7efc9e852eedf88321e6 skills/remove-teammate/remove.sh
 282b26423b5086c71e4d98099be1dfb919af68c1 skills/orchestrator/SKILL.md
 28f15750ce2af9c3a493b2412c2dc2367c06c9df skills/upgrade/CLI.md
@@ -222,6 +225,7 @@
 297653c42036abb4c76426ebb25e3b978f1c9dbf skills/_host/lib.sh
 29a10818c56d987b4904bdd4fc35e467884b6625 skills/app-setup/hosting-options.md
 29a3c972e7c7885731b1f8230b3a599e3c1ab511 skills/nightly-review/lib.sh
+29b3c5dc684e73f59459b4fc969ac680b111847b skills/add-teammate/lib.sh
 2a1b8af83e31ecfa1058c31c41cbd9b4095e5bc4 skills/remove-teammate/CLI.md
 2a3499c24f9215f32bb48f6d1492c1ea03a14b03 skills/add-area/templates/everyone/AGENTS.md
 2a3f32385e10df5b1a177c9b9013e02869a26ab3 skills/upgrade/CLI.md
@@ -332,6 +336,7 @@
 435e2af3bcf8be8a4c03202d51cc7bc5018ec59d skills/upgrade/SKILL.md
 4383e46fa3bbc01bdd0f7355d55b017e3ed70b00 skills/add-teammate/team-on.sh
 43a3b9525339418bf796fa2fd64ead8b9a157f0a skills/upgrade/CLI.md
+43a4ef60237e30b847ca319ba7e5c38c86d8638c skills/orchestrator/templates/OPEN.md
 43c0ac203c664e05ccdf9ce7c6abd35bc5f2933b skills/add-teammate/SKILL.md
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/add-area/templates/_area/CLAUDE.md
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/upgrade/v0/areas/_area/CLAUDE.md
@@ -777,6 +782,7 @@
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh
 9bbf213f2e826c382d4831ff36648541fa807af4 skills/add-teammate/team-on.sh
 9bd410d88a4d38a7dfa5cdbc11e20203bd5b72ce skills/undo-run/undo-run.sh
+9c1c61884f8e59b51acce0aef6b2d889c30350b4 skills/orchestrator/templates/ORCHESTRATOR.md
 9c2038aeeed4bfa3169c4da2e9dff22fb3f74144 .github/scripts/tools/host/github.sh
 9c2038aeeed4bfa3169c4da2e9dff22fb3f74144 skills/_host/github.sh
 9c71b2a22bcfc9d628da27171fc9d5e642a32f34 skills/upgrade/CLI.md

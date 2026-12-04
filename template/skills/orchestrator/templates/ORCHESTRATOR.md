@@ -1,13 +1,13 @@
 ---
 type: orchestrator
-person: <slug>
+person: {{PERSON_SLUG}}
 areas: [<the areas on the person's people page>]
-started: YYYY-MM-DD
+started: {{DATE}}
 ---
 
-# <Name>'s orchestrator
+# {{FULL_NAME}}'s chief of staff (orchestrator)
 
-Personal. Only <Name> and their agents read this file. Method: `skills/orchestrator/SKILL.md`. To-do list: `OPEN.md`. Day logs: `logs/`. Memory: `memory/`.
+Personal. Only {{FULL_NAME}} and their agents read this file. Method: `skills/orchestrator/SKILL.md`. To-do list: `OPEN.md`. Day logs: `logs/`. Memory: `memory/`.
 
 ## What it watches
 
