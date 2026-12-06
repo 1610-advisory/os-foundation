@@ -568,7 +568,7 @@ nr_replace_repo_flags() {
 # there, the review of that change flags it again. Decision lines and possible leaks stay:
 # an edit does not remove a leak from history.
 nr_prune_resolved() {
-  local repo=$1 rel=$2 base=$3 tmp drop id path seen date sha gone
+  local repo=$1 rel=$2 base=$3 tmp drop id path seen date sha gone msg day
   [ -f "$NR_STATE" ] || return 0
   drop=$(mktemp)
   : > "$drop"
@@ -588,20 +588,22 @@ nr_prune_resolved() {
     if [ -n "$seen" ] && git -C "$repo" cat-file -e "${seen}^{commit}" 2>/dev/null; then
       while IFS= read -r sha; do
         [ -n "$sha" ] || continue
-        if ! git -C "$repo" log -1 --format=%B "$sha" | grep -q '^Run-Id: review-'; then
+        msg=$(git -C "$repo" log -1 --format=%B "$sha")
+        if ! printf '%s\n' "$msg" | grep '^Run-Id: review-' >/dev/null; then
           gone=1
           break
         fi
-      done < <(git -C "$repo" log --format=%H "${seen}..${base}" -- "$path" 2>/dev/null)
+      done < <(git -C "$repo" log --format=%H "${seen}..${base}" -- ":(literal)${path}" 2>/dev/null)
     elif [ -n "$date" ]; then
       while IFS="$(printf '\t')" read -r sha day; do
         [ -n "$sha" ] || continue
         [ "$day" \> "$date" ] || continue
-        if ! git -C "$repo" log -1 --format=%B "$sha" | grep -q '^Run-Id: review-'; then
+        msg=$(git -C "$repo" log -1 --format=%B "$sha")
+        if ! printf '%s\n' "$msg" | grep '^Run-Id: review-' >/dev/null; then
           gone=1
           break
         fi
-      done < <(git -C "$repo" log --format='%H%x09%cs' "$base" -- "$path" 2>/dev/null)
+      done < <(git -C "$repo" log --format='%H%x09%cs' "$base" -- ":(literal)${path}" 2>/dev/null)
     fi
     if [ "$gone" = "1" ]; then
       printf '%s\n' "$id" >> "$drop"

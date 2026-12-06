@@ -501,6 +501,8 @@ nr_apply_plan() {
   base=$(cat "$NR_PLAN/$id.base")
   ncommits=$(cat "$NR_PLAN/$id.ncommits")
   NR_REL=$rel
+  NR_PLAN_REPO=$repo
+  NR_PLAN_BASE=$base
   cp "$NR_PLAN/$id.fixes" "$NR_FIXES"
   cp "$NR_PLAN/$id.items" "$NR_ITEMS"
   cp "$NR_PLAN/$id.foldrm" "$NR_FOLD_RM"

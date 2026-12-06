@@ -197,7 +197,7 @@ rp_rules_waiting() {
 # A flag summary goes into pages every reader of the area sees. It never carries an
 # amount of money: rp_mask_money replaces each one with [amount]. The review prompt
 # says the same; this is the check that holds when the model forgets.
-RP_MASK_MONEY='def rp_mask_money: gsub("(?i)(US)?\\$\\s?[0-9][0-9,]*(\\.[0-9]+)?(\\s?(k|m|mm|bn?|thousand|million|billion)\\b)?"; "[amount]") | gsub("(?i)\\b(USD|US\\$)\\s?[0-9][0-9,]*(\\.[0-9]+)?"; "[amount]") | gsub("(?i)\\b[0-9][0-9,]*(\\.[0-9]+)?\\s?(dollars|usd)\\b"; "[amount]");'
+RP_MASK_MONEY='def rp_mask_money: gsub("(?i)(\\bUSD\\s?|\\bUS)?\\$\\s?([0-9][0-9,]*(\\.[0-9]+)?|\\.[0-9]+)(\\s?(k|m|mm|bn?|thousand|million|billion)\\b)?(?<![,])"; "[amount]") | gsub("(?i)\\bUSD\\s?[0-9][0-9,]*(\\.[0-9]+)?"; "[amount]") | gsub("(?i)\\b[0-9][0-9,]*(\\.[0-9]+)?\\s?(k|m|mm|bn?|thousand|million|billion)?\\s?(dollars|usd)\\b"; "[amount]");'
 
 # rp_write_decide REPO REL BASE [OUTDIR] [SUFFIX]
 # REPO is where the flags and rules branches come from. OUTDIR is the repo the file goes in.

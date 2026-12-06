@@ -911,6 +911,13 @@ resolved_case() {
     fail "a flag stayed after its file left main"
   fi
   rm -f "$bak"
+  # The mask: every amount form goes; a plain $ word and other numbers stay.
+  local mask
+  mask=$(grep '^RP_MASK_MONEY=' "$ROOT/template/skills/reports/run.sh")
+  eval "$mask"
+  # shellcheck disable=SC2016
+  [ "$(jq -nr --arg s 'tip $.50, 12k dollars, USD$5, US$ 300, $5k; $HOME and 30 days' "$RP_MASK_MONEY"'$s | rp_mask_money')" \
+    = 'tip [amount], [amount], [amount], [amount], [amount]; $HOME and 30 days' ] || fail "money mask"
   pass "resolved flags drop; to-decide lines carry no amount"
   rm -rf "$box"
 }
