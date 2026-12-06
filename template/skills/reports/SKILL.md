@@ -22,7 +22,7 @@ Weeks are ISO weeks that start on Monday, such as `2026-W43`. The job runs each 
 
 **The company pages never go at the company root.** Everyone reads the root. The company pages go in the owners' area: `areas/admin/` by default, or the area that `report_area:` in `company-profile.md` names. They go by that area's own `review/<date>` pull request, like any area report. If that area is not checked out on the admin's computer, the job writes no company page. It prints `reports: company pages not written: areas/<area> is not checked out here. ...` and exits 2. Check out the area, or set `report_area:`.
 
-**To decide** lists what needs a person in that area: the nightly review's flags, and rules branches not yet merged. One line each. If the review did not run, it says `The review did not run.` Nothing to decide: no file that day.
+**To decide** lists what needs a person in that area: the nightly review's flags, and rules branches not yet merged. One line each. If the review did not run, it says `The review did not run.` Nothing to decide: no file that day. A line never carries an amount of money: any amount in a flag shows as `[amount]`.
 
 **What happened** has these sections, in this order:
 1. **Per person:** actions and results, from the logs and merged commits. People are in slug order, never by how much they did.

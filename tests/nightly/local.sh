@@ -845,6 +845,83 @@ root_no_new_files_case() {
   rm -rf "$box"
 }
 
+# A flag carried from an earlier day drops once its file changes on main, also when the
+# change is outside any review day's window. A flag from before `seen` existed uses its
+# date. A to-decide line never carries an amount of money.
+resolved_case() {
+  local box company area state bak
+  box=$(mktemp -d)
+  company="$box/acme"
+  run_env "$box"
+  make_company "$company" team "[]"
+  area="$company/areas/finance"
+  seed_area "$area"
+  printf '%s\n%s\n' "# Budget" "MONEY-FIGURE total" > "$area/notes/budget.md"
+  git -C "$area" add notes/budget.md
+  git -C "$area" -c user.name="Mia Member" -c user.email="mia@example.com" commit -q -m "Add the budget"
+  state="$XDG_CONFIG_HOME/acme-os/state/review.json"
+  bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-24
+  bash "$company/skills/reports/run.sh" --root "$company" --date 2026-10-24 --daily
+  local decide
+  decide=$(show "$area" "review/2026-10-24" "reports/2026-10-24-to-decide.md")
+  printf '%s\n' "$decide" | grep -F 'notes/budget.md — Line 2: states a [amount] total and [amount]; check it.' >/dev/null \
+    || fail "the money figure was not masked in the to-decide file"
+  if printf '%s\n' "$decide" | grep -E '12,345|\$[0-9]|USD 4' >/dev/null; then
+    fail "a to-decide line quotes a money figure"
+  fi
+  jq -e '[.flags[] | select(.path == "notes/widget.md" and (.seen | length) == 40)] | length == 1' "$state" >/dev/null \
+    || fail "a new flag has no seen commit"
+  git -C "$area" checkout -q main
+  git -C "$area" merge -q --ff-only "review/2026-10-24"
+  # A quiet day keeps the open flag.
+  bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-25
+  grep -F 'Confirm the price.' "$XDG_CONFIG_HOME/acme-os/state/digests/2026-10-25.json" >/dev/null \
+    || fail "a quiet day dropped an open flag"
+  bak=$(mktemp)
+  jq 'del(.flags[].seen)' "$state" > "$bak"
+  # The note is fixed late on the 25th. The run on the 26th sees no commits of its own day.
+  sed -i.bak '/JUDGMENT-CALL/d' "$area/notes/widget.md" && rm -f "$area/notes/widget.md.bak"
+  git -C "$area" add notes/widget.md
+  GIT_AUTHOR_DATE="2026-10-25T15:00:00" GIT_COMMITTER_DATE="2026-10-25T15:00:00" \
+    git -C "$area" -c user.name="Mia Member" -c user.email="mia@example.com" commit -q -m "Settle the price"
+  bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-26
+  if grep -F 'Confirm the price.' "$XDG_CONFIG_HOME/acme-os/state/digests/2026-10-26.json" >/dev/null; then
+    fail "a flag stayed after its file changed on main"
+  fi
+  grep -F 'notes/budget.md' "$XDG_CONFIG_HOME/acme-os/state/digests/2026-10-26.json" >/dev/null \
+    || fail "a flag on an unchanged file was dropped"
+  bash "$company/skills/reports/run.sh" --root "$company" --date 2026-10-26 --daily
+  if git -C "$area" show "review/2026-10-26:reports/2026-10-26-to-decide.md" 2>/dev/null | grep -F 'Confirm the price.' >/dev/null; then
+    fail "the to-decide file kept a resolved flag"
+  fi
+  # A flag from before seen existed: the date decides.
+  cp "$bak" "$state"
+  bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-27
+  if grep -F 'Confirm the price.' "$XDG_CONFIG_HOME/acme-os/state/digests/2026-10-27.json" >/dev/null; then
+    fail "an old flag (no seen) stayed after its file changed"
+  fi
+  grep -F 'notes/budget.md' "$XDG_CONFIG_HOME/acme-os/state/digests/2026-10-27.json" >/dev/null \
+    || fail "an old flag on an unchanged file was dropped"
+  # A file that is gone from main drops its flag.
+  git -C "$area" rm -q notes/budget.md
+  GIT_AUTHOR_DATE="2026-10-27T15:00:00" GIT_COMMITTER_DATE="2026-10-27T15:00:00" \
+    git -C "$area" -c user.name="Mia Member" -c user.email="mia@example.com" commit -q -m "Move the budget"
+  bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-28
+  if grep -F 'notes/budget.md' "$XDG_CONFIG_HOME/acme-os/state/digests/2026-10-28.json" >/dev/null; then
+    fail "a flag stayed after its file left main"
+  fi
+  rm -f "$bak"
+  # The mask: every amount form goes; a plain $ word and other numbers stay.
+  local mask
+  mask=$(grep '^RP_MASK_MONEY=' "$ROOT/template/skills/reports/run.sh")
+  eval "$mask"
+  # shellcheck disable=SC2016
+  [ "$(jq -nr --arg s 'tip $.50, 12k dollars, USD$5, US$ 300, $5k; $HOME and 30 days' "$RP_MASK_MONEY"'$s | rp_mask_money')" \
+    = 'tip [amount], [amount], [amount], [amount], [amount]; $HOME and 30 days' ] || fail "money mask"
+  pass "resolved flags drop; to-decide lines carry no amount"
+  rm -rf "$box"
+}
+
 main_case
 engine_down_case
 leak_case
@@ -864,4 +941,5 @@ root_no_new_files_case
 ( argv_case )
 inbox_case
 tools_case
+resolved_case
 printf 'PASS: %s local checks\n' "$PASS"

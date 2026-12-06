@@ -41,6 +41,14 @@ if printf '%s' "$input" | grep -q 'JUDGMENT-CALL'; then
     author: "mia"
   }]')
 fi
+if printf '%s' "$input" | grep -q 'MONEY-FIGURE'; then
+  findings=$(printf '%s' "$findings" | jq -c '. + [{
+    kind: "judgment",
+    path: "notes/budget.md",
+    summary: "Line 2: states a $12,345.67 total and USD 400; check it.",
+    author: "mia"
+  }]')
+fi
 if printf '%s' "$input" | grep -q 'RULES-BROKEN'; then
   findings=$(printf '%s' "$findings" | jq -c '. + [{
     kind: "clear-error",

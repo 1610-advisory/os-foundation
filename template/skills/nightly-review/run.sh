@@ -146,15 +146,21 @@ nr_flag_id() {
 
 nr_add_item() {
   local rel=$1 path=$2 summary=$3 author=$4 approver=$5 audience=$6 kind=$7 escalated=$8
-  local leak id item
+  local leak id item seen
   leak=${9:-false}
   id=$(nr_flag_id "$rel" "$path" "$summary")
+  # seen: the main commit the flag was raised on. nr_prune_resolved drops the flag once
+  # a later commit changes that file.
+  seen=""
+  if [ -n "${NR_PLAN_REPO:-}" ] && [ -n "${NR_PLAN_BASE:-}" ]; then
+    seen=$(git -C "$NR_PLAN_REPO" rev-parse --verify --quiet "${NR_PLAN_BASE}^{commit}" 2>/dev/null || true)
+  fi
   item=$(jq -nc \
     --arg repo "$rel" --arg path "$path" --arg summary "$summary" \
     --arg author "$author" --arg approver "$approver" --arg audience "$audience" \
     --arg kind "$kind" --argjson escalated "$escalated" --argjson leak "$leak" --arg id "$id" \
-    --arg date "$NR_DATE" \
-    '{repo:$repo,path:$path,summary:$summary,author:$author,approver:$approver,audience:$audience,kind:$kind,escalated:$escalated,leak:$leak,id:$id,date:$date}')
+    --arg date "$NR_DATE" --arg seen "$seen" \
+    '{repo:$repo,path:$path,summary:$summary,author:$author,approver:$approver,audience:$audience,kind:$kind,escalated:$escalated,leak:$leak,id:$id,date:$date,seen:$seen}')
   jq --argjson item "$item" '. += [$item]' "$NR_ITEMS" > "${NR_ITEMS}.tmp"
   mv "${NR_ITEMS}.tmp" "$NR_ITEMS"
 }
@@ -455,6 +461,8 @@ nr_plan_repo() {
     printf '%s\n' "$rel" >> "$NR_FAILED_REPOS"
     return 1
   fi
+  NR_PLAN_REPO=$repo
+  NR_PLAN_BASE=$base
   last=$(nr_saved_sha "$rel" || true)
   commits=$(mktemp)
   nr_collect_commits "$repo" "$base" "$last" "$NR_DATE" > "$commits" || true
@@ -493,6 +501,8 @@ nr_apply_plan() {
   base=$(cat "$NR_PLAN/$id.base")
   ncommits=$(cat "$NR_PLAN/$id.ncommits")
   NR_REL=$rel
+  NR_PLAN_REPO=$repo
+  NR_PLAN_BASE=$base
   cp "$NR_PLAN/$id.fixes" "$NR_FIXES"
   cp "$NR_PLAN/$id.items" "$NR_ITEMS"
   cp "$NR_PLAN/$id.foldrm" "$NR_FOLD_RM"
@@ -523,6 +533,8 @@ nr_apply_plan() {
   if [ "$ncommits" -gt 0 ]; then
     nr_replace_repo_flags "$rel" "$NR_ITEMS"
   fi
+  # A flag carried from an earlier day stays only while its file is unchanged on main.
+  nr_prune_resolved "$repo" "$rel" "$base"
 }
 
 # Re-apply questions a person's computer put on its open sync pull request (sync

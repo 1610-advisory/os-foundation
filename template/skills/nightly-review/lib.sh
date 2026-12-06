@@ -561,6 +561,66 @@ nr_replace_repo_flags() {
   chmod 600 "$NR_STATE"
 }
 
+# nr_prune_resolved REPO REL BASE
+# Drop a judgment flag carried from an earlier day once its file is gone from BASE, or a commit that is not the
+# review's own changed that file after the flag was raised (after its `seen` commit; a flag
+# from before `seen` existed uses its date). The file was handled; if the problem is still
+# there, the review of that change flags it again. Decision lines and possible leaks stay:
+# an edit does not remove a leak from history.
+nr_prune_resolved() {
+  local repo=$1 rel=$2 base=$3 tmp drop id path seen date sha gone msg day
+  [ -f "$NR_STATE" ] || return 0
+  drop=$(mktemp)
+  : > "$drop"
+  jq -r --arg r "$rel" --arg today "$NR_DATE" '
+    .flags[]? | select(.repo == $r and .kind != "decision" and .leak != true and (.date // "") < $today)
+    | [.id, .path, ((.seen // "") | if . == "" then "-" else . end), ((.date // "") | if . == "" then "-" else . end)] | @tsv
+  ' "$NR_STATE" | while IFS="$(printf '\t')" read -r id path seen date || [ -n "${id:-}" ]; do
+    # A tab is IFS white space: read merges empty fields, so jq writes "-" for none.
+    [ -n "${id:-}" ] && [ -n "${path:-}" ] || continue
+    [ "$seen" != "-" ] || seen=""
+    [ "$date" != "-" ] || date=""
+    if ! git -C "$repo" cat-file -e "${base}:${path}" 2>/dev/null; then
+      printf '%s\n' "$id" >> "$drop"
+      continue
+    fi
+    gone=0
+    if [ -n "$seen" ] && git -C "$repo" cat-file -e "${seen}^{commit}" 2>/dev/null; then
+      while IFS= read -r sha; do
+        [ -n "$sha" ] || continue
+        msg=$(git -C "$repo" log -1 --format=%B "$sha")
+        if ! printf '%s\n' "$msg" | grep '^Run-Id: review-' >/dev/null; then
+          gone=1
+          break
+        fi
+      done < <(git -C "$repo" log --format=%H "${seen}..${base}" -- ":(literal)${path}" 2>/dev/null)
+    elif [ -n "$date" ]; then
+      while IFS="$(printf '\t')" read -r sha day; do
+        [ -n "$sha" ] || continue
+        [ "$day" \> "$date" ] || continue
+        msg=$(git -C "$repo" log -1 --format=%B "$sha")
+        if ! printf '%s\n' "$msg" | grep '^Run-Id: review-' >/dev/null; then
+          gone=1
+          break
+        fi
+      done < <(git -C "$repo" log --format='%H%x09%cs' "$base" -- ":(literal)${path}" 2>/dev/null)
+    fi
+    if [ "$gone" = "1" ]; then
+      printf '%s\n' "$id" >> "$drop"
+    fi
+  done
+  if [ -s "$drop" ]; then
+    tmp=$(mktemp)
+    jq --arg r "$rel" --rawfile d "$drop" '
+      ($d | split("\n") | map(select(length > 0))) as $ids
+      | .flags = [.flags[]? | select(.repo != $r or ((.id as $i | $ids | index($i)) == null))]
+    ' "$NR_STATE" > "$tmp"
+    mv "$tmp" "$NR_STATE"
+    chmod 600 "$NR_STATE"
+  fi
+  rm -f "$drop"
+}
+
 nr_was_open() {
   local id=$1
   [ -f "$NR_STATE" ] || return 1
