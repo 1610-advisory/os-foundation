@@ -62,6 +62,7 @@ Anything a person should look at. No fix. Examples:
 - `summary`: one plain sentence, at most 20 words. Start with the line number when you know it: "Line 7: ...".
 - `author`: the `author-slug` of the commit that made the change. If it is `-`, write `""`. Never guess a slug from a file name.
 - Never copy a secret value. Never quote private content: say "a quote from a private message", not the quote.
+- Never quote an amount of money (a dollar figure, a total, a price). Name the file and the line: "Line 9: a payment total that looks out of date." The summary goes into reports that every reader of the area sees.
 - Never comment on a person's work style, speed or hours. Never score or compare people.
 - Add no new facts. A fix only corrects what is there.
 - No problems: `"findings":[]`.

@@ -30,6 +30,8 @@ It never edits a rules file (any `AGENTS.md`, `CLAUDE.md`, `review-rules.md`, `C
 **Judgment calls: it flags them.** Examples: two notes that disagree, a fact that looks out of date, a note in the wrong place, a rules file that looks wrong.
 - A flag goes first to the last author.
 - If the same flag is still open on a later day, it goes to the approver: the area director from `people/`, or the admin if the area has none. Company-repo flags go to the admin.
+- A flag from an earlier day drops when its file is gone from `main`, or when someone changed that file since the flag was raised. If the problem is still there, the review of that change flags it again. `Decision:` lines and possible leaks do not drop this way.
+- A flag names the file and the line. It never quotes an amount of money.
 - Each approver gets **one daily digest**, grouped by area, capped at 20 items. Overflow is one line: `and N more`.
 - `Decision:` lines from the day's logs (the "agent decides and logs" tier) are listed first.
 - The digest becomes the area's daily "to decide" report (`reports` skill). Company-repo flags go in the company "to decide" report, in the owners' area (`areas/admin/` by default), never at the company root.

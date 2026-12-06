@@ -194,6 +194,11 @@ rp_rules_waiting() {
       done
 }
 
+# A flag summary goes into pages every reader of the area sees. It never carries an
+# amount of money: rp_mask_money replaces each one with [amount]. The review prompt
+# says the same; this is the check that holds when the model forgets.
+RP_MASK_MONEY='def rp_mask_money: gsub("(?i)(US)?\\$\\s?[0-9][0-9,]*(\\.[0-9]+)?(\\s?(k|m|mm|bn?|thousand|million|billion)\\b)?"; "[amount]") | gsub("(?i)\\b(USD|US\\$)\\s?[0-9][0-9,]*(\\.[0-9]+)?"; "[amount]") | gsub("(?i)\\b[0-9][0-9,]*(\\.[0-9]+)?\\s?(dollars|usd)\\b"; "[amount]");'
+
 # rp_write_decide REPO REL BASE [OUTDIR] [SUFFIX]
 # REPO is where the flags and rules branches come from. OUTDIR is the repo the file goes in.
 rp_write_decide() {
@@ -205,10 +210,10 @@ rp_write_decide() {
     printf '%s\n' "The review did not run." >> "$tmp"
   fi
   cap=$(nr_cap)
-  jq -r --arg r "$rel" '
+  jq -r --arg r "$rel" "$RP_MASK_MONEY"'
     [.items[] | select(.repo == $r and .leak != true and (.summary | startswith("Possible leak:") | not))]
     | sort_by(if .kind == "decision" then 0 else 1 end, .path)
-    | .[] | [.path, .summary, .audience] | @tsv
+    | .[] | [.path, (.summary | rp_mask_money), .audience] | @tsv
   ' "$DIGEST" | awk -F '\t' -v cap="$cap" '
     BEGIN { n = 0 }
     {
@@ -392,7 +397,7 @@ rp_week_sections() {
       esac
       printf -- '- [%s](%s) — %s\n' "$path" "$path" "$summary"
       n=$((n + 1))
-    done < <(jq -r --arg r "$rel" '.items[]? | select(.repo == $r and .leak != true) | select(.summary | test("disagree|contradict|does not match"; "i")) | [.path, .summary] | @tsv' "$DIGEST")
+    done < <(jq -r --arg r "$rel" "$RP_MASK_MONEY"'.items[]? | select(.repo == $r and .leak != true) | select(.summary | test("disagree|contradict|does not match"; "i")) | [.path, (.summary | rp_mask_money)] | @tsv' "$DIGEST")
   fi
   if [ "${n:-0}" = "0" ]; then
     printf '%s\n' "No contradiction was flagged."

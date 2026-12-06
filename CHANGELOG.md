@@ -4,6 +4,10 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 
 ## v1.0.8 — unreleased
 
+**Nightly review**
+- **A flag drops once it is handled.** A judgment flag carried from an earlier day used to stay until its repo had new commits on a review day. A fix made after the 3:30 run never counted, so the "to decide" page kept a line that `main` no longer had. Now each flag records the `main` commit it was raised on. Each night a carried flag drops when its file is gone from `main`, or when a commit that is not the review's own changed that file since. If the problem is still there, the review of that change flags it again. A flag from before this release uses its date. `Decision:` lines and possible leaks are not dropped this way.
+- **No amounts of money in reports.** The review prompt now says never to quote a dollar figure: name the file and the line. The "to decide" page and the weekly Contradictions list also replace any amount in a flag with `[amount]`, so a figure never reaches a report or its pull request.
+
 **Knowledge base from the terminal**
 - **`kernel-cli` reads notes.** New section 3: `ops notes ls`, `ops notes search` and `ops notes cat` read the notes your account may read through the door (kernel). A refusal or "not found" is the answer. From door 0.5.2: your areas' folders, your workspace, or all folders for owners and admins. An older door with no `ops notes`: read the area folders. Writes still go through the area folder and sync.
 
