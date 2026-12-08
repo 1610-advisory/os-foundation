@@ -196,3 +196,14 @@ make_area "$co" finance
 git -C "$co/areas/finance" remote remove origin
 if os_area_is_company "$co" "$co/areas/finance"; then fail "plain: two local repos matched"; fi
 pass "no remote"
+
+# The check tools layout (.github/scripts/tools/): lib.sh finds host/same-repo.sh there.
+(
+  # shellcheck disable=SC1091
+  . "$ROOT/template/.github/scripts/tools/add-teammate/lib.sh"
+  co="$BOX/plain/acme"
+  git -C "$co" remote add origin "git@example.test:Acme/acme-os.git"
+  git -C "$co/areas/finance" remote add origin "https://example.test/acme/acme-os/"
+  os_area_is_company "$co" "$co/areas/finance"
+) || fail "tools layout: the check did not load or did not match"
+pass "tools layout"
