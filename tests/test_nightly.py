@@ -31,6 +31,11 @@ class NightlyLocalTests(unittest.TestCase):
         if result.returncode != 0:
             self.fail(result.stdout + result.stderr)
 
+    def test_area_is_company_repo(self):
+        result = run("tests/nightly/area-is-company.sh")
+        if result.returncode != 0:
+            self.fail(result.stdout + result.stderr)
+
     def test_forgejo_or_blocked(self):
         result = run("tests/nightly/run.sh")
         if result.returncode == 3:

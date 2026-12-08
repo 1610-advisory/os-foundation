@@ -131,6 +131,17 @@ check_link() {
 check_link "$ROOT/.agents/skills" "../skills"
 check_link "$ROOT/.claude/skills" "../skills"
 
+# An area folder that is a second copy of the company repo. Scripts that write "into the
+# area" would write into the company root, and the nightly review skips it.
+if [ -d "$ROOT/areas" ]; then
+  for area in "$ROOT"/areas/*; do
+    [ -d "$area" ] && [ -e "$area/.git" ] || continue
+    if os_area_is_company "$ROOT" "$area"; then
+      finding "area: $(os_area_is_company_msg "$(basename "$area")")"
+    fi
+  done
+fi
+
 if [ -d "$ROOT/areas" ]; then
   for area in "$ROOT"/areas/*; do
     [ -d "$area" ] || continue
