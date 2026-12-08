@@ -4,6 +4,24 @@
 # shellcheck disable=SC2119,SC2120
 set -euo pipefail
 
+# The area-is-the-company-repo check (os_area_is_company). Missing file: no area matches.
+if [ -f "$(dirname "${BASH_SOURCE[0]}")/../_host/same-repo.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$(dirname "${BASH_SOURCE[0]}")/../_host/same-repo.sh"
+else
+  os_area_is_company() { return 1; }
+  os_area_is_company_msg() { printf 'areas/%s is the company repo.' "$1"; }
+fi
+
+# An area folder that is a second copy of the company repo: one warning line, and the
+# caller skips it. Writing "into the area" would write into the company root.
+nr_skip_company_area() {
+  local dir=$1
+  os_area_is_company "$NR_ROOT" "$dir" || return 1
+  printf 'warning: skipped %s\n' "$(os_area_is_company_msg "$(basename "$dir")")" >&2
+  return 0
+}
+
 nr_die() {
   printf '%s\n' "$*" >&2
   exit 1
@@ -273,6 +291,7 @@ nr_inbox_old() {
   for dir in "$NR_ROOT/inbox" "$NR_ROOT"/areas/*/inbox; do
     [ -d "$dir" ] || continue
     repo=$(dirname "$dir")
+    if [ "$repo" != "$NR_ROOT" ] && os_area_is_company "$NR_ROOT" "$repo"; then continue; fi
     while IFS= read -r f; do
       case "$(basename "$f")" in
         README.md|.*) continue ;;

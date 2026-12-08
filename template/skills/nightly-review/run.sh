@@ -546,6 +546,7 @@ nr_reapply_questions() {
   listing=$(mktemp)
   for dir in "$NR_ROOT" "$NR_ROOT"/areas/*; do
     [ -d "$dir/.git" ] || [ -f "$dir/.git" ] || continue
+    if [ "$dir" != "$NR_ROOT" ] && os_area_is_company "$NR_ROOT" "$dir"; then continue; fi
     if [ "$dir" = "$NR_ROOT" ]; then rel=company; else rel=$(basename "$dir"); fi
     url=$(git -C "$dir" remote get-url origin 2>/dev/null || true)
     name=$(nr_origin_name "$url")
@@ -671,6 +672,7 @@ fi
 for dir in "$NR_ROOT"/areas/*; do
   [ -d "$dir" ] || continue
   if [ -d "$dir/.git" ] || [ -f "$dir/.git" ]; then
+    nr_skip_company_area "$dir" && continue
     if ! nr_plan_repo "$dir" "areas/$(basename "$dir")" "$plan_id"; then
       plan_fail=1
     fi

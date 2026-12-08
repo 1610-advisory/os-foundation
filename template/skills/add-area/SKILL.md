@@ -17,6 +17,8 @@ Offer the usual list: **marketing, finance, sales, operations, people (HR), apps
 
 Pick a slug: lowercase, hyphens (`customer-service`). If `areas/{{AREA_SLUG}}/` exists, stop and ask. Never `os`, `user-<anything>`, or the name of the admin's private source repo: the area repo is `{{COMPANY_SLUG}}-{{AREA_SLUG}}`, and those names belong to the company repo, the workspaces and that private repo. Suggest `<name>-team` instead. `team-on.sh` refuses them too.
 
+An area is never the company repo. If the person wants to use a repo that already exists for the area, check its URL first: `skills/_host/same-repo.sh --url . <url>`. Exit 2 means it is the company repo (an `https://` and a `git@host:` address of one repo count as the same): stop, tell the person the line it printed, and do not clone it. The company repo is already the root.
+
 ## 2. Build it
 
 1. Copy `skills/add-area/templates/_area/` to `areas/{{AREA_SLUG}}/`, hidden files included (`cp -R skills/add-area/templates/_area/. areas/{{AREA_SLUG}}/`). The copy keeps two committed links, `.agents/skills` and `.claude/skills`, both pointing to `../skills`. No link step is needed. If either arrived as a plain file from a file-by-file copy, replace it with the link. Windows (symlinks off): leave the plain files and see step 4. Never make a real symlink there.
@@ -27,6 +29,7 @@ Pick a slug: lowercase, hyphens (`customer-service`). If `areas/{{AREA_SLUG}}/` 
    for P in .claude/skills .agents/skills; do git update-index --add --cacheinfo 120000,$(printf '%s' ../skills | git hash-object -w --stdin),$P; done
    ```
    Then commit. Then run `skills/sync/sync.sh pull` from the company root: it makes the local skill copies. Check with `git -C areas/{{AREA_SLUG}} rev-parse --show-toplevel` that the answer is the area folder, not the company folder.
+   Then run `skills/_host/same-repo.sh . areas/{{AREA_SLUG}}`. Exit 2 means the folder is a copy of the company repo: stop, and tell the admin the line it printed. `team-on.sh`, the nightly review and reports refuse or skip such a folder, and `lint` reports it.
 5. Check the pointer line near the top of the new `AGENTS.md` (and in `CLAUDE.md`): company skills are in `../../skills/`; if that folder is missing, read them from the company repo on the host. The template has it. Do not copy company skills into the area.
 6. Logs need no setup: they are per-person files in the area's `memory/logs/`, committed like any file.
 

@@ -603,12 +603,16 @@ rp_one() {
 for dir in "$NR_ROOT"/areas/*; do
   [ -d "$dir" ] || continue
   if [ -d "$dir/.git" ] || [ -f "$dir/.git" ]; then
+    nr_skip_company_area "$dir" && continue
     rp_one "$dir" "areas/$(basename "$dir")"
   fi
 done
 
 if [ -d "$NR_ROOT/.git" ] || [ -f "$NR_ROOT/.git" ]; then
-  if [ ! -d "$REPORT_DIR/.git" ] && [ ! -f "$REPORT_DIR/.git" ]; then
+  if os_area_is_company "$NR_ROOT" "$REPORT_DIR"; then
+    printf 'reports: company pages not written: %s Set report_area: in company-profile.md to the owners'"'"' area.\n' "$(os_area_is_company_msg "$REPORT_AREA")" >&2
+    NR_FAILED=1
+  elif [ ! -d "$REPORT_DIR/.git" ] && [ ! -f "$REPORT_DIR/.git" ]; then
     printf 'reports: company pages not written: areas/%s is not checked out here. Check out that area, or set report_area: in company-profile.md to the owners'"'"' area.\n' "$REPORT_AREA" >&2
     NR_FAILED=1
   elif [ -z "$REPORT_BASE" ]; then
