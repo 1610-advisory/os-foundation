@@ -9,10 +9,14 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
   exit 1
 fi
 
-# The area-is-the-company-repo check (os_area_is_company). Missing file: no area matches.
+# The area-is-the-company-repo check (os_area_is_company). skills/_host/ in the company
+# folder, tools/host/ in the check tools. Missing file: no area matches.
 if [ -f "$(dirname "${BASH_SOURCE[0]}")/../_host/same-repo.sh" ]; then
   # shellcheck disable=SC1091
   . "$(dirname "${BASH_SOURCE[0]}")/../_host/same-repo.sh"
+elif [ -f "$(dirname "${BASH_SOURCE[0]}")/../host/same-repo.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$(dirname "${BASH_SOURCE[0]}")/../host/same-repo.sh"
 else
   os_area_is_company() { return 1; }
   os_area_is_company_msg() { printf 'areas/%s is the company repo.' "$1"; }
