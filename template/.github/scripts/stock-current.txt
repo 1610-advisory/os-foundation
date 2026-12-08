@@ -10,7 +10,6 @@
 0fdc603a97f596da3c797ac5ec38675d1ed32bf3 skills/upgrade/v0/AGENTS.md
 10c319524f2068e2b81768172319458380eb386b .github/scripts/review-diff.sh
 11b8847d01f240c2a8fc53463664aef0a1384867 skills/add-area/templates/_area/CLAUDE.md
-129f837a532c113f4c119a5c64e1b8b04e0fe427 skills/kernel-cli/SKILL.md
 142475e4d020622e7a27ea67102c285705c8a8ac skills/skill-creator/eval-viewer/viewer.html
 14e41d6068635f4dd3fb878fd1626312395dda63 skills/skill-creator/agents/analyzer.md
 153edac8768f7e1caa81a173f6346f758a5db6cd skills/add-teammate/workspace/profile/PROFILE.md
@@ -18,6 +17,7 @@
 1b10b503c21b72c3c4bc72a23cc9c02bd161f962 skills/sync/push.sh
 1bb246dbab2b2c861e06ff4727426ae6b466994f skills/add-area/templates/admin/AGENTS.md
 1c100f3f78a38a51d2cdbfab397ba93471bda1ed skills/add-area/templates/_area/.gitattributes
+1e05c2c6c68c701d060166eb2fd58f7583d996f7 skills/kernel-cli/SKILL.md
 20fd10d94f3fcec04a96ead8d85a7fe1f0e70a4c skills/remove-leak/remove-leak.sh
 215e0a6369659b47d22d218325922ac276701f07 skills/add-teammate/workspace/memory/logs/README.md
 2216f6bc324c1f0e20f4da2eac141d413f934c80 skills/add-automation/git-guard.sh

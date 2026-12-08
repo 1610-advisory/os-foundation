@@ -4,9 +4,9 @@ description: >
   Use the company kernel from the terminal with the `ops` command: find a named request,
   read its input, run it as yourself, behind the same locks and audit log as the app and
   the connector; and read the company knowledge base (KB: the notes your account may read) with
-  `ops notes`. Use when a git user in Claude Code (or a similar agent) asks to "look up a
+  `ops notes`, and the company's shared skills with `ops skills`. Use when a git user in Claude Code (or a similar agent) asks to "look up a
   customer", "add a job", "what is on my day", "run <request>", "check the CRM", "check the
-  KB", "check the brain", "what do our notes say about X", "find the SOP for X", or any question about live
+  KB", "check the brain", "what do our notes say about X", "find the SOP for X", "how do we do X here", or any question about live
   records or notes outside this folder, and `level:` in company-profile.md is `app`.
 ---
 
@@ -49,6 +49,18 @@ A folder that is in no area is for owners and admins only. On a client with heal
 - `ops notes` lists no roots, or a folder you need is missing: ask the owner or an admin to add you to the area, or to link the folder to an area. `ops notes` is not a command: this door is older, so read the area folders on this computer.
 - To change a note, edit it in the area folder on this computer and let the normal sync push it. The door does not write notes yet.
 - When you use a note from the door in an answer, give its path. Do not copy a whole note into another area.
+
+### Shared skills
+
+Skills are how this company does a kind of task (for example a quote follow-up). The door shows the skills of the company, of your areas and of your workspace, with the same access as notes (door 0.5.3 and later).
+
+1. `ops skills ls [<root>]` lists the skills you may read.
+2. `ops skills cat <root>/<name>` reads one. Read it before you do that kind of task, and follow it.
+3. `ops notes cat <root>/skills/<name>/<file>` reads a file that the skill names.
+
+- "No skills you may read yet" is an answer, not an error.
+- `ops skills` is read only. To change a skill, edit it in the area folder on this computer.
+- `ops skills` is not a command: this door is older. Use the skills on this computer.
 
 ## 4. Exit codes
 

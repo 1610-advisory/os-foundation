@@ -1,5 +1,6 @@
 # git blob id and path of every stock file the template has shipped
 # under skills/ and .github/. Written by tests/static/stock-hashes.sh --write.
+000e10967f13f31ed9554be894fb8db55fe94503 skills/kernel-cli/SKILL.md
 003bccc2721786781c28620a5ea4ff28bf1f1a5f skills/remove-teammate/CLI.md
 0054e3904c636736510d9db9cebe1264601aa240 skills/ingest/SKILL.md
 00ce2af2158ef2f5bf171bea5fb77c6fe71b73c6 skills/sync/CLI.md
@@ -157,6 +158,7 @@
 1d3e372c2b8ce6aaa5122deb2e3ac3a5fe1beeb8 skills/add-teammate/workspace/AGENTS.md
 1dbad70c8b023bd56bf9ddaa0ea794610486166a .github/scripts/model-review.sh
 1dd4e49f895e993c8ea0ed468aae938d8e5c271c skills/add-teammate/lib.sh
+1e05c2c6c68c701d060166eb2fd58f7583d996f7 skills/kernel-cli/SKILL.md
 1e095e7c0d0d4a84c3604fcd88082fbdff114557 skills/add-area/templates/_area/AGENTS.md
 1e1b150e11f701961262c43d9a46e159b872c22c skills/lint/lint.sh
 1e884afad90bdd0c11e30a56a96912d6324fdb94 .github/scripts/tools-release
