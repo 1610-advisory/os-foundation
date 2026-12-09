@@ -65,6 +65,7 @@
 5b4c92b5660423a69f5b7ed08e3700cb277d6a94 skills/upgrade/SKILL.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
 5ca8a70109b3e3d8b30feac8fe583459900680b7 skills/suggest/tell.sh
+5dbb1654a5dad2fb689e9bd1ccfda6cbc82747c7 .github/scripts/tools-release
 5f0553580f7987f9e6f5bfcc831d43edccf92c41 skills/sync/jobs/macos-calendar.plist
 5f835691864e37f487635fec7385074c871a7388 skills/upgrade/refresh.sh
 6017d8d41137f18279db1c70e79b3b8891cd0850 .github/scripts/tools/host/same-repo.sh
@@ -74,7 +75,7 @@
 63d25127a287fab14dc74f4342a26cf838d20732 skills/sync/jobs/windows-task.xml
 64a71a8617a210d291725b31178be2dcf1991449 skills/nightly-review/CLI.md
 729d7cb3de64397304317c21946b3b4f0d6bbb63 skills/lint/CLI.md
-748aa26a140ae555d57b2151d0450910e6a6780b .github/scripts/tools-release
+7436c0964f6bb0d8f40ac72f3eb23d300aa8a77c .github/workflows/checks.yml
 753c4327724a15b18eec9341eb5198f572020672 skills/sync/jobs/linux-calendar.timer
 75b7ecd19f39bb6376ec2a76eb62662bc2a70ab2 skills/add-teammate/workspace/drafts/README.md
 799ce9685fbe9f475a720a11b754e16fa011ad6e skills/sync/pull.sh
@@ -111,11 +112,13 @@
 9ec1abfba7ebefcbec529d62640c9709fb1fa1a1 skills/skill-creator/SKILL.md
 9f0c35ec123909da8d50fff421bbcdc5eac6070a skills/add-automation/git-credential-os-automation
 a5cfe83e1355961dbd21b5981ce890eb43b4692c skills/skill-creator/UPSTREAM.json
+a619ddba2082b532c9ab7ad804dc928c1d8be88a .github/scripts/look-check.sh
 a6940ee64e613e092e0c9ebb346ba149ce501138 skills/remote-setup/set-settings.sh
 a8d52623f9116e479353c7e36d9726cff7438970 skills/sync/sync.sh
 ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitignore
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
 affcf381ec7c9757ecaf00c7af343634a1aa7668 skills/add-automation/CLI.md
+b0db8ee6a9799bb42be71ba1cbba43ae2895890b .github/scripts/run-checks.sh
 b1d8cc00e644e7fbd2c4e40f2634022eae3a62b1 skills/add-teammate/workspace/CLAUDE.md
 b48e2800cf28411b7d0a9aa41a7b423961f4eaac skills/add-teammate/workspace/skills/README.md
 b542dbf1dd1771a0ce60c4211335383d4b3c07b2 skills/reports/report-prompt.md
@@ -169,8 +172,6 @@ ebb22a01eba9df2d52686d40dee2b0db787a41db skills/reports/run.sh
 ec7ea755f5d7d038730ab7b4ce20ad0e66bfb423 skills/reports/CLI.md
 ed8e1dddce77b16af13c6f36b3fe86c4ac7c590c skills/skill-creator/scripts/quick_validate.py
 ee5917925c64da2b78932102e9ec73e1e869fbe4 skills/suggest/SKILL.md
-ee993cbc4eb470a250ec60b7a61eec420f4596c4 .github/scripts/run-checks.sh
-f1268a60d7d212449dfa78f062555426af0f6f06 .github/workflows/checks.yml
 f44456e5950111f484aa23ec05a1fe7646260890 skills/company-skills/SKILL.md
 f48eac444656ddc41204aac1760a217951ce609e skills/skill-creator/scripts/package_skill.py
 f53decd53c24b9c02d6606dbd1cf87c0f280e1e3 skills/upgrade/v0-hashes.txt
