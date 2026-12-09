@@ -12,10 +12,18 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 - **`add-area` and `team-on.sh` refuse it.** `add-area` checks a repo URL, and the new folder, with `skills/_host/same-repo.sh` before it goes on. `team-on.sh` stops with the same line before it pushes anything.
 - **Check tools release `2026120801`.** The check tools carry the new lint check and `tools/host/same-repo.sh`. A team company gets them with `upgrade --refresh`.
 
+**Checks**
+- **A clean pass posts no comment.** The `checks` job used to post a pull request comment on every run, a clean pass too. Each comment sends an email to everyone who watches the repo. Now a run where the gates pass, the model review passes and nothing waits for an owner posts no comment. The result is in the job summary (the gates line and the review) and in the check status. A failed review still posts its finding on the pull request. A pass that waits for an owner still posts "WAITING FOR OWNER". The `override by` and `approved by` lines, the "ignored" notices and the `/approve` path are as before.
+- **Check tools release `2026120802`.** A team company gets this with `upgrade --refresh`.
+
+**Rules**
+- **No @mentions from agents.** `AGENTS.md` section 7 has a new rule: an agent never @mentions, assigns or requests a review from a person on the host. It names the person in plain words, without "@", and tells its own person, who decides. Review requests from `CODEOWNERS` stay as they are. Some wording in `AGENTS.md` is shorter so it stays under 9,000 characters. New companies get the rule at setup. An existing company can add the one line by a rules change.
+- **The rule is in every must-have list.** The area templates (`skills/add-area/templates/*/AGENTS.md`) and the inline list in `CLAUDE.md` carry "No pings on the code host" too, so Codex and Grok in an area repo, and apps that do not expand the import, see it. An existing area gets it by a rules change.
+
 **Company Look check (B32)**
 - **A pull request that changes `ops/views/` runs the app's own checks.** At the `app` level, `ops/views/client/theme.toml` holds the company Look. The checks now run `ops-server check-views` on the pull request's `ops/views/`, so a Look the app would refuse (for example colors that fail the contrast check) fails the pull request. The check uses the ops-server image already on the company's own runner: set the repo variables `OS_RUNNER` (that runner) and `OS_LOOK_IMAGE` (the image, for example `ops-server:<install>-current`). The image is never pulled. The views go in read only, with no network, copied from the pull request's commit with git.
 - **On any other runner it is skipped, with a notice.** The check line says `look: skipped (needs the company runner)`. A skip is not a pass. A pull request that does not change `ops/views/` says `look: not changed`.
-- **Check tools release `2026120802`.** A team company gets the check with `upgrade --refresh`.
+- **Check tools release `2026120803`.** A team company gets the check with `upgrade --refresh`.
 
 **Knowledge base from the terminal**
 - **`kernel-cli` reads notes.** New section 3: `ops notes ls`, `ops notes search` and `ops notes cat` read the notes your account may read through the door (kernel). A refusal or "not found" is the answer. From door 0.5.2: your areas' folders, your workspace, or all folders for owners and admins. An older door with no `ops notes`: read the area folders. Writes still go through the area folder and sync.

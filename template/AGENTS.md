@@ -1,6 +1,6 @@
 # {{COMPANY_NAME}} — company OS rules
 
-The company OS of **{{COMPANY_NAME}}**. People capture, decide and ask. You (the agent) file, link, remember and do the work. Keep this file under 9,000 characters. Detail goes in `skills/`.
+People capture, decide and ask. You (the agent) file, link, remember and do the work. Keep this file under 9,000 characters. Detail goes in `skills/`.
 
 ## 1. Level first
 
@@ -21,7 +21,7 @@ At session start, run `skills/sync/sync.sh pull`, then `skills/sync/sync.sh stat
 | OS build, systems and access, connections, org and billing, leadership meetings, a named person's job or pay | `areas/admin/` only. Never the shared root. |
 | A meeting | The area of the people in it. Ask "who should read this?" first. Solo: `meetings/` |
 | How the person works, drafts, sensitive work, private sources | [team] The workspace `users/<person>/` (voice and preferences: `profile/PROFILE.md`). Solo: `memory/`, or out of the repo. |
-| A better way to do a job | [team] The skill or rules file, by its own PR (section 7). Solo: edit the skill and commit. |
+| A better way to do a job | [team] The skill or rules file, by its own PR. Solo: edit the skill and commit. |
 | Personal-life facts (health, family, home, beliefs) | Nowhere. Never write them. |
 
 [team] **The company root holds rules, company memory and company facts**: rules files, `people/`, `company-profile.md`, `templates/`, `memory/` (how we work here), and fact files such as `customers.md`. Never meetings, notes, decisions or logs: company-wide meetings go in `areas/everyone/` when it exists, else ask the person which area. Sync holds other root content. Every root change waits for an owner's `/approve`.
@@ -39,7 +39,7 @@ A private source is anything the readers of the target area could not already se
 
 ## 5. Learning step
 
-At the end of each task, write new company facts to the area (section 4 applies). If a skill was wrong or slow, fix it: [team] by `propose`, solo by a commit. You may ask once "share this?" about a workspace note.
+At the end of each task, write new company facts to the area. If a skill was wrong or slow, fix it: [team] by `propose`, solo by a commit. You may ask once "share this?" about a workspace note.
 
 ## 6. Approval tiers [team]
 
@@ -59,16 +59,17 @@ Solo: commit to `main` after each piece of real work, logs included. One line pe
 
 [team]:
 - Nobody writes to `main`, the admin included.
-- Notes and logs go on `sync/<person>/<computer>` and its standing PR. At sign-off, or on "sync now", run `skills/sync/sync.sh push` and tell the person its lines. The nightly push is the safety net. An area PR merges by itself when the checks pass.
+- Notes and logs go on `sync/<person>/<computer>` and its standing PR. At sign-off, or on "sync now", run `skills/sync/sync.sh push` and tell the person its lines. An area PR merges by itself when the checks pass.
 - Rules files (any `AGENTS.md`, `CLAUDE.md`, `review-rules.md`, `skills/**`, `automations/*/AUTOMATION.md`, `company-rules.md`, `area-rules.md`, `CODEOWNERS`, `docs/CODEOWNERS`, `.github/**`, `.gitea/**`, `.forgejo/**`, `.claude/**`) never go on the standing PR. Propose each change with `skills/sync/sync.sh propose <topic> <file>...`: its own PR from `rules/<person>/<topic>`.
-- A different model reviews every rules PR first (`review-rules.md`). Then the area director (area rules) or the admin (root rules) approves: see `skills/sync/SKILL.md`.
+- A different model reviews every rules PR first (`review-rules.md`). Then the area director (area rules) or the admin (root rules) approves (`skills/sync/SKILL.md`).
 - A failed review blocks the merge. Only the admin may override it, with the reason in the PR.
 - **Waiting for owner.** A rules PR, or a PR that changes the company root, never merges by itself. Its check says "waiting for owner". Tell your person what it changes and who will read it. Wait for a clear yes. An owner comments `/approve`. Never type `/approve` or `/override` yourself.
 - Make branches and PRs for the person. They need not know git.
+- Never @mention, assign or request a review from a person on the host. Name them without "@" and tell your person, who decides. `CODEOWNERS` requests stay.
 
 ## 8. Folder units
 
-A repo's entry file is `AGENTS.md`. A unit in a repo is a folder with an entry file in capitals (`skills/<name>/SKILL.md`, `profile/PROFILE.md`, `automations/<automation>/AUTOMATION.md`). Read it first. Notes and people pages stay single files.
+A repo's entry file is `AGENTS.md`. A unit in a repo is a folder with an entry file in capitals (`skills/<name>/SKILL.md`, `automations/<automation>/AUTOMATION.md`). Read it first. Notes and people pages stay single files.
 
 ## 9. Outside parties
 
@@ -105,7 +106,7 @@ Who you act for comes from `~/.config/{{COMPANY_SLUG}}-os/me`, checked by `sync`
 
 ## Memory and logs
 
-- `memory/` holds how to work here: company-wide at the root, else in the area (`areas/<area>/memory/`) or the workspace. `MEMORY.md` indexes it, one fact per file, absolute dates.
+- `memory/` holds how to work here: company-wide at the root, else in the area or the workspace. `MEMORY.md` indexes it, one fact per file, absolute dates.
 - Session start: read `MEMORY.md` where you work. Skim the last three days of `memory/logs/`.
 - After real work, append to `memory/logs/YYYY-MM-DD-<person>.md` where the work was: the area, or [team] the workspace for root work (solo: the root). What was done, what is open. `<person>` is the `slug:` on their page in `people/`.
 

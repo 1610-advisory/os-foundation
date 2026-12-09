@@ -1477,6 +1477,7 @@ class OverrideHonourTests(unittest.TestCase):
                 "RUNNER_TEMP": str(root / "runner"),
                 "FAKE_COMMENTS": str(root / "comments.json"),
                 "FAKE_POSTED": str(root / "posted.md"),
+                "GITHUB_STEP_SUMMARY": str(root / "summary.md"),
                 "JOB_TOKEN": KEY,
                 "GITHUB_REPOSITORY": "acme/acme-os",
                 "GITHUB_SERVER_URL": "https://github.com",
@@ -1487,18 +1488,35 @@ class OverrideHonourTests(unittest.TestCase):
     def line(self, user="acme-admin", head=None):
         return f"override by {user} for {head or self.HEAD}: too large\n"
 
-    def test_comment_shows_the_gates_above_the_review(self):
-        # v1.0.2: the override line names lint and the secret scan, so the comment says
-        # how they went, above the model review's own text.
+    def test_clean_pass_posts_no_comment(self):
+        # v1.0.8: a clean pass posts no comment (each one emails everyone who watches the
+        # repo). The job summary keeps the gates and the review, as the comment did.
         result = self.run_checks([], review="SUMMARY: ok\nVERDICT: PASS", lint=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        posted = (self.root / "posted.md").read_text(encoding="utf-8")
-        self.assertEqual(posted, "secret scan: pass, lint: pass\n\nSUMMARY: ok\nVERDICT: PASS\n")
+        self.assertFalse((self.root / "posted.md").exists())
+        summary = (self.root / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("secret scan: pass, lint: pass\nSUMMARY: ok\nVERDICT: PASS\n", summary)
 
-    def test_comment_names_the_look_check_when_the_base_has_it(self):
-        # B32: a pull request that does not touch ops/views/ says so; the line keeps lint first.
+    def test_failed_review_comment_shows_the_gates_above_the_review(self):
+        # v1.0.2: the override line names lint and the secret scan, so the comment says
+        # how they went, above the model review's own text.
+        result = self.run_checks([], review="FINDING: 1 a.md:1 A price.\nVERDICT: FAIL", lint=True)
+        self.assertEqual(result.returncode, 1)
+        posted = (self.root / "posted.md").read_text(encoding="utf-8")
+        self.assertEqual(posted, "secret scan: pass, lint: pass\n\nFINDING: 1 a.md:1 A price.\nVERDICT: FAIL\n")
+
+    def test_gates_line_names_the_look_check_when_the_base_has_it(self):
+        # B32: a pull request that does not touch ops/views/ says so; the line keeps lint first. A clean pass posts
+        # no comment (v1.0.8), so the line is in the job summary.
         result = self.run_checks([], review="SUMMARY: ok\nVERDICT: PASS", lint=True, look=True)
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / "posted.md").exists())
+        summary = (self.root / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("secret scan: pass, lint: pass, look: not changed\n", summary)
+
+    def test_failed_review_comment_names_the_look_check(self):
+        result = self.run_checks([], review="FINDING: 1 a.md:1 A price.\nVERDICT: FAIL", lint=True, look=True)
+        self.assertEqual(result.returncode, 1)
         posted = (self.root / "posted.md").read_text(encoding="utf-8")
         self.assertTrue(posted.startswith("secret scan: pass, lint: pass, look: not changed\n\n"), posted)
 
@@ -2108,13 +2126,17 @@ class OwnerWaitTests(unittest.TestCase):
     def test_area_note_passes_by_itself(self):
         result = self.run_checks([], review="SUMMARY: ok\nVERDICT: PASS")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn("WAITING FOR OWNER", (self.root / "posted.md").read_text(encoding="utf-8"))
+        # v1.0.8: a clean pass posts no comment.
+        self.assertFalse((self.root / "posted.md").exists())
+        self.assertNotIn("WAITING FOR OWNER", result.stdout + result.stderr)
 
     def test_root_file_waits_for_owner(self):
+        # A pass that waits for an owner still posts: the person must read why.
         self.company()
         result = self.run_checks([], review="SUMMARY: ok\nVERDICT: PASS")
         self.assertEqual(result.returncode, 1)
         posted = (self.root / "posted.md").read_text(encoding="utf-8")
+        self.assertIn("VERDICT: PASS", posted)
         self.assertIn("WAITING FOR OWNER", posted)
         self.assertIn("a.md", posted)
         self.assertIn("An agent never types /approve", posted)
@@ -2128,6 +2150,8 @@ class OwnerWaitTests(unittest.TestCase):
              "association": "NONE"},
         ], review="SUMMARY: ok\nVERDICT: PASS")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # Nothing waits any more: a clean pass, so no comment.
+        self.assertFalse((self.root / "posted.md").exists())
 
     def test_approval_for_another_head_or_by_a_person_does_not_count(self):
         self.company()
@@ -2148,3 +2172,5 @@ class OwnerWaitTests(unittest.TestCase):
              "association": "NONE"},
         ], review="SUMMARY: leadership note\nVERDICT: FAIL")
         self.assertEqual(result.returncode, 1)
+        # A failed review always posts: the finding must show on the pull request.
+        self.assertIn("VERDICT: FAIL", (self.root / "posted.md").read_text(encoding="utf-8"))

@@ -14,6 +14,7 @@ Some apps do not expand the import above. These rules hold in every session here
 - **Records stay in their tool** (customers, jobs): never in markdown. A note names only the record's key.
 - **Private sources** (DMs, a personal mailbox, 1:1s, HR, pay): [team] keep them in the person's workspace. Solo: keep them out of the repo. Only plain facts go to an area: no quotes, no "X said in a DM".
 - **Changes.** Solo: commit to `main`. [team]: nobody writes to `main`. Rules files (`AGENTS.md`, `CLAUDE.md`, `skills/`) go by their own PR. A PR that waits for an owner: explain it in plain words and wait for a clear yes. Never type `/approve` or `/override` yourself.
+- **No pings on the code host.** Never @mention, assign or request a review from a person on the host. Name them without "@" and tell your person, who decides. `CODEOWNERS` requests stay.
 - **Git only in the repo you mean.** No destructive git (`git clean -x`, `git reset --hard`, `git rm -r` across `areas/`) at the company root.
 - **Ask first** before you send, post, publish, pay or delete anything outside this folder.
 - **No working copy in a synced folder** (iCloud Drive, Dropbox, OneDrive, Google Drive).
