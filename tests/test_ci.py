@@ -1732,7 +1732,7 @@ class LookCheckTests(unittest.TestCase):
             if [ "$1" = run ]; then
               printf '%s\\n' "$*" >> "$FAKE_CALLS"
               for a in "$@"; do case "$a" in *:/views:ro) src=${a%:/views:ro} ;; esac; done
-              (cd "$src" && find . | sort) >> "$FAKE_CALLS"
+              (cd "$src" && find . | sort && cat ./theme.toml 2>/dev/null) >> "$FAKE_CALLS"
               [ -n "${FAKE_OUT:-}" ] && printf '%s\\n' "$FAKE_OUT"
               exit "${FAKE_RC:-0}"
             fi
@@ -1798,7 +1798,7 @@ class LookCheckTests(unittest.TestCase):
         self.assertEqual(self.docker_ran(), "")
 
     def test_pass_runs_the_image_offline_on_the_head_views_only(self):
-        self.change_views(link=True)
+        self.change_views()
         (self.repo / "ops" / "views" / "client" / "draft.toml").write_text("not committed\n", encoding="utf-8")
         result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"})
         self.assertEqual((result.returncode, result.stdout.strip()), (0, "look: pass"), result.stderr)
@@ -1808,7 +1808,42 @@ class LookCheckTests(unittest.TestCase):
             self.assertIn(part, ran)
         self.assertIn("./theme.toml", ran)
         self.assertNotIn("draft.toml", ran)  # the working tree is not read
-        self.assertNotIn("hosts", ran)  # links are removed
+
+    def test_a_link_under_views_fails_on_every_runner(self):
+        self.change_views(link=True)
+        for env in ({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"},
+                    {"RUNNER_ENVIRONMENT": "github-hosted"}):
+            result = self.check(env)
+            self.assertEqual((result.returncode, result.stdout.strip()), (1, "look: fail"), env)
+            self.assertIn("ops/views/client/hosts is not a plain file (git mode 120000)", result.stderr)
+        self.assertEqual(self.docker_ran(), "")
+
+    def test_the_client_folder_as_a_link_fails(self):
+        (self.repo / "ops" / "views").mkdir(parents=True)
+        os.symlink("/etc", self.repo / "ops" / "views" / "client")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "link")
+        result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (1, "look: fail"))
+        self.assertEqual(self.docker_ran(), "")
+
+    def test_gitattributes_cannot_change_what_is_checked(self):
+        # export-subst would expand $Format:...$ in git archive; the check must see the stored bytes.
+        views = self.repo / "ops" / "views" / "client"
+        views.mkdir(parents=True)
+        (views / ".gitattributes").write_text("theme.toml export-subst\n", encoding="utf-8")
+        (views / "theme.toml").write_text('version = 2\n[light]\nprimary = "$Format:#f2c230$"\n', encoding="utf-8")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "attrs")
+        result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('primary = "$Format:#f2c230$"', self.docker_ran())
+
+    def test_a_git_error_is_not_no_change(self):
+        self.change_views()
+        result = run(["bash", str(SCRIPTS / "look-check.sh"), "--base", "0" * 40, "--head", self.sha(self.repo)],
+                     cwd=self.repo, env={"PATH": str(self.bin) + os.pathsep + os.environ["PATH"]})
+        self.assertEqual((result.returncode, result.stdout.strip()), (2, "look: fail"))
 
     def test_a_refused_look_fails(self):
         self.change_views()

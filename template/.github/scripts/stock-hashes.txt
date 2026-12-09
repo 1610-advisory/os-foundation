@@ -1169,6 +1169,7 @@ ea04d46abe3d217c68c982cdd3a2537701c03f1b skills/sync/CLI.md
 ea85180b7bfa61bc5971ca153c73abeb82cef4cc skills/_host/forgejo.sh
 eae30da833ff78a4ccb426b2a805d4870d59bd28 skills/_host/README.md
 eb3c81fa9a680eba98538adf0a3f60d433023211 skills/sync/re-apply.md
+eb608e45e54001da27c0bf83e48cc7fb5d6d4808 .github/scripts/look-check.sh
 eba31a45d2f00b4d3d4e2ba2e22780c69f62ed09 skills/add-teammate/join.sh
 ebb22a01eba9df2d52686d40dee2b0db787a41db skills/reports/run.sh
 ec7ea755f5d7d038730ab7b4ce20ad0e66bfb423 skills/reports/CLI.md

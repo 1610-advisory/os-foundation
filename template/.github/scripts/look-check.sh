@@ -16,11 +16,12 @@ the company's own host, and OS_LOOK_IMAGE names the ops-server image there
 (for example ops-server:<install>-current). The image is never pulled. On any
 other runner it prints a notice and skips: a skip is not a pass.
 
-The head is data: its ops/views/client/ is copied out with git and mounted
-read only in a container with no network.
+The head is data: the stored files of its ops/views/client/ are copied out of
+git objects (no .gitattributes, no working tree) and mounted read only in a
+container with no network. A link or sub-repo under ops/views/ fails.
 
 Prints one status line on stdout, the last line:
-  look: pass | look: fail | look: not changed |
+  look: pass | look: pass (no view files) | look: fail | look: not changed |
   look: skipped (needs the company runner)
 Exit 0 = pass, skipped or not changed; 1 = the checks refuse the views;
 2 = bad arguments or the check could not run.
@@ -54,11 +55,59 @@ skip() {
   exit 0
 }
 
-if [ -z "$(git diff --name-only "$base" "$head" -- ops/views/ 2>/dev/null)" ]; then
+if ! changed=$(git diff --name-only "$base" "$head" -- ops/views/); then
+  echo "look check failed: git could not compare the commits" >&2
+  echo "look: fail"
+  exit 2
+fi
+if [ -z "$changed" ]; then
   echo "look: not changed"
   exit 0
 fi
 
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+views="$work/client"
+mkdir "$views"
+# The stored blobs of the head's ops/views/, from git objects: no working-tree file, and no .gitattributes
+# (git archive would apply export-subst or export-ignore from the pull request). Only plain files: a link, a
+# sub-repo or any other entry under ops/views/ fails, so what is checked is what merges.
+list="$work/list"
+if ! git ls-tree -r -z --full-tree "$head" -- ops/views > "$list"; then
+  echo "look check failed: git could not read the head commit" >&2
+  echo "look: fail"
+  exit 2
+fi
+count=0
+while IFS= read -r -d '' entry; do
+  meta=${entry%%$'\t'*}
+  path=${entry#*$'\t'}
+  mode=${meta%% *}
+  oid=${meta##* }
+  case "$mode" in
+    100644|100755) ;;
+    *)
+      echo "look check failed: ${path} is not a plain file (git mode ${mode}); links and sub-repos are refused under ops/views/" >&2
+      echo "look: fail"
+      exit 1
+      ;;
+  esac
+  case "$path" in
+    ops/views/client/*) rel=${path#ops/views/client/} ;;
+    *) continue ;;
+  esac
+  case "/$rel/" in
+    */../*|*/./*|//) echo "look check failed: bad path ${path}" >&2; echo "look: fail"; exit 1 ;;
+  esac
+  mkdir -p "$views/$(dirname "$rel")"
+  git cat-file blob "$oid" > "$views/$rel"
+  count=$((count + 1))
+done < "$list"
+if [ "$count" -eq 0 ]; then
+  # The head has no files in ops/views/client/: the app keeps its default views.
+  echo "look: pass (no view files)"
+  exit 0
+fi
 image=${OS_LOOK_IMAGE:-}
 if [ "${RUNNER_ENVIRONMENT:-}" = "github-hosted" ]; then
   skip "it needs the company runner (set the repo variables OS_RUNNER and OS_LOOK_IMAGE)"
@@ -79,19 +128,6 @@ if ! docker image inspect "$image" >/dev/null 2>&1; then
   skip "the image named in OS_LOOK_IMAGE is not on this runner"
 fi
 
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
-mkdir "$work/out"
-# Only the head's ops/views/, from git: no working-tree file, no link outside the folder.
-git archive --format=tar "$head" ops/views | tar -x -C "$work/out"
-# check-views takes the client folder itself (paths in its output are client/<file>).
-views="$work/out/ops/views/client"
-if [ ! -d "$views" ]; then
-  # The head has no ops/views/client/: nothing to check.
-  echo "look: not changed"
-  exit 0
-fi
-find "$views" -type l -delete
 chmod -R a+rX "$work"
 
 log="$work/log"

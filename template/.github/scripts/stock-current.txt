@@ -104,7 +104,6 @@
 93eb85cc23663adf23ee6594d3a0ef6b35e2edbc skills/upgrade/rename.sh
 94c064a67faee5aaef9f77ff5f35227ccbcbc915 .github/scripts/tools/host/profile.sh
 94c064a67faee5aaef9f77ff5f35227ccbcbc915 skills/_host/profile.sh
-95c1412deb7cf7597b4a22998fd131888acc9aea .github/scripts/look-check.sh
 97ad2ae46c25b094bc9fc89274f1f197c29c5afd skills/sync/jobs/linux-interval.timer
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh
@@ -167,6 +166,7 @@ e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 skills/skill-creator/scripts/__init__.p
 e73bb906dc57c011056741cbe6dfa726fc0d5fa1 skills/add-teammate/team-on.sh
 e9278ad07cd5c2b0b7738f778e68963b6c613580 skills/undo-run/SKILL.md
 eb3c81fa9a680eba98538adf0a3f60d433023211 skills/sync/re-apply.md
+eb608e45e54001da27c0bf83e48cc7fb5d6d4808 .github/scripts/look-check.sh
 ebb22a01eba9df2d52686d40dee2b0db787a41db skills/reports/run.sh
 ec7ea755f5d7d038730ab7b4ce20ad0e66bfb423 skills/reports/CLI.md
 ed8e1dddce77b16af13c6f36b3fe86c4ac7c590c skills/skill-creator/scripts/quick_validate.py
