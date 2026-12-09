@@ -70,18 +70,27 @@ if [ -z "$changed" ]; then
   exit 0
 fi
 # ops and ops/views must be real folders in the head (or absent): a link there would make the app read other files.
+# git ls-tree with no trailing slash prints the entry itself; keep only the record whose path is exactly $dir.
+entries=$(mktemp)
 for dir in ops ops/views; do
-  if ! entry=$(git ls-tree "$head" -- "$dir"); then
+  if ! git ls-tree -z "$head" -- "$dir" > "$entries"; then
+    rm -f "$entries"
     fail_git "read the head commit"
   fi
+  entry=""
+  while IFS= read -r -d '' rec; do
+    if [ "${rec#*$'\t'}" = "$dir" ]; then entry=${rec%%$'\t'*}; fi
+  done < "$entries"
   [ -n "$entry" ] || continue
   mode=${entry%% *}
   if [ "$mode" != "040000" ]; then
+    rm -f "$entries"
     echo "look check failed: ${dir} is not a plain folder (git mode ${mode}); links and sub-repos are refused" >&2
     echo "look: fail"
     exit 1
   fi
 done
+rm -f "$entries"
 if ! changed=$(git diff --name-only "$base" "$head" -- ops/views); then
   fail_git "compare the commits"
 fi

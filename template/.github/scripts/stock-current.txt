@@ -112,11 +112,11 @@
 9ec1abfba7ebefcbec529d62640c9709fb1fa1a1 skills/skill-creator/SKILL.md
 9f0c35ec123909da8d50fff421bbcdc5eac6070a skills/add-automation/git-credential-os-automation
 a5cfe83e1355961dbd21b5981ce890eb43b4692c skills/skill-creator/UPSTREAM.json
+a619ddba2082b532c9ab7ad804dc928c1d8be88a .github/scripts/look-check.sh
 a6940ee64e613e092e0c9ebb346ba149ce501138 skills/remote-setup/set-settings.sh
 a8d52623f9116e479353c7e36d9726cff7438970 skills/sync/sync.sh
 ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitignore
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
-ae6081fd45d1d3266748d7991723e763ac95e815 .github/scripts/look-check.sh
 affcf381ec7c9757ecaf00c7af343634a1aa7668 skills/add-automation/CLI.md
 b1d8cc00e644e7fbd2c4e40f2634022eae3a62b1 skills/add-teammate/workspace/CLAUDE.md
 b48e2800cf28411b7d0a9aa41a7b423961f4eaac skills/add-teammate/workspace/skills/README.md

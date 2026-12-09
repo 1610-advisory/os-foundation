@@ -1866,6 +1866,16 @@ class LookCheckTests(unittest.TestCase):
         result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"})
         self.assertEqual((result.returncode, result.stdout.strip()), (0, "look: not changed"), result.stderr)
 
+    def test_real_folders_with_other_files_beside_the_views_pass(self):
+        # Review round 3 asked: a real ops/ or ops/views/ whose first entry is a file must not fail.
+        (self.repo / "ops" / "views").mkdir(parents=True)
+        (self.repo / "ops" / "notes.md").write_text("n\n", encoding="utf-8")
+        (self.repo / "ops" / "views" / "README.md").write_text("r\n", encoding="utf-8")
+        (self.repo / "ops" / "views" / ".gitattributes").write_text("*.toml text\n", encoding="utf-8")
+        self.change_views()
+        result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, "look: pass"), result.stderr)
+
     def test_gitattributes_cannot_change_what_is_checked(self):
         # export-subst would expand $Format:...$ in git archive; the check must see the stored bytes.
         views = self.repo / "ops" / "views" / "client"

@@ -854,6 +854,7 @@ a5a0cc9b1c8344021a4ca2531df59a6582934908 skills/add-bot/CLI.md
 a5c40aab9f3ed838f9f710044c7ac456bf70a2ec .github/scripts/tools/secret-scan.sh
 a5c40aab9f3ed838f9f710044c7ac456bf70a2ec skills/sync/secret-scan.sh
 a5cfe83e1355961dbd21b5981ce890eb43b4692c skills/skill-creator/UPSTREAM.json
+a619ddba2082b532c9ab7ad804dc928c1d8be88a .github/scripts/look-check.sh
 a66c42cc9738825f6d97d856ab63502a057dc23c .github/scripts/tools-release
 a6940ee64e613e092e0c9ebb346ba149ce501138 skills/remote-setup/set-settings.sh
 a711b776d9e46b7a683c51acbc26cecc84dee5b2 skills/reports/run.sh
