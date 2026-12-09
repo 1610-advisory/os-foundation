@@ -12,6 +12,11 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 - **`add-area` and `team-on.sh` refuse it.** `add-area` checks a repo URL, and the new folder, with `skills/_host/same-repo.sh` before it goes on. `team-on.sh` stops with the same line before it pushes anything.
 - **Check tools release `2026120801`.** The check tools carry the new lint check and `tools/host/same-repo.sh`. A team company gets them with `upgrade --refresh`.
 
+**Company Look check (B32)**
+- **A pull request that changes `ops/views/` runs the app's own checks.** At the `app` level, `ops/views/client/theme.toml` holds the company Look. The checks now run `ops-server check-views` on the pull request's `ops/views/`, so a Look the app would refuse (for example colors that fail the contrast check) fails the pull request. The check uses the ops-server image already on the company's own runner: set the repo variables `OS_RUNNER` (that runner) and `OS_LOOK_IMAGE` (the image, for example `ops-server:<install>-current`). The image is never pulled. The views go in read only, with no network, copied from the pull request's commit with git.
+- **On any other runner it is skipped, with a notice.** The check line says `look: skipped (needs the company runner)`. A skip is not a pass. A pull request that does not change `ops/views/` says `look: not changed`.
+- **Check tools release `2026120802`.** A team company gets the check with `upgrade --refresh`.
+
 **Knowledge base from the terminal**
 - **`kernel-cli` reads notes.** New section 3: `ops notes ls`, `ops notes search` and `ops notes cat` read the notes your account may read through the door (kernel). A refusal or "not found" is the answer. From door 0.5.2: your areas' folders, your workspace, or all folders for owners and admins. An older door with no `ops notes`: read the area folders. Writes still go through the area folder and sync.
 - **`kernel-cli` reads shared skills.** `ops skills ls` and `ops skills cat <root>/<name>` read the skills of the company, your areas and your workspace (door 0.5.3 and later, same access as notes). Read the skill before that kind of task. An older door with no `ops skills`: use the skills on this computer.

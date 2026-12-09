@@ -72,6 +72,8 @@ jobs:
         env:
           JOB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OS_REVIEW_KEY: ${{ secrets.OS_REVIEW_KEY }}
+          # The ops-server image on the company runner (B32), for the Look check. Unset: the check is skipped.
+          OS_LOOK_IMAGE: ${{ vars.OS_LOOK_IMAGE }}
         run: |
           set -euo pipefail
           tools_file="${RUNNER_TEMP:-/tmp}/os-ci/tools-dir"

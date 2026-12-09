@@ -1437,11 +1437,12 @@ class OverrideHonourTests(unittest.TestCase):
         self.HEAD = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
         self.repo = repo
 
-    def run_checks(self, comments, review=None, lint=False):
+    def run_checks(self, comments, review=None, lint=False, look=False):
         root, repo, base = self.root, self.repo, self.base
         scripts = root / "tools" / ".github" / "scripts"
         scripts.mkdir(parents=True)
-        for name in ("run-checks.sh", "lib.sh", "override.sh", "review-diff.sh", "owner-gate.sh"):
+        for name in ("run-checks.sh", "lib.sh", "override.sh", "review-diff.sh", "owner-gate.sh") + (
+                ("look-check.sh",) if look else ()):
             (scripts / name).write_text((SCRIPTS / name).read_text())
         (scripts / "tools").mkdir()
         (scripts / "tools" / "secret-scan.sh").write_text("exit 0\n")
@@ -1493,6 +1494,13 @@ class OverrideHonourTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         posted = (self.root / "posted.md").read_text(encoding="utf-8")
         self.assertEqual(posted, "secret scan: pass, lint: pass\n\nSUMMARY: ok\nVERDICT: PASS\n")
+
+    def test_comment_names_the_look_check_when_the_base_has_it(self):
+        # B32: a pull request that does not touch ops/views/ says so; the line keeps lint first.
+        result = self.run_checks([], review="SUMMARY: ok\nVERDICT: PASS", lint=True, look=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        posted = (self.root / "posted.md").read_text(encoding="utf-8")
+        self.assertTrue(posted.startswith("secret scan: pass, lint: pass, look: not changed\n\n"), posted)
 
     def test_comment_says_lint_was_skipped(self):
         result = self.run_checks([], review="SUMMARY: a price\nVERDICT: FAIL")
@@ -1696,6 +1704,132 @@ class HostReadTests(unittest.TestCase):
         self.assertIn("page=2", urls)
         self.assertNotIn(KEY, result.stdout)
         self.assertIn("last", result.stdout)
+
+
+class LookCheckTests(unittest.TestCase):
+    """B32: look-check.sh runs the app's check-views on ops/views/ only on the company runner."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        repo = self.root / "repo"
+        repo.mkdir()
+        git(repo, "init", "-q", "-b", "main")
+        (repo / "a.md").write_text("a\n", encoding="utf-8")
+        git(repo, "add", ".")
+        git(repo, "commit", "-q", "-m", "init")
+        self.base = self.sha(repo)
+        self.repo = repo
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.calls = self.root / "docker-calls"
+        # A fake docker: image inspect answers from FAKE_IMAGE; run logs its arguments and the mounted files.
+        docker = self.bin / "docker"
+        docker.write_text(textwrap.dedent("""\
+            #!/bin/bash
+            if [ "$1 $2" = "image inspect" ]; then [ "$3" = "${FAKE_IMAGE:-}" ]; exit $?; fi
+            if [ "$1" = run ]; then
+              printf '%s\\n' "$*" >> "$FAKE_CALLS"
+              for a in "$@"; do case "$a" in *:/views:ro) src=${a%:/views:ro} ;; esac; done
+              (cd "$src" && find . | sort) >> "$FAKE_CALLS"
+              [ -n "${FAKE_OUT:-}" ] && printf '%s\\n' "$FAKE_OUT"
+              exit "${FAKE_RC:-0}"
+            fi
+            exit 9
+            """), encoding="utf-8")
+        docker.chmod(0o755)
+
+    @staticmethod
+    def sha(repo):
+        return subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+
+    def change_views(self, link=False):
+        views = self.repo / "ops" / "views" / "client"
+        views.mkdir(parents=True)
+        (views / "theme.toml").write_text('version = 2\n[light]\nprimary = "#f2c230"\n', encoding="utf-8")
+        if link:
+            os.symlink("/etc/hosts", views / "hosts")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "look")
+
+    def check(self, env=None):
+        merged = {"PATH": str(self.bin) + os.pathsep + os.environ["PATH"], "FAKE_CALLS": str(self.calls),
+                  "RUNNER_ENVIRONMENT": "self-hosted", "GITHUB_ACTIONS": "true", "OS_LOOK_IMAGE": ""}
+        merged.update(env or {})
+        return run(["bash", str(SCRIPTS / "look-check.sh"), "--base", self.base, "--head", self.sha(self.repo)],
+                   cwd=self.repo, env=merged)
+
+    def docker_ran(self):
+        return self.calls.read_text(encoding="utf-8") if self.calls.exists() else ""
+
+    def test_no_view_change_does_not_run(self):
+        (self.repo / "b.md").write_text("b\n", encoding="utf-8")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "note")
+        result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, "look: not changed"), result.stderr)
+        self.assertEqual(self.docker_ran(), "")
+
+    def test_hosted_runner_skips_with_a_notice(self):
+        self.change_views()
+        result = self.check({"RUNNER_ENVIRONMENT": "github-hosted", "OS_LOOK_IMAGE": "ops-server:acme-current",
+                             "FAKE_IMAGE": "ops-server:acme-current"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "look: skipped (needs the company runner)")
+        self.assertIn("::notice title=Look check::", result.stderr)
+        self.assertIn("A skip is not a pass.", result.stderr)
+        self.assertEqual(self.docker_ran(), "")
+
+    def test_no_image_variable_or_no_image_skips(self):
+        self.change_views()
+        self.assertEqual(self.check().stdout.strip(), "look: skipped (needs the company runner)")
+        missing = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current"})
+        self.assertEqual((missing.returncode, missing.stdout.strip()), (0, "look: skipped (needs the company runner)"))
+        self.assertIn("not on this runner", missing.stderr)
+        self.assertEqual(self.docker_ran(), "")
+
+    def test_an_image_name_that_is_not_plain_fails(self):
+        self.change_views()
+        for bad in ("--privileged", "ops-server", "ops server:x", "ops-server:x;id"):
+            result = self.check({"OS_LOOK_IMAGE": bad, "FAKE_IMAGE": bad})
+            self.assertEqual(result.returncode, 2, bad)
+            self.assertEqual(result.stdout.strip(), "look: fail", bad)
+        self.assertEqual(self.docker_ran(), "")
+
+    def test_pass_runs_the_image_offline_on_the_head_views_only(self):
+        self.change_views(link=True)
+        (self.repo / "ops" / "views" / "client" / "draft.toml").write_text("not committed\n", encoding="utf-8")
+        result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, "look: pass"), result.stderr)
+        ran = self.docker_ran()
+        for part in ("--pull=never", "--network none", "--read-only", "--cap-drop ALL",
+                     "ops-server:acme-current check-views /views"):
+            self.assertIn(part, ran)
+        self.assertIn("./client/theme.toml", ran)
+        self.assertNotIn("draft.toml", ran)  # the working tree is not read
+        self.assertNotIn("hosts", ran)  # links are removed
+
+    def test_a_refused_look_fails(self):
+        self.change_views()
+        result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current",
+                             "FAKE_RC": "1", "FAKE_OUT": "client/theme.toml: look_contrast: Paper: link on background"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (1, "look: fail"))
+        self.assertIn("look_contrast", result.stderr)
+
+    def test_a_container_that_cannot_start_is_not_called_a_refusal(self):
+        self.change_views()
+        result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current",
+                             "FAKE_RC": "125"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (2, "look: fail"))
+        self.assertIn("could not run", result.stderr)
+
+    def test_run_checks_puts_the_look_in_the_gates_line(self):
+        text = (SCRIPTS / "run-checks.sh").read_text(encoding="utf-8")
+        self.assertIn('bash "$DIR/look-check.sh" --base "$base" --head "$head"', text)
+        self.assertIn('${look:+, ${look}}', text)
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("OS_LOOK_IMAGE: ${{ vars.OS_LOOK_IMAGE }}", workflow)
 
 
 if __name__ == "__main__":

@@ -401,6 +401,7 @@
 4e552457a9e477743ffd9524a4fcf91f77bfe7ed skills/undo-run/CLI.md
 4e80f272b344410877375e21ef09d38857f0d33a skills/sync/push.sh
 4e97ee6eb32061b435b80baf30f791ba681e284c .github/scripts/tools-release
+4ec9ac7fd1d7c98b80300533dd0813ca7b3ee428 .github/scripts/run-checks.sh
 4ef71f8d00d0674b4b08946632a4e7c4d3dc8e6d .github/scripts/checkout.sh
 4f3b31bf41ae59a696da8a5c87c0c2ad0ae24073 skills/remove-leak/SKILL.md
 4f3da04019dbfc4fc9c6a29bdeb96649360aabb4 skills/add-teammate/join.sh
@@ -611,10 +612,12 @@
 7391368316b6696fd261e5699819511fe50fe776 skills/remove-teammate/remove.sh
 73fb338ae6173dbd17e87245eb422ca2262e1135 skills/sync/SKILL.md
 7435310701884ff51ff5c873a3979dfc3788a47c skills/undo-run/SKILL.md
+7436c0964f6bb0d8f40ac72f3eb23d300aa8a77c .github/workflows/checks.yml
 7460f656246d1486a45e757e395dd489cb7b66c3 .github/scripts/tools/add-teammate/lib.sh
 7460f656246d1486a45e757e395dd489cb7b66c3 skills/add-teammate/lib.sh
 7462c673ed6e5268ca8d7171370bbe01abb1764b .github/scripts/tools/add-teammate/lib.sh
 7462c673ed6e5268ca8d7171370bbe01abb1764b skills/add-teammate/lib.sh
+748aa26a140ae555d57b2151d0450910e6a6780b .github/scripts/tools-release
 74b15336925f04f0843631c83e7fe107cd0bd9b2 skills/nightly-review/run.sh
 74cc0b150e2f483e90f4d8c587004c9736e7bcc1 skills/sync/push.sh
 753c4327724a15b18eec9341eb5198f572020672 skills/sync/jobs/linux-calendar.timer
@@ -1134,6 +1137,7 @@ e4b56067cd4c7f51a4f779d5669864ddda46f7b3 skills/add-teammate/lib.sh
 e50b197b5c1d39f5f71f155bd50486fe86a1e6c1 skills/upgrade/rules.sh
 e521bcd842dc7ecd63b84852b3bb03c2c666a4ed skills/logs-folder/SKILL.md
 e569eb49d95ec7a79aab8b6640e4b12294b69943 skills/upgrade/root-router.sh
+e571970859bd245b2632bbdec9a07143743cdf42 .github/scripts/look-check.sh
 e58c70bea39d5b252a1e819f242bbdcdf20e8b87 skills/skill-creator/scripts/run_eval.py
 e5a936f9065a42864a5a2c4b18121fed5e34aa9c .github/scripts/review-rules.default.md
 e5d13f34ea796f073a4b3b9194b9fcee5f7df29b skills/sync/push.sh

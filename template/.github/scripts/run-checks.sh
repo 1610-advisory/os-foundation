@@ -101,6 +101,7 @@ run_gates() {
     ci_summary_add "secret scan failed"
     return 1
   fi
+  local lint_word=pass
   if [ -f "$lint" ]; then
     set +e
     bash "$lint" --ci --base "$base"
@@ -112,10 +113,30 @@ run_gates() {
     fi
   else
     ci_summary_add "lint skipped: .github/scripts/tools/lint.sh is missing"
-    GATES_LINE="secret scan: pass, lint: skipped"
-    return 0
+    lint_word=skipped
   fi
-  GATES_LINE="secret scan: pass, lint: pass"
+  # The app's Look checks on ops/views/ (B32). A skip is a notice, not a pass.
+  local look="" look_rc=0 look_out
+  look_out=$(ci_mktemp)
+  if [ -f "$DIR/look-check.sh" ]; then
+    set +e
+    bash "$DIR/look-check.sh" --base "$base" --head "$head" > "$look_out"
+    look_rc=$?
+    set -e
+    look=$(tail -n 1 "$look_out")
+    if [ "$look_rc" -eq 1 ]; then
+      ci_summary_add "look check failed: the app refuses the company Look or a view file (see the job log)"
+      return 1
+    fi
+    if [ "$look_rc" -ne 0 ]; then
+      ci_summary_add "look check failed: it could not run (see the job log)"
+      return 1
+    fi
+    case "$look" in
+      "look: skipped"*) ci_summary_add "look check skipped: needs the company runner (OS_RUNNER and OS_LOOK_IMAGE). This is not a pass." ;;
+    esac
+  fi
+  GATES_LINE="secret scan: pass, lint: ${lint_word}${look:+, ${look}}"
   return 0
 }
 
