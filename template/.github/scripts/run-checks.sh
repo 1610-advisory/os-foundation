@@ -14,6 +14,7 @@ usage: run-checks.sh
 Run the checks for the current job.
 Expects a checkout from checkout.sh and the job environment.
 Posts one pull request comment through host.sh.
+A clean pass posts none: the job summary keeps the result.
 Never prints a token or a review key.
 EOF
 }
@@ -348,6 +349,7 @@ if [ -n "${GITHUB_EVENT_PATH:-}" ] && [ -f "$GITHUB_EVENT_PATH" ]; then
 fi
 run_review "$title_file" "$body_file"
 
+ci_summary_add "$GATES_LINE"
 ci_summary_add "$(cat "$REVIEW_OUT")"
 # The comment shows the gates too: the override line names them (v1.0.2).
 comment=$(ci_mktemp)
@@ -361,7 +363,11 @@ if [ "$REVIEW_RC" -eq 0 ] && ! owner_gate_clear; then
     { printf '\n'; write_waiting_text; } >> "$comment"
   fi
 fi
-post_comment "$comment"
+# v1.0.8: a clean pass posts no comment. Each comment emails everyone who watches
+# the repo. The job summary and the check status keep the result.
+if [ "$REVIEW_RC" -ne 0 ] || [ "$waiting" = yes ]; then
+  post_comment "$comment"
+fi
 if [ "$REVIEW_RC" -ne 0 ]; then
   # An /override may have come in while the review ran.
   if override_for_head; then

@@ -615,6 +615,7 @@
 7460f656246d1486a45e757e395dd489cb7b66c3 skills/add-teammate/lib.sh
 7462c673ed6e5268ca8d7171370bbe01abb1764b .github/scripts/tools/add-teammate/lib.sh
 7462c673ed6e5268ca8d7171370bbe01abb1764b skills/add-teammate/lib.sh
+748aa26a140ae555d57b2151d0450910e6a6780b .github/scripts/tools-release
 74b15336925f04f0843631c83e7fe107cd0bd9b2 skills/nightly-review/run.sh
 74cc0b150e2f483e90f4d8c587004c9736e7bcc1 skills/sync/push.sh
 753c4327724a15b18eec9341eb5198f572020672 skills/sync/jobs/linux-calendar.timer
@@ -1184,6 +1185,7 @@ ee3ed3b0d5a1d91db0cc60de84a7c5396c51729c skills/sync/lib.sh
 ee4d5ff6a8a0483ce692c037c469375d74274bf4 .github/scripts/tools/host/github.sh
 ee4d5ff6a8a0483ce692c037c469375d74274bf4 skills/_host/github.sh
 ee5917925c64da2b78932102e9ec73e1e869fbe4 skills/suggest/SKILL.md
+ee993cbc4eb470a250ec60b7a61eec420f4596c4 .github/scripts/run-checks.sh
 eeccbe00e58b5859b5c9b36230034d7b6b20f57c skills/lint/CLI.md
 ef31b968744bbae649d728e3a5581136aea55e78 skills/remove-teammate/CLI.md
 ef32d49e2c13c2914b53eb2f405bdb09ee504ba1 .github/scripts/tools/host/github.sh
