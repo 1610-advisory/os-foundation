@@ -104,6 +104,7 @@
 93eb85cc23663adf23ee6594d3a0ef6b35e2edbc skills/upgrade/rename.sh
 94c064a67faee5aaef9f77ff5f35227ccbcbc915 .github/scripts/tools/host/profile.sh
 94c064a67faee5aaef9f77ff5f35227ccbcbc915 skills/_host/profile.sh
+95c1412deb7cf7597b4a22998fd131888acc9aea .github/scripts/look-check.sh
 97ad2ae46c25b094bc9fc89274f1f197c29c5afd skills/sync/jobs/linux-interval.timer
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9b1b146a809e29cce7de342a00cdff60fafd5905 skills/sync/reapply.sh
@@ -152,7 +153,6 @@ d94f97f52ee36eecb35937f982104a57ec21098b skills/add-area/templates/_area/dataset
 db3406136abc11cbc47cdc857f72326ba9fabcbc skills/connect-tool/SKILL.md
 dbf0207afdaeab5cf39ae56e8ecd02e27501e084 skills/skill-creator/eval-viewer/generate_review.py
 e569eb49d95ec7a79aab8b6640e4b12294b69943 skills/upgrade/root-router.sh
-e571970859bd245b2632bbdec9a07143743cdf42 .github/scripts/look-check.sh
 e58c70bea39d5b252a1e819f242bbdcdf20e8b87 skills/skill-creator/scripts/run_eval.py
 e68801d84c1b94ee47bb961ca44673c93dc93dd6 .github/scripts/checkout.sh
 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 skills/add-area/templates/_area/inbox/.gitkeep

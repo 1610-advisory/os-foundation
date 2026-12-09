@@ -777,6 +777,7 @@
 94c064a67faee5aaef9f77ff5f35227ccbcbc915 skills/_host/profile.sh
 94fb1a936e6baf4eeb7870c33626dc8f32a77271 skills/add-bot/SKILL.md
 958b535bb3290f77ea22efe30efd26b86481449f skills/upgrade/upgrade.sh
+95c1412deb7cf7597b4a22998fd131888acc9aea .github/scripts/look-check.sh
 95c52827dba0269c226a83e977038d39c20ec1a4 .github/scripts/tools-release
 96ef35b817e64d78b5a8f651633c9b461750310d skills/upgrade/upgrade.sh
 976c0966dcc557e10275602f8aa8a3c9bc8298e5 skills/ingest/SKILL.md

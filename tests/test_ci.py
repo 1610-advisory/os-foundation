@@ -1806,7 +1806,7 @@ class LookCheckTests(unittest.TestCase):
         for part in ("--pull=never", "--network none", "--read-only", "--cap-drop ALL",
                      "ops-server:acme-current check-views /views"):
             self.assertIn(part, ran)
-        self.assertIn("./client/theme.toml", ran)
+        self.assertIn("./theme.toml", ran)
         self.assertNotIn("draft.toml", ran)  # the working tree is not read
         self.assertNotIn("hosts", ran)  # links are removed
 

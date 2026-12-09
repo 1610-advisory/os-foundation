@@ -6,8 +6,9 @@ usage() {
   cat << 'EOF'
 usage: look-check.sh --base <sha> --head <sha>
 
-Run `ops-server check-views` on the head commit's ops/views/ when the pull
-request changes a file there. This refuses what the app refuses, for example
+Run `ops-server check-views` on the head commit's ops/views/client/ (the
+company's view files, theme.toml among them) when the pull request changes a
+file under ops/views/. This refuses what the app refuses, for example
 a company Look whose colors fail the contrast check.
 
 It needs the company runner: the repo variable OS_RUNNER names the runner on
@@ -15,8 +16,8 @@ the company's own host, and OS_LOOK_IMAGE names the ops-server image there
 (for example ops-server:<install>-current). The image is never pulled. On any
 other runner it prints a notice and skips: a skip is not a pass.
 
-The head is data: its ops/views/ is copied out with git and mounted read only
-in a container with no network.
+The head is data: its ops/views/client/ is copied out with git and mounted
+read only in a container with no network.
 
 Prints one status line on stdout, the last line:
   look: pass | look: fail | look: not changed |
@@ -83,9 +84,10 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/out"
 # Only the head's ops/views/, from git: no working-tree file, no link outside the folder.
 git archive --format=tar "$head" ops/views | tar -x -C "$work/out"
-views="$work/out/ops/views"
+# check-views takes the client folder itself (paths in its output are client/<file>).
+views="$work/out/ops/views/client"
 if [ ! -d "$views" ]; then
-  # The pull request removed ops/views/: nothing to check.
+  # The head has no ops/views/client/: nothing to check.
   echo "look: not changed"
   exit 0
 fi
@@ -94,7 +96,7 @@ chmod -R a+rX "$work"
 
 log="$work/log"
 set +e
-docker run --rm --pull=never --network none --read-only --cap-drop ALL \
+docker run --rm --pull=never --network none --read-only --tmpfs /tmp --cap-drop ALL \
   --security-opt no-new-privileges -v "$views:/views:ro" "$image" check-views /views > "$log" 2>&1
 rc=$?
 set -e
