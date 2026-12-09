@@ -1827,6 +1827,45 @@ class LookCheckTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout.strip()), (1, "look: fail"))
         self.assertEqual(self.docker_ran(), "")
 
+    def test_ops_or_views_as_a_link_or_sub_repo_fails(self):
+        for target in ("ops/views", "ops"):
+            with self.subTest(target=target):
+                self.setUp()
+                path = self.repo / target
+                path.parent.mkdir(parents=True, exist_ok=True)
+                os.symlink("/etc", path)
+                git(self.repo, "add", ".")
+                git(self.repo, "commit", "-q", "-m", "link")
+                result = self.check({"RUNNER_ENVIRONMENT": "github-hosted"})
+                self.assertEqual((result.returncode, result.stdout.strip()), (1, "look: fail"), result.stderr)
+                self.assertIn(f"{target} is not a plain folder (git mode 120000)", result.stderr)
+        # A link at ops after real view files: not "no view files".
+        self.setUp()
+        self.change_views()
+        self.base = self.sha(self.repo)
+        git(self.repo, "rm", "-q", "-r", "ops")
+        os.symlink("/etc", self.repo / "ops")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "swap")
+        result = self.check({"RUNNER_ENVIRONMENT": "github-hosted"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (1, "look: fail"), result.stderr)
+        # A sub-repo (gitlink) at ops/views.
+        self.setUp()
+        sha = self.sha(self.repo)
+        git(self.repo, "update-index", "--add", "--cacheinfo", f"160000,{sha},ops/views")
+        git(self.repo, "commit", "-q", "-m", "gitlink")
+        result = self.check({"RUNNER_ENVIRONMENT": "github-hosted"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (1, "look: fail"), result.stderr)
+        self.assertIn("ops/views is not a plain folder (git mode 160000)", result.stderr)
+
+    def test_a_change_outside_views_is_not_changed(self):
+        (self.repo / "ops").mkdir()
+        (self.repo / "ops" / "notes.md").write_text("n\n", encoding="utf-8")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-q", "-m", "ops note")
+        result = self.check({"OS_LOOK_IMAGE": "ops-server:acme-current", "FAKE_IMAGE": "ops-server:acme-current"})
+        self.assertEqual((result.returncode, result.stdout.strip()), (0, "look: not changed"), result.stderr)
+
     def test_gitattributes_cannot_change_what_is_checked(self):
         # export-subst would expand $Format:...$ in git archive; the check must see the stored bytes.
         views = self.repo / "ops" / "views" / "client"

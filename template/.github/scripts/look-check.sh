@@ -55,10 +55,35 @@ skip() {
   exit 0
 }
 
-if ! changed=$(git diff --name-only "$base" "$head" -- ops/views/); then
-  echo "look check failed: git could not compare the commits" >&2
+fail_git() {
+  echo "look check failed: git could not $1" >&2
   echo "look: fail"
   exit 2
+}
+
+# No trailing slash: a link or sub-repo at ops or ops/views is a change too.
+if ! changed=$(git diff --name-only "$base" "$head" -- ops); then
+  fail_git "compare the commits"
+fi
+if [ -z "$changed" ]; then
+  echo "look: not changed"
+  exit 0
+fi
+# ops and ops/views must be real folders in the head (or absent): a link there would make the app read other files.
+for dir in ops ops/views; do
+  if ! entry=$(git ls-tree "$head" -- "$dir"); then
+    fail_git "read the head commit"
+  fi
+  [ -n "$entry" ] || continue
+  mode=${entry%% *}
+  if [ "$mode" != "040000" ]; then
+    echo "look check failed: ${dir} is not a plain folder (git mode ${mode}); links and sub-repos are refused" >&2
+    echo "look: fail"
+    exit 1
+  fi
+done
+if ! changed=$(git diff --name-only "$base" "$head" -- ops/views); then
+  fail_git "compare the commits"
 fi
 if [ -z "$changed" ]; then
   echo "look: not changed"
@@ -74,9 +99,7 @@ mkdir "$views"
 # sub-repo or any other entry under ops/views/ fails, so what is checked is what merges.
 list="$work/list"
 if ! git ls-tree -r -z --full-tree "$head" -- ops/views > "$list"; then
-  echo "look check failed: git could not read the head commit" >&2
-  echo "look: fail"
-  exit 2
+  fail_git "read the head commit"
 fi
 count=0
 while IFS= read -r -d '' entry; do
