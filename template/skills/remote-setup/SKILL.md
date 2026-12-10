@@ -196,15 +196,19 @@ sid=$(printf '%s' "$info" | sed -n 's/.*"agent_session":{[^}]*"value":"\([^"]*\)
 pane=$(printf '%s' "$info" | sed -n 's/.*"pane_id":"\([^"]*\)".*/\1/p')
 herdr agent prompt <slug>-os "/exit"
 herdr pane wait-output "$pane" --match "claude --resume" --timeout 60000
-gone=no
+gone=no; out=
 for i in $(seq 1 30); do
-  if herdr agent get <slug>-os 2>&1 | grep -q agent_not_found; then gone=yes; break; fi
+  out=$(herdr agent get <slug>-os 2>&1)
+  case "$out" in *agent_not_found*) gone=yes; break ;; esac
   sleep 2
 done
 if [ "$gone" = yes ]; then
   herdr agent start <slug>-os --kind claude --pane "$pane" --timeout 60000 -- --resume "$sid" --name "<slug> OS" --remote-control "<slug> OS"
-else
+elif printf '%s' "$out" | grep -q '"result"'; then
   echo "Claude did not close. Clear its prompt, then run these lines again."
+else
+  echo "Herdr gave an error, so nothing was started: $out"
+  echo "Check that Herdr runs (herdr status server), then run these lines again."
 fi
 ```
 Windows (PowerShell):
@@ -212,15 +216,19 @@ Windows (PowerShell):
 $a = (herdr agent get <slug>-os | ConvertFrom-Json).result.agent
 herdr agent prompt <slug>-os "/exit"
 herdr pane wait-output $a.pane_id --match "claude --resume" --timeout 60000
-$gone = $false
+$gone = $false; $out = ''
 foreach ($i in 1..30) {
-  if ((herdr agent get <slug>-os 2>&1 | Out-String) -match 'agent_not_found') { $gone = $true; break }
+  $out = herdr agent get <slug>-os 2>&1 | Out-String
+  if ($out -match 'agent_not_found') { $gone = $true; break }
   Start-Sleep -Seconds 2
 }
 if ($gone) {
   herdr agent start <slug>-os --kind claude --pane $a.pane_id --timeout 60000 -- --resume $a.agent_session.value --name "<slug> OS" --remote-control "<slug> OS"
-} else {
+} elseif ($out -match '"result"') {
   Write-Output "Claude did not close. Clear its prompt, then run these lines again."
+} else {
+  Write-Output "Herdr gave an error, so nothing was started: $out"
+  Write-Output "Check that Herdr runs (herdr status server), then run these lines again."
 }
 ```
 If `sid` or the pane id is empty, stop. Herdr does not see the session. Start it again with section 3. Test from the phone: the same "<slug> OS" chat answers, with the earlier messages still there.

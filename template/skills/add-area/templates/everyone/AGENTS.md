@@ -51,7 +51,7 @@ Area skills live in `skills/` here. Company skills live in `../../skills/`: read
 - `inbox/`: capture for this area only.
 - `meetings/`: company-wide meetings. A meeting only some people should see goes in their own area.
 - `memory/`: how to work in this area.
-- `memory/logs/YYYY-MM-DD-<person>.md`: session logs, one file per person per day. `<person>` is the `slug:` on their page in `../../people/`. Write what was done and what is open. Never summarize private content.
+- `memory/logs/YYYY-MM-DD-<person>.md`: session logs, one file per person per day. `<person>` is the `slug:` on their page in `../../people/`. Write what was done and what is open. Never summarize private content. Never log mail detail: mailbox steps, recipient lists, or notes on where a request came from. Log the business fact and the file it is in.
 - `skills/`: this area's skills.
 - `projects/<slug>/`: a piece of work with an end that takes many sessions (planning, `LOG.md`, `decisions/`). Start it from `../../templates/project/` and list it in `projects/README.md`. Tool code goes to its own tool repo (`../../skills/app-setup/`).
 

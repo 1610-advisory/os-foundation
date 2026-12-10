@@ -140,15 +140,19 @@ A long chat fills up. Claude then replaces the old part with a short summary. A 
   id=$(herdr agent get orchestrator | sed -n 's/.*"agent_session":{[^}]*"value":"\([^"]*\)".*/\1/p')
   pane=$(herdr agent get orchestrator | sed -n 's/.*"pane_id":"\([^"]*\)".*/\1/p')
   herdr agent prompt orchestrator "/exit"
-  gone=no
+  gone=no; out=
   for i in $(seq 1 30); do
-    if herdr agent get orchestrator 2>&1 | grep -q agent_not_found; then gone=yes; break; fi
+    out=$(herdr agent get orchestrator 2>&1)
+    case "$out" in *agent_not_found*) gone=yes; break ;; esac
     sleep 2
   done
   if [ "$gone" = yes ]; then
     herdr agent start orchestrator --kind claude --pane "$pane" --timeout 60000 -- --resume "$id" --name "Chief of Staff" --remote-control "Chief of Staff"
-  else
+  elif printf '%s' "$out" | grep -q '"result"'; then
     echo "The orchestrator did not close. Clear its prompt, then run these lines again."
+  else
+    echo "Herdr gave an error, so nothing was started: $out"
+    echo "Check that Herdr runs (herdr status server), then run these lines again."
   fi
   ```
   Windows: the same steps as `remote-setup` section 8, with the name `orchestrator`.
