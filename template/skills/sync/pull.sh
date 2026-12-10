@@ -101,6 +101,24 @@ sync_reapply_dir() {
   printf '%s/reapply/%s\n' "$SYNC_STATE" "$id"
 }
 
+# A hold for this repo, path and base already keeps the same version: identical bytes,
+# or both deleted. A pull that fails after the set-aside step runs again and again; without
+# this check each run added one more copy of the same file (213 copies in 2 days).
+sync_same_hold() {
+  local id=$1 path=$2 base=$3 mine=$4 old
+  [ -f "$SYNC_HELD" ] || return 1
+  while IFS= read -r old; do
+    if [ "$mine" = "deleted" ]; then
+      [ "$old" = "deleted" ] && return 0
+    elif [ "$old" != "deleted" ] && [ "$old" != "$mine" ] && [ -f "$old" ] && cmp -s -- "$old" "$mine"; then
+      return 0
+    fi
+  done < <(jq -r --arg repo "$id" --arg path "$path" --arg base "$base" \
+    '.files[]? | select(.kind == "re-apply" and .repo == $repo and .path == $path and .base == $base) | .mine' \
+    "$SYNC_HELD" 2>/dev/null)
+  return 1
+}
+
 # Keep the person's version of one file, and the text it was edited from, and hold the
 # file: the agent re-applies the change on the host's text (re-apply.md). from is
 # worktree (an edit not committed), commit (a sync commit not merged yet) or held:<file>
@@ -140,6 +158,14 @@ sync_set_aside() {
     basefile="${slot}.base"
     git -C "$repo" cat-file blob "$base" > "$basefile" || return 1
     chmod 600 "$basefile"
+  fi
+  if sync_same_hold "$id" "$path" "$base" "$mine"; then
+    # Remove only the copy and the basefile this call just made: the slot loop above
+    # made sure neither path was there before.
+    [ "$mine" = "deleted" ] || rm -f -- "$slot"
+    [ "$basefile" = "none" ] || rm -f -- "${slot}.base"
+    sync_log "pull re-apply ${id} ${path}: already held"
+    return 0
   fi
   line=$(jq -nc --arg repo "$id" --arg path "$path" --arg base "$base" --arg mine "$mine" --arg basefile "$basefile" \
     --arg why "${why:-re-apply: changed on the host while you worked}" \

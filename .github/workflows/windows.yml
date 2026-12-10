@@ -43,6 +43,9 @@ jobs:
       - name: RS1 remote-setup settings ${{ matrix.name }}
         shell: cmd
         run: ${{ matrix.exe }} -NoProfile -ExecutionPolicy Bypass -File tests\windows\rs1.ps1
+      - name: RS2 remote-setup start at sign-in ${{ matrix.name }}
+        shell: cmd
+        run: ${{ matrix.exe }} -NoProfile -ExecutionPolicy Bypass -File tests\windows\rs2.ps1
       - name: B74 gh api paths in Git Bash
         shell: bash
         env:

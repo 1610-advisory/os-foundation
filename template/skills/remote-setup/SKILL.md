@@ -70,8 +70,8 @@ Herdr keeps terminal sessions alive. Closing the window does not stop them.
 
 ## 3. Start the company session
 
-1. Start Herdr once: `herdr` (the person can close the window after; it keeps running).
-   Never start `herdr server` from an agent's own shell. The server stops when that shell closes. Start it through the LaunchAgent (Mac), the user service (Linux) or the Startup shortcut (Windows), in section 5.
+1. Start the Herdr server through the start at sign-in in section 5: the LaunchAgent (Mac), the user service (Linux) or the Run entry (Windows). Do section 5 now if it is not done. Each one also starts the server now.
+   Do not start the server by typing `herdr` in a terminal. That ties the server to that terminal: it stops when the terminal closes. For the same reason, never start `herdr server` from an agent's own shell.
 2. Make a workspace and start Claude in it, with Remote Control on and a clear name:
    ```bash
    ws=$(herdr workspace create --cwd "<root>" --label "<slug> OS" --no-focus)
@@ -156,17 +156,16 @@ systemctl --user daemon-reload && systemctl --user enable --now herdr.service
 sudo loginctl enable-linger "$USER"
 ```
 
-**Windows** (ask first). A shortcut in the person's Startup folder starts Herdr at each sign-in, with no window (`conhost.exe --headless`, the same way the sync jobs run). No administrator window is needed:
+**Windows** (ask first). A Run entry for the person's account (HKCU) starts Herdr at each sign-in, with no window (`conhost.exe --headless`). No administrator window is needed. The lines also remove an old Startup-folder shortcut, and start the server now:
 ```powershell
-$h = (Get-Command herdr).Source
-$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Company OS Herdr.lnk'
-$s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-$s.TargetPath = Join-Path $env:WINDIR 'System32\conhost.exe'
-$s.Arguments = "--headless `"$h`" server"; $s.WorkingDirectory = "<root>"
-$s.Save()
+$conhost = Join-Path $env:WINDIR 'System32\conhost.exe'
+$herdrArgs = '--headless powershell -NoProfile -Command "herdr server"'
+Set-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Company OS Herdr' -Value "`"$conhost`" $herdrArgs"
+Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Startup')) 'Company OS Herdr.lnk') -ErrorAction SilentlyContinue
+Start-Process -FilePath $conhost -ArgumentList $herdrArgs
 ```
-No window opens, so nothing stays in the taskbar for the person to close by mistake. If Herdr already runs, the shortcut's `herdr server` stops at once with "already running". That is fine. Windows does not restart Herdr after a crash: the person runs `herdr` again. Windows does not start anything before a sign-in. After a restart, someone signs in once. Then Herdr starts and brings back the session.
-An older shortcut that starts `herdr.exe` minimized: run the lines above again. They replace it.
+Why not a Startup-folder shortcut: a shortcut to `conhost --headless` did not run at sign-in on one laptop. The Run entry does. No window opens, so nothing stays in the taskbar for the person to close by mistake. If Herdr already runs, the new `herdr server` stops at once with "already running". That is fine. Windows does not restart Herdr after a crash: run the `Start-Process` line again. Windows does not start anything before a sign-in. After a restart, someone signs in once. Then Herdr starts and brings back the session.
+An older setup (a Startup-folder shortcut): run the lines above. They add the Run entry and remove the shortcut.
 Herdr on Windows: it keeps sessions after the window closes. Do not run it as administrator (an administrator server refuses normal windows). Windows may show a SmartScreen warning the first time, because Herdr is not signed. The person checks the publisher and says yes.
 
 ## 6. Same account on phone and computer
@@ -186,7 +185,9 @@ If the restart test matters (it usually does), restart the computer once, sign i
 
 Use this to restart Claude (for example after an update) and keep the same chat on the phone. Claude comes back with `--resume` and the same session id.
 
-Run the script from a **different** Herdr pane. The session cannot restart itself: `/exit` would stop the script too. Herdr gives the session id and the pane id: `herdr agent get <slug>-os` shows them as `agent_session` → `value` and `pane_id`. Pane ids change after Herdr restarts, so read them again each time. Do not reuse an old id.
+Run the script from a **different** Herdr pane. The session cannot restart itself: `/exit` would stop the script too.
+
+First, clear the session's prompt. `/exit` typed into a prompt that has text in it does not close Claude: it adds to the text. Then the new start fails with `agent_name_taken`. Ask the person to clear the prompt on the computer, or check it with `herdr agent read <slug>-os --lines 5`. The script starts the agent again only when `herdr agent get` says `agent_not_found`, so a Claude that did not close is never started twice. Herdr gives the session id and the pane id: `herdr agent get <slug>-os` shows them as `agent_session` → `value` and `pane_id`. Pane ids change after Herdr restarts, so read them again each time. Do not reuse an old id.
 
 Mac or Linux:
 ```bash
@@ -195,13 +196,31 @@ sid=$(printf '%s' "$info" | sed -n 's/.*"agent_session":{[^}]*"value":"\([^"]*\)
 pane=$(printf '%s' "$info" | sed -n 's/.*"pane_id":"\([^"]*\)".*/\1/p')
 herdr agent prompt <slug>-os "/exit"
 herdr pane wait-output "$pane" --match "claude --resume" --timeout 60000
-herdr agent start <slug>-os --kind claude --pane "$pane" --timeout 60000 -- --resume "$sid" --name "<slug> OS" --remote-control "<slug> OS"
+gone=no
+for i in $(seq 1 30); do
+  if herdr agent get <slug>-os 2>&1 | grep -q agent_not_found; then gone=yes; break; fi
+  sleep 2
+done
+if [ "$gone" = yes ]; then
+  herdr agent start <slug>-os --kind claude --pane "$pane" --timeout 60000 -- --resume "$sid" --name "<slug> OS" --remote-control "<slug> OS"
+else
+  echo "Claude did not close. Clear its prompt, then run these lines again."
+fi
 ```
 Windows (PowerShell):
 ```powershell
 $a = (herdr agent get <slug>-os | ConvertFrom-Json).result.agent
 herdr agent prompt <slug>-os "/exit"
 herdr pane wait-output $a.pane_id --match "claude --resume" --timeout 60000
-herdr agent start <slug>-os --kind claude --pane $a.pane_id --timeout 60000 -- --resume $a.agent_session.value --name "<slug> OS" --remote-control "<slug> OS"
+$gone = $false
+foreach ($i in 1..30) {
+  if ((herdr agent get <slug>-os 2>&1 | Out-String) -match 'agent_not_found') { $gone = $true; break }
+  Start-Sleep -Seconds 2
+}
+if ($gone) {
+  herdr agent start <slug>-os --kind claude --pane $a.pane_id --timeout 60000 -- --resume $a.agent_session.value --name "<slug> OS" --remote-control "<slug> OS"
+} else {
+  Write-Output "Claude did not close. Clear its prompt, then run these lines again."
+}
 ```
 If `sid` or the pane id is empty, stop. Herdr does not see the session. Start it again with section 3. Test from the phone: the same "<slug> OS" chat answers, with the earlier messages still there.

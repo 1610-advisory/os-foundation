@@ -62,6 +62,7 @@
 0a69aa09d1212f742e0d7d53b8f7c14366acade8 skills/reports/run.sh
 0a770b2059ee27e0a6ba7d0c631a3cd6e446fb39 .github/scripts/tools/lint/lint.sh
 0a770b2059ee27e0a6ba7d0c631a3cd6e446fb39 skills/lint/lint.sh
+0a94c16ad4525e6424c11314197a4945fc8470d1 skills/remote-setup/check.sh
 0aaff68c800c2e03570bd28e89e7aaee0c8b5d1b skills/sync/jobs/macos-admin.plist
 0b25922bb81894236916ea32c5e143aad47959c0 skills/add-teammate/joining-terms.template.md
 0bde16291a248a436a9efbdae602355edeb15d7f skills/_host/README.md
@@ -219,6 +220,7 @@
 264b1ca75a73cfe9e6e8ece3c204360d3f971635 skills/sync/sync.ps1
 26607d76e4e1c32413da960e225148d6f5d136ab .github/scripts/tools-release
 266097706084b4c78cd1d6b9c87e1af37ba751f6 skills/add-bot/git-credential-os-bot
+266624d698adff95ed17dbf2df9ef431ad623a08 skills/remote-setup/check.ps1
 268c5d4b8ec433f402ab80141ec964e3ae342fbd skills/remove-teammate/SKILL.md
 26a7a07771abed6515dc546982a861654410b0ae skills/upgrade/upgrade.sh
 26ac681051dead95f486913cad3239f93eb0b8bb skills/upgrade/upgrade.sh
@@ -509,6 +511,7 @@
 6052e05b5dc92bb4c131eed197d6bd876d9541a6 skills/_host/forgejo.sh
 60626c54d1e72cbe8f2495f59a9db0961f1ed604 .github/scripts/set-status.sh
 60dffe9a697e9e6892325ba07be6e5ee6367d027 .github/scripts/override.sh
+60f263a89fda8f5b02afda67502178ba592c4db3 skills/remote-setup/SKILL.md
 6105ac92fd14398f4bca263378c7ee7f3ac6aedc skills/upgrade/rules-merge.sh
 61780220c053e8ffe191ad19e5154922ffdf51f8 .github/scripts/model-review.sh
 61d73258ea1243e27a62e0e2ebce9297ba1b7b3a skills/remove-teammate/SKILL.md
@@ -807,6 +810,7 @@
 9a7597777f35408d372feb29a88c9ec7bd06c8fc skills/add-teammate/lib.sh
 9a898b911dd89a7f174c9d15a3965e54ffa22922 skills/add-teammate/join.sh
 9a8e8e07caf6ddb08034b71ab65851f45d37e0c0 skills/remote-setup/SKILL.md
+9aa944471b7f39ef9c60a95941fc3ab94fd205f4 skills/sync/pull.sh
 9aeb5c921ef2788f2e9390f713342234797fe07a skills/skill-creator/scripts/generate_report.py
 9af03292d3a26ce5c3cfb8db18e5d4363e97fbfc skills/lint/SKILL.md
 9b08784608c5570f05c7d6beef25fefe1f550d19 skills/reports/SKILL.md
