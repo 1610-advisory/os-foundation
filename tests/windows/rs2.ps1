@@ -17,6 +17,9 @@ function Say([string]$Name, [bool]$Ok, [string]$Detail) {
 function Run-Check { & $exe -NoProfile -ExecutionPolicy Bypass -File $check 2>&1 | Out-String }
 
 $before = (Get-ItemProperty -Path $runKey -Name $name -ErrorAction SilentlyContinue).$name
+# Keep a real shortcut, if there is one, and put it back after.
+$saved = Join-Path ([IO.Path]::GetTempPath()) ('rs2-' + [guid]::NewGuid() + '.lnk')
+if (Test-Path -LiteralPath $lnk) { Copy-Item -LiteralPath $lnk -Destination $saved }
 try {
   Remove-ItemProperty -Path $runKey -Name $name -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath $lnk -ErrorAction SilentlyContinue
@@ -38,6 +41,7 @@ try {
   Say 'old-shortcut' ($o -match 'FAIL  An old Herdr shortcut is in the Startup folder') $o
 } finally {
   Remove-Item -LiteralPath $lnk -ErrorAction SilentlyContinue
+  if (Test-Path -LiteralPath $saved) { Move-Item -LiteralPath $saved -Destination $lnk }
   if ($before) { Set-ItemProperty -Path $runKey -Name $name -Value $before }
   else { Remove-ItemProperty -Path $runKey -Name $name -ErrorAction SilentlyContinue }
 }
