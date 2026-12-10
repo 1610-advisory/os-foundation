@@ -9,7 +9,7 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 
 **Remote setup**
 - **Windows starts Herdr from a Run entry.** A Startup-folder shortcut to `conhost --headless` did not run at sign-in on one laptop. Section 5 now adds an HKCU Run entry (`conhost --headless powershell -NoProfile -Command "herdr server"`), removes an old shortcut, and starts the server now. `check.ps1` checks the Run entry and flags an old shortcut. Typing `herdr` in a terminal ties the server to that terminal, so setup no longer says to do that.
-- **Restart waits until Claude has closed.** `/exit` typed into a prompt that has text in it does not close Claude, and the new start failed with `agent_name_taken`. Section 8 now says to clear the prompt first. The script starts the agent only when `herdr agent get` says `agent_not_found` (Mac, Linux and Windows).
+- **Restart waits until Claude has closed.** `/exit` typed into a prompt that has text in it does not close Claude, and the new start failed with `agent_name_taken`. Section 8 now says to clear the prompt first. The script starts the agent only when `herdr agent get` says `agent_not_found` (Mac, Linux and Windows). The orchestrator restart (`orchestrator` section 6) does the same.
 
 **Design**
 - **`docs/template-drift.md`.** How template fixes reach company repos (a drift check that makes `upgrade --refresh` run, and a 3-way merge for files the company changed), and how company fixes come back (a weekly harvest).

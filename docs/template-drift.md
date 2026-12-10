@@ -1,6 +1,6 @@
 # Template drift: how fixes move between the template and company OS repos
 
-Status: design. Not built yet, except the weekly harvest (section 3).
+Status: design. Section 1 is not built. The weekly harvest (section 2) is written as a routine, not scheduled yet.
 
 A company OS starts from `template/`. After that, two kinds of fixes appear:
 
@@ -36,7 +36,7 @@ Who runs it:
 
 A company that fixes a stock file merges a rules pull request in its own repo. The weekly harvest finds these.
 
-- A routine (`~/os/system/routines/rules-harvest/`, outside this repo) runs each week.
+- A routine outside this repo (it needs access to the company repos) runs each week.
 - It lists the rules and skills pull requests merged in each company OS repo in the last 7 days. Paths: `AGENTS.md`, `CLAUDE.md`, `.claude/`, `skills/`, `.github/scripts/`, `scripts/`.
 - For each one, it says if the same fix is already in os-foundation `main`: `yes`, `no` or `partial`.
 - It reads one company repo at a time and compares it only to the template. It never compares companies.

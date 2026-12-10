@@ -169,6 +169,7 @@
 1ed2a85c29a18e9090b5530fe7d261b79fc08984 skills/add-area/templates/admin/AGENTS.md
 1f01c3c3046f0b713ff323428e82fb9c666f24e8 skills/upgrade/CLI.md
 1f4ccf8c53243c57bb905b6721b119c82600ba4c skills/reports/SKILL.md
+1f7033a5fb22918069a1aebdf5543e15f02a604f skills/orchestrator/SKILL.md
 1f77f74d22a5525583585a8777057e8b1c167799 skills/nightly-review/review-prompt.md
 1f81e68d6c688b57a5e3e472b5bcf6332407e9f7 skills/remove-teammate/remove.sh
 1f85eba0ae79906176e0be816218e7dc47bded01 .github/scripts/tools/add-teammate/lib.sh

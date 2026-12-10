@@ -135,14 +135,23 @@ A long chat fills up. Claude then replaces the old part with a short summary. A 
 
 - The orchestrator works only while its computer is on and awake. A laptop stops when it sleeps. An always-on computer keeps it running (`remote-setup`, section 4).
 - After a restart, Herdr starts at sign-in and brings back its tabs and the Claude sessions (`remote-setup`, section 5; needs `herdr integration install claude`). Do the session start (section 2). A worker that did not come back: start it again from its brief.
-- **Restart the orchestrator and keep the conversation** (for example after a settings change). The orchestrator cannot restart itself: the restart stops it before it can start again. Run these lines from a different Herdr pane (or ask the person to):
+- **Restart the orchestrator and keep the conversation** (for example after a settings change). The orchestrator cannot restart itself: the restart stops it before it can start again. First clear the orchestrator's prompt: `/exit` typed into a prompt that has text does not close Claude, and the new start then fails with `agent_name_taken`. Run these lines from a different Herdr pane (or ask the person to). They start it again only when `herdr agent get` says `agent_not_found`:
   ```bash
   id=$(herdr agent get orchestrator | sed -n 's/.*"agent_session":{[^}]*"value":"\([^"]*\)".*/\1/p')
   pane=$(herdr agent get orchestrator | sed -n 's/.*"pane_id":"\([^"]*\)".*/\1/p')
   herdr agent prompt orchestrator "/exit"
-  sleep 5
-  herdr agent start orchestrator --kind claude --pane "$pane" --timeout 60000 -- --resume "$id" --name "Chief of Staff" --remote-control "Chief of Staff"
+  gone=no
+  for i in $(seq 1 30); do
+    if herdr agent get orchestrator 2>&1 | grep -q agent_not_found; then gone=yes; break; fi
+    sleep 2
+  done
+  if [ "$gone" = yes ]; then
+    herdr agent start orchestrator --kind claude --pane "$pane" --timeout 60000 -- --resume "$id" --name "Chief of Staff" --remote-control "Chief of Staff"
+  else
+    echo "The orchestrator did not close. Clear its prompt, then run these lines again."
+  fi
   ```
+  Windows: the same steps as `remote-setup` section 8, with the name `orchestrator`.
   Check: the phone shows "Chief of Staff", and it remembers the last message.
 
 ## 7. The person's own bots

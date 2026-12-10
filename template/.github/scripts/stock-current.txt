@@ -20,6 +20,7 @@
 1b10b503c21b72c3c4bc72a23cc9c02bd161f962 skills/sync/push.sh
 1c100f3f78a38a51d2cdbfab397ba93471bda1ed skills/add-area/templates/_area/.gitattributes
 1e05c2c6c68c701d060166eb2fd58f7583d996f7 skills/kernel-cli/SKILL.md
+1f7033a5fb22918069a1aebdf5543e15f02a604f skills/orchestrator/SKILL.md
 20fd10d94f3fcec04a96ead8d85a7fe1f0e70a4c skills/remove-leak/remove-leak.sh
 215e0a6369659b47d22d218325922ac276701f07 skills/add-teammate/workspace/memory/logs/README.md
 2216f6bc324c1f0e20f4da2eac141d413f934c80 skills/add-automation/git-guard.sh
@@ -90,7 +91,6 @@
 86e952582ec4688465c13862a67072f455d07d0e skills/add-area/templates/marketing/goals.md
 87070577f6ec70763c8e0eff04586254d5d77e39 skills/upgrade/v0/areas/_area/AGENTS.md
 879efdc459c33da3fc70d0441c864ba320cd5763 skills/upgrade/rules.sh
-88d9bb07d582353c6eabe7c6d5026d967e135437 skills/orchestrator/SKILL.md
 8a7e00e4cf5939b5d9e512b97f4ec881b1e46989 skills/add-teammate/workspace/AGENTS.md
 8aa59ab35cf71bc53f35789bbc1942869033740d skills/upgrade/v0/CLAUDE.md
 8b4bf5a4c3a99201135c017088f54f9f67b6fd82 skills/add-area/templates/apps/AGENTS.md
