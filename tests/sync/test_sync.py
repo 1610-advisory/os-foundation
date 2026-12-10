@@ -1864,13 +1864,15 @@ class SyncFixTests(unittest.TestCase):
         def set_aside():
             out = run(["bash", "-c", script, "x", str(SYNC), str(state), str(repo)], env=self.env)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+            return out.stdout
 
         def copies():
             return sorted(p.name for p in (state / "reapply" / "root").iterdir())
 
         (repo / "log.md").write_text("one\nmine\n")
-        set_aside()
-        set_aside()
+        self.assertIn("Your version is set aside", set_aside())
+        # A repeat still tells the person, once per run.
+        self.assertIn("Your version is already set aside", set_aside())
         set_aside()
         files = json.loads(held.read_text())["files"]
         self.assertEqual(len(files), 1)

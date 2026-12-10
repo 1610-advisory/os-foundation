@@ -165,6 +165,8 @@ sync_set_aside() {
     [ "$mine" = "deleted" ] || rm -f -- "$slot"
     [ "$basefile" = "none" ] || rm -f -- "${slot}.base"
     sync_log "pull re-apply ${id} ${path}: already held"
+    [ -z "$why" ] || return 0
+    printf '%s\n' "${id} ${path}: changed on the host while you worked. Your version is already set aside; the agent re-applies your change (skills/sync/re-apply.md)."
     return 0
   fi
   line=$(jq -nc --arg repo "$id" --arg path "$path" --arg base "$base" --arg mine "$mine" --arg basefile "$basefile" \
