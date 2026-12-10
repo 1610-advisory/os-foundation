@@ -63,7 +63,7 @@ if command -v herdr >/dev/null 2>&1; then
       fail "No Claude session runs in Herdr in the company folder." "start one (skills/remote-setup section 3)."
     fi
   else
-    fail "Herdr is not running." "run herdr once, then start the company session (section 3)."
+    fail "Herdr is not running." "start it at sign-in (section 5), then start the company session (section 3). Do not type herdr in a terminal: the server stops when that terminal closes."
   fi
 else
   fail "Herdr is not installed." "install Herdr (skills/remote-setup section 2)."
@@ -129,7 +129,7 @@ case "$OS" in
     fi
     ;;
   *)
-    ask "Windows: sleep on power is Never, lid close on power is Do nothing, Herdr is in the Startup folder (section 4 and 5)."
+    ask "Windows: sleep on power is Never, lid close on power is Do nothing, Herdr has a Run entry (section 4 and 5)."
     ;;
 esac
 

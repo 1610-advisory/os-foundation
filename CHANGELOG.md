@@ -4,6 +4,16 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 
 ## v1.0.8 — unreleased
 
+**Sync**
+- **A failed pull no longer holds the same file again and again.** When a pull failed after the set-aside step, each new run held the same file once more: one log was held 213 times in 2 days. Now, before it adds a re-apply hold, sync checks for a hold with the same repo, path and base that keeps the same bytes (or both deleted). Then it removes only the copy and the base file it just made, writes `already held` to the sync log, and adds nothing.
+
+**Remote setup**
+- **Windows starts Herdr from a Run entry.** A Startup-folder shortcut to `conhost --headless` did not run at sign-in on one laptop. Section 5 now adds an HKCU Run entry (`conhost --headless powershell -NoProfile -Command "herdr server"`), removes an old shortcut, and starts the server now. `check.ps1` checks the Run entry and flags an old shortcut. Typing `herdr` in a terminal ties the server to that terminal, so setup no longer says to do that.
+- **Restart waits until Claude has closed.** `/exit` typed into a prompt that has text in it does not close Claude, and the new start failed with `agent_name_taken`. Section 8 now says to clear the prompt first. The script starts the agent only when `herdr agent get` says `agent_not_found` (Mac, Linux and Windows). The orchestrator restart (`orchestrator` section 6) does the same.
+
+**Design**
+- **`docs/template-drift.md`.** How template fixes reach company repos (a drift check that makes `upgrade --refresh` run, and a 3-way merge for files the company changed), and how company fixes come back (a weekly harvest).
+
 **Nightly review**
 - **A flag drops once it is handled.** A judgment flag carried from an earlier day used to stay until its repo had new commits on a review day. A fix made after the 3:30 run never counted, so the "to decide" page kept a line that `main` no longer had. Now each flag records the `main` commit it was raised on. Each night a carried flag drops when its file is gone from `main`, or when a commit that is not the review's own changed that file since. If the problem is still there, the review of that change flags it again. A flag from before this release uses its date. `Decision:` lines and possible leaks are not dropped this way.
 - **No amounts of money in reports.** The review prompt now says never to quote a dollar figure: name the file and the line. The "to decide" page and the weekly Contradictions list also replace any amount in a flag with `[amount]`, so a figure never reaches a report or its pull request.

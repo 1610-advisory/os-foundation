@@ -1841,6 +1841,61 @@ class SyncFixTests(unittest.TestCase):
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertEqual(out.stdout.strip(), after)
 
+    def test_a_failed_pull_that_runs_again_does_not_hold_the_same_file_twice(self):
+        # A pull that fails after the set-aside step ran each time and held the same file
+        # again: 213 copies of one log in 2 days. A hold with the same repo, path and base
+        # that keeps identical bytes (or both deleted) is enough. The new copy and its
+        # basefile go; no other file does.
+        repo = self.tmp / "hold-repo"
+        state = self.tmp / "hold-state"
+        state.mkdir()
+        run(["git", "init", "-q", "-b", "main", str(repo)], env=self.env, check=True)
+        (repo / "log.md").write_text("one\n")
+        run(["git", "-C", str(repo), "add", "log.md"], env=self.env, check=True)
+        run(["git", "-C", str(repo), "commit", "-qm", "one"], env=self.env, check=True)
+        held = state / "held.json"
+        held.write_text(json.dumps({"last_error": "", "files": []}))
+        script = (
+            'source "$1/lib.sh"; source "$1/pull.sh"; SYNC_STATE="$2"; SYNC_HELD="$2/held.json"; '
+            'SYNC_LOG="$2/sync.log"; sync_mktemp() { mktemp; }; '
+            'sync_set_aside "$3" root log.md "$(sync_blob_of "$3" HEAD log.md)" worktree'
+        )
+
+        def set_aside():
+            out = run(["bash", "-c", script, "x", str(SYNC), str(state), str(repo)], env=self.env)
+            self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+
+        def copies():
+            return sorted(p.name for p in (state / "reapply" / "root").iterdir())
+
+        (repo / "log.md").write_text("one\nmine\n")
+        set_aside()
+        set_aside()
+        set_aside()
+        files = json.loads(held.read_text())["files"]
+        self.assertEqual(len(files), 1)
+        self.assertEqual(copies(), ["log.md", "log.md.base"])
+        self.assertIn("already held", (state / "sync.log").read_text())
+        # Other bytes are a new hold.
+        (repo / "log.md").write_text("one\nmine\nmore\n")
+        set_aside()
+        set_aside()
+        self.assertEqual(len(json.loads(held.read_text())["files"]), 2)
+        self.assertEqual(copies(), ["log.md", "log.md.2", "log.md.2.base", "log.md.base"])
+        # Deleted twice is one hold.
+        (repo / "log.md").unlink()
+        set_aside()
+        set_aside()
+        files = json.loads(held.read_text())["files"]
+        self.assertEqual(len(files), 3)
+        self.assertEqual([f["mine"] for f in files].count("deleted"), 1)
+        self.assertEqual(copies(), ["log.md", "log.md.2", "log.md.2.base", "log.md.3.base", "log.md.base"])
+        # A hold whose copy is gone does not stop a new one.
+        (repo / "log.md").write_text("one\nmine\n")
+        (state / "reapply" / "root" / "log.md").unlink()
+        set_aside()
+        self.assertEqual(len(json.loads(held.read_text())["files"]), 4)
+
     def test_area_drafts_and_logs_are_area_work(self):
         script = 'source "$1/lib.sh"; source "$1/push.sh"; sync_not_workspace_only "$2" "$3"'
 

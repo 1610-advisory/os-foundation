@@ -81,7 +81,7 @@ if (Has 'herdr') {
       Fail "No Claude session runs in Herdr in the company folder." "start one (skills\remote-setup section 3)."
     }
   } else {
-    Fail "Herdr is not running." "run herdr once, then start the company session (section 3)."
+    Fail "Herdr is not running." "start it with no window (skills\remote-setup section 5), then start the company session (section 3). Do not type herdr in a terminal: the server stops when that terminal closes."
   }
 } else {
   Fail "Herdr is not installed." "install Herdr (skills\remote-setup section 2)."
@@ -89,18 +89,21 @@ if (Has 'herdr') {
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if ($admin) { Ask "This window runs as administrator. Run Herdr and Claude in a normal window, or Herdr will refuse normal windows." }
 
-# 3. Start after a reboot
-$startup = [Environment]::GetFolderPath('Startup')
-$lnk = Join-Path $startup 'Company OS Herdr.lnk'
-if (Test-Path $lnk) {
-  $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-  if (((Split-Path $sc.TargetPath -Leaf) -eq 'conhost.exe') -and ($sc.Arguments -match '--headless') -and ($sc.Arguments -match 'herdr') -and ($sc.Arguments -match '\bserver\b')) {
+# 3. Start after a reboot: an HKCU Run entry (a Startup-folder shortcut did not run on one laptop).
+$runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$run = (Get-ItemProperty -Path $runKey -Name 'Company OS Herdr' -ErrorAction SilentlyContinue).'Company OS Herdr'
+if ($run) {
+  if (($run -match 'conhost(\.exe)?"?\s+--headless') -and ($run -match 'herdr') -and ($run -match '\bserver\b')) {
     Pass "Herdr starts by itself at sign-in, with no window."
   } else {
-    Fail "The Herdr startup shortcut opens a window (closing it can stop the session)." "make the shortcut again (section 5); it starts Herdr through conhost --headless."
+    Fail "The Herdr Run entry does not start Herdr with no window (closing a window can stop the session)." "make the Run entry again (section 5); it starts Herdr through conhost --headless."
   }
 } else {
-  Fail "Herdr does not start by itself after a restart." "add the Startup shortcut (section 5)."
+  Fail "Herdr does not start by itself after a restart." "add the Run entry (section 5)."
+}
+$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'Company OS Herdr.lnk'
+if (Test-Path -LiteralPath $lnk) {
+  Fail "An old Herdr shortcut is in the Startup folder." "run the section 5 lines again; they remove it."
 }
 Ask "After a restart (Windows Update too), someone signs in once at the computer before the session comes back."
 
