@@ -5,6 +5,8 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 ## v1.0.8 — unreleased
 
 **Sync**
+- **The nightly push waits for a pull.** When a computer woke after 2 am, the missed pull and the missed push started together. If the pull had the lock, the push stopped, wrote nothing to `sync.log`, and the next try was a day later. Now push waits for the lock, at most 10 minutes (`OS_SYNC_LOCK_WAIT`). If it still cannot start, `sync.log` says `push fail another sync is running`.
+
 - **A failed pull no longer holds the same file again and again.** When a pull failed after the set-aside step, each new run held the same file once more: one log was held 213 times in 2 days. Now, before it adds a re-apply hold, sync checks for a hold with the same repo, path and base that keeps the same bytes (or both deleted). Then it removes only the copy and the base file it just made, writes `already held` to the sync log, and adds nothing.
 
 - **A repeat hold still tells the person.** When sync skips a hold that is already there, it now prints one line: your version is already set aside, and the agent re-applies your change.

@@ -10,7 +10,7 @@ description: Keeps this computer and the company host in step. Pulls every 15 mi
 ## What sync does
 
 - **Pull.** At session start and every 15 minutes: bring the host's changes into the company folder, each area and the person's workspace. It asks the host first and pulls only the repos that changed. Once a day it pulls every repo. A copy here that the host already has is dropped. A file changed here and on the host is set aside for the agent to re-apply (below). If a pull cannot finish cleanly, it changes nothing and logs one line.
-- **Nightly push.** At 2 am, or the first wake after. Steps:
+- **Nightly push.** At 2 am, or the first wake after. If a pull runs then, push waits for it (at most 10 minutes). If it still cannot start, `sync.log` says `push fail another sync is running`. Steps:
   1. **Identity check.** The signed-in git account must match `github:` on the person's page in `people/`. If not, nothing goes up from any repo.
   2. **Pull first.** Take the host's changes, so a file merged meanwhile is no change.
   3. **Secret scan.** A script, no AI. A hit holds that file. The reason names the rule, never the value.

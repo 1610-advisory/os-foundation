@@ -179,6 +179,7 @@
 1fa44ab1a2c7eb02d6674ac189c90e52dbbbc0cb .github/scripts/tools/lint/lint.sh
 1fa44ab1a2c7eb02d6674ac189c90e52dbbbc0cb skills/lint/lint.sh
 201b49e4907eebc6a672883147089022de916059 skills/remove-teammate/CLI.md
+2024438bf722cbd1a34fcd485e86d18647a3fc06 skills/sync/lib.sh
 20af10bbab062da56d7e45ecf4c8a4322641af7a skills/remove-teammate/SKILL.md
 20af4db6d509e746a8ad5cb389a54a3afee61a9d .github/scripts/tools/add-teammate/lib.sh
 20af4db6d509e746a8ad5cb389a54a3afee61a9d skills/add-teammate/lib.sh
@@ -187,6 +188,7 @@
 20fd10d94f3fcec04a96ead8d85a7fe1f0e70a4c skills/remove-leak/remove-leak.sh
 2114a80e845e30a27e786783f2c19e49656ed12f skills/sync/links.sh
 2133b3f91028aec2a06ce75680b9cc1c828c2173 skills/remove-teammate/remove.sh
+21462c037508dfa40f31e0c6389afba31accb828 skills/sync/push.sh
 21515d5fad720f8fec99e5787f006e8d565f6115 skills/sync/sync.ps1
 21539eb3e76b049f3cee012cd636891f89c7808f .github/scripts/model-review.sh
 215e0a6369659b47d22d218325922ac276701f07 skills/add-teammate/workspace/memory/logs/README.md
@@ -370,6 +372,7 @@
 44eb26aac4275e6000ef31edb8c984d6ad5bd999 skills/lint/CLI.md
 453b042fe5975dc6b3f8e86c62fb7f00dc7d2558 skills/lint/SKILL.md
 456e6990a7c0b1d1eb90efe11c455eddb31b591e skills/nightly-review/lib.sh
+4586261ded7ffbdc586a28dbe82b9ece8d4f778d skills/sync/SKILL.md
 459b2e9e879109b02eaa81e8fdf61d38e155b664 .github/scripts/owner-gate.sh
 45ab60bf57b14f47f85232db1153bfc5592386fa .github/scripts/tools/host/github.sh
 45ab60bf57b14f47f85232db1153bfc5592386fa skills/_host/github.sh
@@ -383,6 +386,7 @@
 4892881470718d61ddddf54d2fa0ddf69dd6047c skills/add-area/templates/apps/.gitignore
 48a64034aea4e7194e7359247fc5821640fdcdbf skills/upgrade/rules.sh
 495b2078b416d1dca226ea24129d05ae072a87e4 skills/add-teammate/add-person.sh
+49a6e32717422360f1e3c141f8037c68e103d088 skills/sync/SKILL.md
 49c417b4a1f0d8fe88a8b1eba05a5f404e7835c6 skills/sync/SKILL.md
 49dbeddc277245e5f81c593af5a506d9285afbc5 .github/scripts/run-checks.sh
 49f4860b66f1c77df8aaa3b87e06c47405f4a874 skills/remove-leak/remove-leak.sh
@@ -390,6 +394,7 @@
 4a113c3778f079a4a43cf8b22e551bf20368b304 skills/add-bot/templates/BOT.md
 4a1d55a281fc00b8fdfb06c8fb17d0f711793bba skills/add-teammate/CLI.md
 4a86648f6493f0bd3c4caaf3ff0af90dc6b3248f skills/upgrade/SKILL.md
+4a89c4390a86b36dab4dc8e50ccfe189684d552a skills/sync/lib.sh
 4b423fb3d1943a81c15166961b50c54168df40af skills/remove-teammate/remove.sh
 4b64cf83413c7686ac890db4c24c07a8b3e23fbc skills/remove-teammate/remove.sh
 4b6ec44ec4450689b8d10113100de881ef85c9bf skills/sync/pull.sh
@@ -541,6 +546,7 @@
 64b9112248c775447221bc81d6614b468c3ed019 skills/add-teammate/SKILL.md
 6525d20c4fc050aa79da470c4f645679fc394e2f skills/upgrade/upgrade.sh
 6530f46ab51088d3baf14832db0f3877fc4f4b21 skills/add-teammate/join.sh
+65493fba71235ffef22e2f0aa30799adee07914d skills/sync/push.sh
 657fdbbfc58c696100ed33d87cc9f51fccb98a88 skills/_host/README.md
 65af24ca39c095d2ce81e75874445dcca3e0b2aa skills/add-area/templates/_area/AGENTS.md
 65cade2d6cde1d52fae24567c59f98509dd99b26 skills/upgrade/SKILL.md

@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -462,6 +463,41 @@ class SyncLocalTests(unittest.TestCase):
         result = self.sync("pull")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("another sync is running", result.stderr)
+
+    def held_lock(self, seconds):
+        """A live process that holds the sync lock, then lets it go, as a pull does."""
+        state = self.home / ".config" / "acme-os" / "state"
+        state.mkdir(parents=True)
+        lock = state / "lock"
+        lock.mkdir()
+        holder = subprocess.Popen(
+            ["bash", "-c", 'echo $$ > "$1/pid"; sleep "$2"; rm -rf "$1"', "_", str(lock), str(seconds)]
+        )
+        self.addCleanup(holder.wait)
+        self.addCleanup(holder.kill)
+        for _ in range(100):
+            if (lock / "pid").exists() and (lock / "pid").read_text().strip():
+                break
+            time.sleep(0.05)
+        return state / "sync.log"
+
+    def test_push_waits_for_a_running_pull(self):
+        log = self.held_lock(3)
+        result = self.sync("push")
+        self.assertNotIn("another sync is running", result.stderr)
+        self.assertIn("waiting for another sync to finish", result.stderr)
+        text = log.read_text()
+        self.assertEqual(text.count("push waits for another sync"), 1, text)
+        self.assertNotIn("another sync is running", text)
+        # It went on past the lock, to the identity check.
+        self.assertRegex(text, r"push (fail|offline) identity")
+
+    def test_push_that_cannot_start_says_so_in_the_log(self):
+        log = self.held_lock(30)
+        result = self.sync("push", env={**self.env, "OS_SYNC_LOCK_WAIT": "1"})
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("another sync is running", result.stderr)
+        self.assertIn("push fail another sync is running", log.read_text())
 
     def test_no_secret_in_argv(self):
         marker = "ARGVTOKENsyncmarker0123456789abcdef"

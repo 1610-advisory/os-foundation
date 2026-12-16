@@ -1257,7 +1257,7 @@ sync_push_automation() {
 
 cmd_push() {
   sync_push_holds_guard
-  sync_lock
+  sync_lock_wait
   if [ -n "${OS_AUTOMATION:-}" ]; then
     sync_push_automation || { sync_unreached_flush; return 1; }
     sync_unreached_flush
