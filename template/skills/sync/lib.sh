@@ -353,6 +353,40 @@ sync_lock() {
   fi
 }
 
+# The nightly push waits for a pull that runs now, at most OS_SYNC_LOCK_WAIT seconds
+# (default 600). When a computer wakes after the push time, the missed pull and the missed
+# push start together. Without the wait, the push stopped and the next one was a day later.
+# If it still cannot start, sync.log says so: a job's own output goes nowhere.
+sync_lock_wait() {
+  local dir pid waited=0 limit=${OS_SYNC_LOCK_WAIT:-600}
+  case "$limit" in
+    ''|*[!0-9]*) limit=600 ;;
+  esac
+  dir="$SYNC_STATE/lock"
+  while ! sync_lock_take "$dir"; do
+    pid=$(cat "$dir/pid" 2>/dev/null || true)
+    # A lock with no live owner: sync_lock clears it. No pid yet: its owner is starting.
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+      sync_lock
+      return 0
+    fi
+    if [ "$waited" -ge "$limit" ]; then
+      if [ -z "$pid" ]; then
+        sync_lock
+        return 0
+      fi
+      sync_log "push fail another sync is running: waited ${waited}s"
+      sync_die 1 "another sync is running"
+    fi
+    if [ "$waited" -eq 0 ]; then
+      sync_log "push waits for another sync"
+      printf '%s\n' "waiting for another sync to finish" >&2
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+}
+
 sync_me() {
   local file
   file="$SYNC_CONFIG/me"
