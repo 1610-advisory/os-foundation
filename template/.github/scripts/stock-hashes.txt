@@ -282,6 +282,7 @@
 2ec8e8f0873ab6c29ce2fcf949a5cdae08d237c9 skills/remove-teammate/SKILL.md
 2f9936876699c90baf1ef9d6c96bcb0626b85610 skills/sync/CLI.md
 2fb69a1dcb313fb73f89ea7e9ea795b245664d75 skills/add-teammate/team-on.sh
+2fdb3904931b999451a68b2036ecd0f4eafa88b4 skills/sync/SKILL.md
 2fe59aca01d272af2a23e8409138a557ea279519 skills/add-area/templates/finance/AGENTS.md
 302318c2ec783f6e17c152df99e6ab126ea887ef skills/sync/CLI.md
 305a42e40f784a52af28258f3a98f796441ca464 skills/sync/SKILL.md
@@ -664,7 +665,9 @@
 754f69d0d0a7605e21dec25033231e32ff2d1799 .github/scripts/run-checks.sh
 7565326fbcf69ba95ecf44c13c8f19b9a8a5c62d skills/upgrade/refresh.sh
 75b7ecd19f39bb6376ec2a76eb62662bc2a70ab2 skills/add-teammate/workspace/drafts/README.md
+75c35c7b90bebaac55ba2721c2ee0a3d3dffd019 skills/sync/push.sh
 75c57d0e19bf4907befb1e73cb9438854c83d8f0 skills/sync/CLI.md
+7617b8d8ad29daeb2d10387d64e54ac2d23b35d8 skills/sync/CLI.md
 76270484e9daca3550d968d7f5872251cea6b697 skills/undo-run/CLI.md
 766d28fc167a2f572bde972669e7a259ecef2252 skills/app-setup/SKILL.md
 76bcd6d338e81b262ff579a19151b3b6aadbf299 skills/add-teammate/team-on.sh
