@@ -250,6 +250,7 @@
 292404d95a1fb669c153ce188ea8f9ed1a678ea5 skills/upgrade/CLI.md
 296f058c383683ea82a9ac8c3002cf0c4ffcc125 .github/scripts/tools-release
 297653c42036abb4c76426ebb25e3b978f1c9dbf skills/_host/lib.sh
+2988b7d57a3fc1766c33fe4beaa16459646315b4 skills/sync/lib.sh
 29a10818c56d987b4904bdd4fc35e467884b6625 skills/app-setup/hosting-options.md
 29a3c972e7c7885731b1f8230b3a599e3c1ab511 skills/nightly-review/lib.sh
 29b3c5dc684e73f59459b4fc969ac680b111847b skills/add-teammate/lib.sh
@@ -720,6 +721,7 @@
 80ce91d43eea6747170752764b84652e07545811 skills/sync/SKILL.md
 80e00eb45db3ee53a132fc2ba97fd59a7339e563 skills/skill-creator/agents/comparator.md
 812f53bb47aa7d9841d06ed678d5de73168a7dbd skills/remote-setup/check.sh
+81829c624d1d2c2c138d2d79e92871611aa6bf5e skills/sync/SKILL.md
 81be1fe343bcb30708e89f7209f32972fd68a07d skills/sync/SKILL.md
 81e8586a9deaecf1d1e68bf78f2f8e380abcfb7b skills/nightly-review/review-prompt.md
 81fa469650626f97732a95a97881f62c63817890 .github/scripts/tools/host/github.sh
@@ -946,6 +948,7 @@ ace24dfaf8dcd825427f0580205a5f4d3847d161 skills/add-area/templates/_area/AGENTS.
 ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitignore
 ad166d90e710c593246adcae774ae4427035643d skills/upgrade/SKILL.md
 ad5dfd5a5ac6dbf876437d82fcdbc21e8b80dd38 skills/upgrade/refresh.sh
+ad6c55d452a95f52207b514a3d59157960669486 skills/sync/CLI.md
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
 ae207a68df108509e9740b04159d7d3047496676 skills/upgrade/upgrade.sh
 ae6081fd45d1d3266748d7991723e763ac95e815 .github/scripts/look-check.sh
@@ -1191,6 +1194,7 @@ dfc22aa5eb7015b59c6b710bc1536b1d38d85d81 skills/remote-setup/SKILL.md
 dfcaec4d5c3576181800f3e6e3dce660e37984b0 skills/add-teammate/CLI.md
 dff506cc4d909d5ffa696eaec55692dd8620f5e8 skills/add-area/templates/apps/AGENTS.md
 e07c02f939eade6d45af83412d8a7bc50a131c34 skills/sync/SKILL.md
+e080950beb15b1c88529ba5900c90205f7d4aeb6 skills/sync/push.sh
 e0ba5549c0d4cad8125b1c05422b6730eb5f314b skills/remove-teammate/CLI.md
 e0d0e71cf87ca500380641684ef9a0db39e3f314 skills/remove-teammate/SKILL.md
 e1275b166b6c4011ad4d22e889a3cf7d4300720c skills/add-area/templates/finance/AGENTS.md

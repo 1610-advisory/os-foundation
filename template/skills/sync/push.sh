@@ -390,11 +390,10 @@ sync_engine_one() {
     # usage limit) on stdout or stderr. One line, tokens masked.
     line=$(sync_error_line "$err")
     if [ -z "$line" ]; then
-      # claude -p prints a sign-in or limit error on stdout. Any other stdout may be the
-      # model's text, which can quote the notes: never shown.
-      line=$(sync_error_line "$out")
-      printf '%s' "$line" | grep -qiE '^[^{]*(not logged in|/login|log in|sign in|usage limit|rate limit|credit balance|invalid api key|authentication|unauthorized|overloaded|^error:)' \
-        || line=""
+      # claude -p prints a sign-in or limit error on stdout. Stdout may also be the model's
+      # text, which can quote the notes: it is never shown. Only a fixed label for the
+      # first line, when it starts as one of claude's own errors.
+      line=$(sync_engine_stdout_label "$out")
     fi
     sync_engine_why "the engine stopped with exit ${rc}${line:+: $line}"
     return "$rc"
@@ -417,6 +416,18 @@ sync_engine_one() {
     return 2
   fi
   printf '%s\n' "$line"
+}
+
+# A fixed label for claude's own error on stdout (#66), never the line itself.
+sync_engine_stdout_label() {
+  local first
+  first=$(sed -n '/[^[:space:]]/{p;q;}' "$1" | tr -d '\r' | tr '[:upper:]' '[:lower:]' | cut -c 1-120)
+  case "$first" in
+    "not logged in"*|"please run /login"*|"invalid api key"*) printf '%s' "claude is not signed in (run claude once and sign in)" ;;
+    "claude ai usage limit"*|"usage limit"*|"rate limit"*|"api error: 429"*) printf '%s' "a usage or rate limit was reached" ;;
+    "credit balance"*) printf '%s' "the credit balance is too low" ;;
+    "api error: 529"*|"overloaded"*) printf '%s' "the model service is overloaded" ;;
+  esac
 }
 
 # Why the engine check failed, one line (#66). sync_engine_one runs in $(...), so the line
@@ -1241,7 +1252,8 @@ sync_automation_push_repo() {
   rc=$?
   set -e
   if [ "$rc" -ne 0 ]; then
-    sync_automation_fail "$id" "pull request ($(cat "$SYNC_OPEN_PR_WHY" 2>/dev/null || true))"
+    why=$(cat "$SYNC_OPEN_PR_WHY" 2>/dev/null || true)
+    sync_automation_fail "$id" "pull request${why:+ ($why)}"
     return 1
   fi
   number=$(printf '%s' "$out" | jq -r '.number // empty')

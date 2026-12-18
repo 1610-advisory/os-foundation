@@ -2750,7 +2750,7 @@ class SyncFixTests(unittest.TestCase):
         # #66: one failed call held every file as "engine check failed", with no reason.
         self.seed_origin()
         log, status = self.engine_fails(
-            "echo 'Not logged in. Please run /login (token=ghp_ABCDEFGHIJKLMNOPQRST)'\nexit 1\n")
+            "echo 'Not logged in. Please run /login (token=ghp_ABCDEFGHIJKLMNOPQRST)' >&2\nexit 1\n")
         why = "the engine stopped with exit 1: Not logged in. Please run /login (token=[redacted]"
         self.assertIn("engine check failed on ", log)
         self.assertIn(why, log)
@@ -2768,9 +2768,17 @@ class SyncFixTests(unittest.TestCase):
         self.assertNotIn("sk-ant-api03-FAKEFAKEFAKEFAKE", log + status)
         self.assertNotIn("u:pw@", log + status)
         # Model text on stdout (it may quote the notes) is never shown.
-        log, status = self.engine_fails("echo 'Looking at the payroll note for Riverbend Health'\nexit 1\n")
-        self.assertIn("the engine stopped with exit 1. No file was judged", status)
-        self.assertNotIn("payroll", log + status)
+        for prose in ("Looking at the payroll note for Riverbend Health",
+                      "Here is the log in customer-notes: Riverbend owes",
+                      "Authentication notes for Acme: payroll is 5 people"):
+            log, status = self.engine_fails(f"echo '{prose}'\nexit 1\n")
+            self.assertIn("the engine stopped with exit 1. No file was judged", status)
+            self.assertNotIn("Riverbend", log + status)
+            self.assertNotIn("payroll", log + status)
+        # claude's own sign-in error on stdout gives a fixed label.
+        log, status = self.engine_fails("echo 'Not logged in · Please run /login'\nexit 1\n")
+        self.assertIn("the engine stopped with exit 1: claude is not signed in (run claude once and sign in)", log)
+        self.assertNotIn("Please run /login", log)
 
     def test_refused_engine_command_says_what_engine_sh_said(self):
         self.seed_origin()
