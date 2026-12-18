@@ -46,6 +46,7 @@
 3e66e8c105be9bab9f0e9c61f0d1482619401580 skills/skill-creator/scripts/aggregate_benchmark.py
 3e92710e0d3db74aa66f9f7d30dca4e002dc9e6f .github/scripts/tools/host/forgejo.sh
 3e92710e0d3db74aa66f9f7d30dca4e002dc9e6f skills/_host/forgejo.sh
+42e54c5d22a2fc17092ddd4a4ef0eb070a3ebae8 skills/upgrade/refresh.sh
 43a4ef60237e30b847ca319ba7e5c38c86d8638c skills/orchestrator/templates/OPEN.md
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/upgrade/v0/areas/_area/CLAUDE.md
 43e59e90d4915c0195539165af39b82abc384901 skills/add-teammate/SKILL.md
@@ -118,7 +119,6 @@ a6940ee64e613e092e0c9ebb346ba149ce501138 skills/remote-setup/set-settings.sh
 a8e5bdf005d5dff73e708127a38814d191263a9d skills/_host/README.md
 a964a6a8f5673724b1f31c5fc879a1c0cfd0b685 skills/add-area/templates/everyone/AGENTS.md
 ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitignore
-ad5dfd5a5ac6dbf876437d82fcdbc21e8b80dd38 skills/upgrade/refresh.sh
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
 affcf381ec7c9757ecaf00c7af343634a1aa7668 skills/add-automation/CLI.md
 b0db8ee6a9799bb42be71ba1cbba43ae2895890b .github/scripts/run-checks.sh

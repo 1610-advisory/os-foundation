@@ -368,6 +368,7 @@
 42c0c5a413e316699ddf527f193def30c8864678 skills/remove-teammate/SKILL.md
 42c5394a18a882778ebf50eb940fb5a96bc4a6d9 skills/add-area/templates/_area/.agents/skills
 42c5394a18a882778ebf50eb940fb5a96bc4a6d9 skills/add-area/templates/_area/.claude/skills
+42e54c5d22a2fc17092ddd4a4ef0eb070a3ebae8 skills/upgrade/refresh.sh
 435e2af3bcf8be8a4c03202d51cc7bc5018ec59d skills/upgrade/SKILL.md
 4383e46fa3bbc01bdd0f7355d55b017e3ed70b00 skills/add-teammate/team-on.sh
 43a3b9525339418bf796fa2fd64ead8b9a157f0a skills/upgrade/CLI.md

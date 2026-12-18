@@ -364,8 +364,11 @@ refresh_pr_only_step() {
     REFRESH_TOOLS_ON_MAIN=0
   fi
   CHECKS_TMP=$(mktemp -d)
+  # Globals: never a value left from the repo before.
+  CHECKS_PUSH=1
+  CHECKS_BASE=""
   checks_build "$dir" "$name"
-  if [ "${CHECKS_PUSH:-1}" -eq 0 ]; then
+  if [ "$CHECKS_PUSH" -eq 0 ]; then
     refresh_pr_only_done "$dir"
     return 1
   fi
