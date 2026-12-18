@@ -12,7 +12,7 @@ DIR=$(cd "$(dirname "$0")" && pwd)
 
 usage() {
   cat << 'EOF'
-usage: upgrade.sh [--dry-run] [--refresh] [--root <dir>] [--template <dir>] [--level solo|team|app] [--answers <file>]
+usage: upgrade.sh [--dry-run] [--refresh [--pr-only]] [--root <dir>] [--template <dir>] [--level solo|team|app] [--answers <file>]
        upgrade.sh --root-router [--dry-run] [--yes] [--root <dir>]
 
 Dry-run prints changes and conflicts and changes nothing.
@@ -20,6 +20,9 @@ A real run makes one merge commit on upgrade/v1 and opens one pull request.
 Company content is not rewritten. Keep the logs-archive tag for 90 days.
 --refresh (a v1 company): one rules pull request per repo that brings stock skills and
 checks the company did not change to this template. Changed ones are listed and kept.
+--pr-only (with --refresh, a team on a host): never lift protection, never push to main,
+never turn auto-merge on. Each run opens the next step's pull request per repo: 1 the
+stock list, 2 the check tools, 3 the stock skills. Merge it, then run again.
 EOF
 }
 
@@ -32,6 +35,7 @@ done
 
 DRY=0
 REFRESH=0
+PR_ONLY=0
 ROOT=""
 TEMPLATE=""
 LEVEL=""
@@ -44,6 +48,10 @@ while [ $# -gt 0 ]; do
       ;;
     --dry-run)
       DRY=1
+      shift
+      ;;
+    --pr-only)
+      PR_ONLY=1
       shift
       ;;
     --refresh)
@@ -93,6 +101,9 @@ if [ -z "$TEMPLATE" ]; then
   fi
 fi
 [ -n "$TEMPLATE" ] || os_die 1 "pass --template <dir>"
+if [ "$PR_ONLY" -eq 1 ] && [ "$REFRESH" -eq 0 ]; then
+  os_die 1 "--pr-only goes with --refresh"
+fi
 [ -d "$TEMPLATE" ] || os_die 1 "template folder is missing"
 
 if [ -n "$ANSWERS" ] && [ -z "$LEVEL" ]; then

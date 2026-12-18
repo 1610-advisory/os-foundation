@@ -60,6 +60,7 @@
 088091a87dbc92788aebef475a0fab3672f0b767 skills/ingest/SKILL.md
 092ce49b43863ca38053c486520571103edc97d4 skills/sync/sync.sh
 0937f6953c280904aa73007dd3c249b2b911845f .github/scripts/set-status.sh
+0947b2a538270489415f050d9efaf48e386ccbbf skills/upgrade/refresh.sh
 0a69aa09d1212f742e0d7d53b8f7c14366acade8 skills/reports/run.sh
 0a770b2059ee27e0a6ba7d0c631a3cd6e446fb39 .github/scripts/tools/lint/lint.sh
 0a770b2059ee27e0a6ba7d0c631a3cd6e446fb39 skills/lint/lint.sh
@@ -120,6 +121,7 @@
 129f837a532c113f4c119a5c64e1b8b04e0fe427 skills/kernel-cli/SKILL.md
 12acc7ce9fa2d2148860b45eb999d4292fcc7d16 skills/add-teammate/SKILL.md
 12fbf5ddb47f94fa1bf0f139c52fb11a99f3d463 skills/add-teammate/workspace/skills/README.md
+135e4704970701a3a518e594f719090881bcfb5b skills/upgrade/SKILL.md
 142475e4d020622e7a27ea67102c285705c8a8ac skills/skill-creator/eval-viewer/viewer.html
 149c27ccd309b11c28cb048ee10bc9753e24b568 skills/sync/jobs/macos-calendar.plist
 14e41d6068635f4dd3fb878fd1626312395dda63 skills/skill-creator/agents/analyzer.md
@@ -145,6 +147,7 @@
 1949f2af39c9db2bba512fb842540c5bf13ba0bb skills/remove-teammate/CLI.md
 195ba29dc61a96d37452bcaa7ef2df4b529bff55 skills/sync/sync.sh
 197a30fa063e02ec9e10e737d13d52f87ff5c7c4 .github/scripts/override.sh
+197badba727b35612517dc36e782f8dddb252045 skills/upgrade/refresh.sh
 198696da304e093cabba2ced271a83718003a9af skills/add-area/templates/admin/AGENTS.md
 19ad0dc5e875dc8904c34092698116d0d8c7a6c6 skills/add-area/templates/marketing/AGENTS.md
 19e075eef91f55154e0aa34b2da75eef4f46ab83 skills/suggest/tell.sh
@@ -489,6 +492,7 @@
 5a7113e72aa64f34bc3ce43b26b853897867a2e4 skills/add-teammate/CLI.md
 5aaee4780a6104ff4602ffbfed5d5e5cfb06790f skills/sync/CLI.md
 5ab2d1c342729e3ce7ff27efee69c16a7e887366 skills/kernel-cli/SKILL.md
+5ac2e0763a07d4994f1227fd30a1b9499d0cd798 skills/upgrade/upgrade.sh
 5b4c92b5660423a69f5b7ed08e3700cb277d6a94 skills/upgrade/SKILL.md
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
 5b6949534da0ce5f8324b626bfc268ee95ef052b skills/reports/CLI.md
@@ -1179,11 +1183,13 @@ e1e31706b9c76e52f892b32bdc6f8565e4d0fca4 .github/scripts/review-rules.default.md
 e1e9831da6945c05bd86dcc018d487c7e32f2bff skills/remove-leak/SKILL.md
 e24d91a63b9914194fdf8bb34f124ea87116e545 skills/nightly-review/CLI.md
 e2e0c71bf2404997e1c14c9718aa65c99ea66afa skills/sync/push.sh
+e2e6a4a31cf1f3a9db77b7193b7d7acf41d299c2 skills/upgrade/refresh.sh
 e3120b518c0fe7031e74675cf03017280664e4f5 skills/upgrade/SKILL.md
 e3356d88721e4a77e68d3554eb9a15ced3b391c4 skills/add-area/SKILL.md
 e337e6a310166e945dac6781a5e6efb783f9d146 skills/upgrade/upgrade.sh
 e338e3412e28d7016bfb2cb7e7f1d2bcd733e883 skills/add-teammate/CLI.md
 e34c3c9d21ce1e82af8f44691f4334baf8286e66 skills/upgrade/rules.sh
+e352fc6b043e680c272157600878b6397a10dded skills/upgrade/CLI.md
 e35986600c0803937991233fa382bf45517329fc skills/ingest/SKILL.md
 e384e39862c1e9cb8850bab86ee869360351f9cf skills/upgrade/refresh.sh
 e3b4ef227935bb7c6694c9d9de3a562a44303f92 .github/scripts/tools/host/github.sh

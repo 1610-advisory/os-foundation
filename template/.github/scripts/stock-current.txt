@@ -13,6 +13,7 @@
 10c319524f2068e2b81768172319458380eb386b .github/scripts/review-diff.sh
 11b8847d01f240c2a8fc53463664aef0a1384867 skills/add-area/templates/_area/CLAUDE.md
 1262990994721d98d109c12b3178a7f718bf1774 skills/sync/sync.sh
+135e4704970701a3a518e594f719090881bcfb5b skills/upgrade/SKILL.md
 142475e4d020622e7a27ea67102c285705c8a8ac skills/skill-creator/eval-viewer/viewer.html
 14e41d6068635f4dd3fb878fd1626312395dda63 skills/skill-creator/agents/analyzer.md
 153edac8768f7e1caa81a173f6346f758a5db6cd skills/add-teammate/workspace/profile/PROFILE.md
@@ -58,19 +59,17 @@
 4f674302a9901b195fe58ef9135f4f0618ce8e71 skills/add-teammate/sweep.sh
 4f881c52d1f72f4cfb720e339e2d35c3058d01a9 skills/skill-creator/LICENSE.txt
 50398c7e6d781e65f85d0adecc5a07c8664205ad skills/app-setup/SKILL.md
-514bf03b082e8ee7e7b6690db01555cc13231c09 skills/upgrade/upgrade.sh
 518412511eaa108a82d0c3988c35146ff10ec037 skills/sync/jobs.sh
 51b6a07dd57174197a937034b7eecebd5768ff8a skills/skill-creator/scripts/utils.py
 53dc991b44933048031a2d7070f3127be4993c8b skills/sync/collect.sh
 5444082f2d271717c401208d204995834d80a97b skills/upgrade/v0/areas/apps/AGENTS.md
 558ab05c0a9a8bb062ef4c51823d4d76c3acf7c4 skills/skill-creator/agents/grader.md
 57808ed82b3a2a20a9503ef9d671429988d8a6ee skills/privacy/SKILL.md
-5b4c92b5660423a69f5b7ed08e3700cb277d6a94 skills/upgrade/SKILL.md
+5ac2e0763a07d4994f1227fd30a1b9499d0cd798 skills/upgrade/upgrade.sh
 5b4fa5c8f5136c46cecccc468dc43ff4b1859b83 skills/remove-leak/CLI.md
 5ca8a70109b3e3d8b30feac8fe583459900680b7 skills/suggest/tell.sh
 5dbb1654a5dad2fb689e9bd1ccfda6cbc82747c7 .github/scripts/tools-release
 5f0553580f7987f9e6f5bfcc831d43edccf92c41 skills/sync/jobs/macos-calendar.plist
-5f835691864e37f487635fec7385074c871a7388 skills/upgrade/refresh.sh
 6017d8d41137f18279db1c70e79b3b8891cd0850 .github/scripts/tools/host/same-repo.sh
 6017d8d41137f18279db1c70e79b3b8891cd0850 skills/_host/same-repo.sh
 60626c54d1e72cbe8f2495f59a9db0961f1ed604 .github/scripts/set-status.sh
@@ -131,7 +130,6 @@ b73813f57dbca23c891be75d11a09e59a0674309 skills/sync/v0logs.sh
 b8ee77f582dbcbf65e165c06d8751a3c045a1dba skills/add-area/templates/apps/.gitignore
 ba3c993b9d2e7bad4ee66000c4020907ec19a0be skills/sync/jobs/macos-interval.plist
 bac5b7c3cd6613148c3534c8a375828e1b9a9ff2 skills/remote-setup/defaults.txt
-c11b87cf51de2578a2921fbc96eb8b2d0b99d842 skills/upgrade/CLI.md
 c310fa4a85a4a2319c6d086c6446a33541a323dc skills/_host/engine.sh
 c41245dee08642025f3fba25fe30cab42a031cd1 skills/lint/SKILL.md
 c455395c6b356972d8543f90202d6fe7e2d4b990 skills/sync/helper.sh
@@ -154,6 +152,8 @@ db3406136abc11cbc47cdc857f72326ba9fabcbc skills/connect-tool/SKILL.md
 dbf0207afdaeab5cf39ae56e8ecd02e27501e084 skills/skill-creator/eval-viewer/generate_review.py
 dfc22aa5eb7015b59c6b710bc1536b1d38d85d81 skills/remote-setup/SKILL.md
 dfcaec4d5c3576181800f3e6e3dce660e37984b0 skills/add-teammate/CLI.md
+e2e6a4a31cf1f3a9db77b7193b7d7acf41d299c2 skills/upgrade/refresh.sh
+e352fc6b043e680c272157600878b6397a10dded skills/upgrade/CLI.md
 e569eb49d95ec7a79aab8b6640e4b12294b69943 skills/upgrade/root-router.sh
 e58c70bea39d5b252a1e819f242bbdcdf20e8b87 skills/skill-creator/scripts/run_eval.py
 e68801d84c1b94ee47bb961ca44673c93dc93dd6 .github/scripts/checkout.sh

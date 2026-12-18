@@ -223,7 +223,13 @@ refresh_one() {
   # main first, by the upgrade's own path (protection lifted for that one push, then back
   # on). The pull request is then judged by them, and only skills/ is left in it.
   REFRESH_TOOLS_ON_MAIN=0
-  if [ "$REFRESH_TEAM" -eq 1 ]; then
+  if [ "$REFRESH_TEAM" -eq 1 ] && [ "${PR_ONLY:-0}" -eq 1 ]; then
+    # --pr-only: steps 1 and 2 are their own pull requests. Step 3 (below) once both merged.
+    if refresh_pr_only_step "$dir" "$label"; then
+      rm -rf "$plan"
+      return 0
+    fi
+  elif [ "$REFRESH_TEAM" -eq 1 ]; then
     if checks_replace_tools "$dir" "$REFRESH_BASE"; then
       REFRESH_TOOLS_ON_MAIN=1
       refresh_check_tool_lines "$dir" "$label"
@@ -303,6 +309,11 @@ refresh_one() {
   fi
   printf 'opened: %s %s\n' "$name" "$number"
   refresh_close_older "$name" "$number" "$branch"
+  if [ "$REFRESH_TEAM" -eq 1 ] && [ "${PR_ONLY:-0}" -eq 1 ]; then
+    refresh_pr_only_lines "$dir" "$name" "$number" "$branch" ""
+    rm -rf "$plan"
+    return 0
+  fi
   if [ "$REFRESH_TEAM" -eq 1 ]; then
     size=$(review_size "$dir" "$(git -C "$dir" merge-base origin/main "origin/${branch}")..origin/${branch}")
     if [ "$size" -gt 100000 ]; then
@@ -314,6 +325,109 @@ refresh_one() {
   fi
   os_auto_merge_line "$name" "$number"
   rm -rf "$plan"
+}
+
+# --pr-only (#102). Some companies take every change by pull request: no lifted protection,
+# no push to main. The checks judge a pull request with main's tools, so a refresh goes in
+# three pull requests, one per run, each one judged by what the one before put on main:
+#   1. stock lists: only .github/scripts/stock-current.txt and stock-hashes.txt (main's
+#      older entries kept), when main has older check tools and another list. With them on
+#      main, the model review leaves out every file that is exactly this release's stock
+#      text, the new check tools too.
+#   2. check tools: what checks-on-main would push (this release's .github/scripts and
+#      checks.yml, the stock list union, review-rules.md if main has none), as a pull request.
+#   3. stock skills: the usual refresh pull request, judged by this release's checks.
+# Exit 0 when this run opened (or, dry, would open) step 1 or 2 for the repo, or stopped
+# there; exit 1 when main already has this release's tools and lists: go on with step 3.
+refresh_pr_only_step() {
+  local dir=$1 label=$2 name step branch title wt number main_cur new_cur body
+  name=$(basename "$(git -C "$dir" remote get-url origin)" .git)
+  new_cur=$(git hash-object -- "$TEMPLATE/.github/scripts/stock-current.txt")
+  main_cur=$(git -C "$dir" rev-parse -q --verify "${REFRESH_BASE}:.github/scripts/stock-current.txt" 2>/dev/null || true)
+  if checks_main_has_tools "$dir" "$REFRESH_BASE" && checks_replace_tools "$dir" "$REFRESH_BASE" \
+    && [ "$main_cur" != "$new_cur" ]; then
+    step=1
+  else
+    CHECKS_TMP=$(mktemp -d)
+    checks_build "$dir" "$name"
+    if [ "$CHECKS_PUSH" -eq 0 ]; then
+      checks_done "$dir"
+      rm -rf "$CHECKS_TMP"
+      CHECKS_TMP=""
+      return 1
+    fi
+    step=2
+  fi
+  if [ "$step" -eq 1 ]; then
+    title="Refresh step 1 of 3: stock lists (${REFRESH_RELEASE})"
+    branch="rules/${REFRESH_ME}/refresh-${REFRESH_RELEASE}-list"
+  else
+    title="Refresh step 2 of 3: check tools (${REFRESH_RELEASE})"
+    branch="rules/${REFRESH_ME}/refresh-${REFRESH_RELEASE}-checks"
+  fi
+  if [ "$DRY" -eq 1 ]; then
+    printf 'change: pr-only step %s %s (%s)\n' "$step" "$label" "$title"
+    if [ "$step" -eq 2 ]; then
+      checks_done "$dir"
+      rm -rf "$CHECKS_TMP"
+      CHECKS_TMP=""
+    fi
+    return 0
+  fi
+  if [ "$step" -eq 1 ]; then
+    wt=$(os_branch_start "$dir") || { REFRESH_FAILED=1; return 0; }
+    cp "$TEMPLATE/.github/scripts/stock-current.txt" "$wt/.github/scripts/stock-current.txt"
+    # The stock list only grows: main's older entries stay (as checks-on-main does).
+    body=$(mktemp)
+    cp "$wt/.github/scripts/stock-hashes.txt" "$body" 2>/dev/null || : > "$body"
+    stock_union "$TEMPLATE/.github/scripts/stock-hashes.txt" "$body" "$wt/.github/scripts/stock-hashes.txt"
+    rm -f "$body"
+    os_git_commit "$wt" "Upgrade: refresh step 1, the stock lists (${REFRESH_RELEASE})" \
+      .github/scripts/stock-current.txt .github/scripts/stock-hashes.txt >/dev/null
+  else
+    wt="$CHECKS_TMP/main"
+    git -C "$wt" commit -q --amend -m "Upgrade: refresh step 2, the check tools (${REFRESH_RELEASE})"
+  fi
+  os_branch_push "$dir" "$wt" "$branch"
+  CHECKS_TMP=""
+  body=$(mktemp)
+  refresh_pr_only_body "$step" > "$body"
+  number=$(os_host_try open-pr "$name" --head "$branch" --base main --title "$title" \
+    --body-file "$body" 2>/dev/null | jq -r '.number // empty' || true)
+  rm -f "$body"
+  if [ -z "$number" ]; then
+    printf 'refresh: could not open a pull request for %s (branch %s is on the host). Run again.\n' "$name" "$branch"
+    REFRESH_FAILED=1
+    return 0
+  fi
+  printf 'opened: %s %s (step %s of 3)\n' "$name" "$number" "$step"
+  refresh_pr_only_lines "$dir" "$name" "$number" "$branch" "$step"
+  return 0
+}
+
+# After a --pr-only pull request: its size for the model review, no auto-merge, the next step.
+refresh_pr_only_lines() {
+  local dir=$1 name=$2 number=$3 branch=$4 step=$5 size
+  size=$(review_size "$dir" "$(git -C "$dir" merge-base origin/main "origin/${branch}")..origin/${branch}")
+  if [ "$size" -gt 100000 ]; then
+    printf 'too large: %s %s is %s bytes for the model review (limit 100000). --pr-only never overrides: split it, or ask the owner.\n' \
+      "$name" "$number" "$size"
+  fi
+  printf 'auto-merge: off (--pr-only). A code owner reviews and merges %s %s.\n' "$name" "$number"
+  if [ -n "$step" ]; then
+    printf 'next: when %s %s merges, run upgrade.sh --refresh --pr-only again.\n' "$name" "$number"
+  fi
+}
+
+refresh_pr_only_body() {
+  case "$1" in
+    1)
+      printf 'Refresh step 1 of 3 to template release %s, by pull request only: this changes only the stock lists in .github/scripts: stock-current.txt (this release'"'"'s stock file texts) and stock-hashes.txt (every release'"'"'s; it only grows). The checks read stock-current.txt from main to leave exactly-stock files out of the model review, so the next steps (the check tools, then the stock skills) are judged by their real changes only. No check behaviour changes.\n' "$REFRESH_RELEASE"
+      ;;
+    2)
+      printf 'Refresh step 2 of 3 to template release %s, by pull request only: this release'"'"'s check tools (.github/scripts and .github/workflows/checks.yml) and the stock list (it only grows), as checks-on-main would put them on main. Files exactly as this release ships them are left out of the model review. Step 3, the stock skills, is then judged by these checks.\n' "$REFRESH_RELEASE"
+      ;;
+  esac
 }
 
 # This person's refresh pull request for an older release, still open, is replaced by the
