@@ -20,9 +20,10 @@ A real run makes one merge commit on upgrade/v1 and opens one pull request.
 Company content is not rewritten. Keep the logs-archive tag for 90 days.
 --refresh (a v1 company): one rules pull request per repo that brings stock skills and
 checks the company did not change to this template. Changed ones are listed and kept.
---pr-only (with --refresh, a team on a host): never lift protection, never push to main,
-never turn auto-merge on. Each run opens the next step's pull request per repo: 1 the
-stock list, 2 the check tools, 3 the stock skills. Merge it, then run again.
+--pr-only (with --refresh, a team or app company on a host): never lift protection, never
+push to main, never turn auto-merge on. Each run opens the next pull request per repo: the
+check tools (in parts the review reads in full), then the stock skills. Merge it, then run
+again.
 EOF
 }
 

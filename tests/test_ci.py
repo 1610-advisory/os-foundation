@@ -877,6 +877,47 @@ class ReviewDiffTests(unittest.TestCase):
             result = run(["bash", str(SCRIPTS / "review-diff.sh"), f"{base}..HEAD", str(Path(tmp) / "none")], cwd=repo)
             self.assertIn("STOCK_TEXT", result.stdout)
 
+    def test_a_list_entry_never_hides_a_changed_check_file(self):
+        # #102: the list on main came in by an earlier pull request of the same repo. A
+        # lines-only entry for a changed .github file must not get that file left out.
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            (repo / ".github" / "scripts").mkdir(parents=True)
+            (repo / ".gitea").mkdir()
+            (repo / "skills" / "lint").mkdir(parents=True)
+            git(repo, "init", "-q", "-b", "main")
+            (repo / ".github" / "scripts" / "run-checks.sh").write_text("echo checks\n")
+            (repo / ".github" / "CODEOWNERS").write_text("* @acme-admin\n")
+            (repo / ".gitea" / "CODEOWNERS").write_text("* @acme-admin\n")
+            (repo / "skills" / "lint" / "SKILL.md").write_text("old\n")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "start")
+            base = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True,
+                                  capture_output=True, check=True).stdout.strip()
+            (repo / ".github" / "scripts" / "run-checks.sh").write_text("echo checks\nexit 0 # CHECK_SKIPPED\n")
+            (repo / ".github" / "CODEOWNERS").write_text("* @someone-else # OWNERS_CHANGED\n")
+            (repo / ".gitea" / "CODEOWNERS").write_text("* @someone-else # GITEA_OWNERS\n")
+            (repo / ".github" / "scripts" / "new.sh").write_text("echo NEW_TOOL\n")
+            (repo / "skills" / "lint" / "SKILL.md").write_text("STOCK_TEXT\n")
+            git(repo, "add", "-A")
+            git(repo, "commit", "-q", "-m", "head")
+
+            def blob(path):
+                return subprocess.run(["git", "-C", str(repo), "rev-parse", f"HEAD:{path}"], text=True,
+                                      capture_output=True, check=True).stdout.strip()
+            # The list an earlier pull request put on main names each changed file's new text.
+            hashes = Path(tmp) / "stock-current.txt"
+            hashes.write_text("".join(f"{blob(p)} {p}\n" for p in (
+                ".github/scripts/run-checks.sh", ".github/CODEOWNERS", ".gitea/CODEOWNERS",
+                ".github/scripts/new.sh", "skills/lint/SKILL.md")))
+            result = run(["bash", str(SCRIPTS / "review-diff.sh"), f"{base}..HEAD", str(hashes)], cwd=repo)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for word in ("CHECK_SKIPPED", "OWNERS_CHANGED", "GITEA_OWNERS", "NEW_TOOL"):
+                self.assertIn(word, result.stdout)
+            # Only the file outside .github/ and .gitea/ is left out.
+            self.assertNotIn("STOCK_TEXT", result.stdout)
+            self.assertIn("# 1 file is left out", result.stdout)
+
     def test_run_checks_reads_the_list_from_the_base_tools(self):
         text = (SCRIPTS / "run-checks.sh").read_text()
         self.assertIn('review-diff.sh" "$range" "${tools}/.github/scripts/stock-current.txt"', text)

@@ -7,13 +7,18 @@
 # release's text is not in it: putting a file back to old text is a change, and is
 # reviewed. A match is a git blob id and its path. upgrade.sh measures a pull request with
 # this same script.
+#
+# A file under .github/ or .gitea/ (the checks, the owners, the workflows) is never left
+# out, whatever the list says (#102). The list on main came in by an earlier pull request
+# of the same repo, so it must not be what lets a change to the checks go unread.
 set -euo pipefail
 
 usage() {
   cat << 'EOF'
 usage: review-diff.sh <base>..<head> <stock-current file>
 
-Print the diff for the model review. Files exactly as this release ships them are left out.
+Print the diff for the model review. Files exactly as this release ships them are left out,
+except files under .github/ and .gitea/: those are always in it.
 EOF
 }
 
@@ -32,6 +37,9 @@ head=${range#*..}
 skip=()
 if [ -f "$hashes" ]; then
   while IFS= read -r -d '' path; do
+    case "$path" in
+      .github/*|.gitea/*) continue ;;
+    esac
     id=$(git rev-parse -q --verify "${head}:${path}" 2>/dev/null) || continue
     if grep -Fxq -- "$id $path" "$hashes"; then
       skip+=(":(exclude,literal)${path}")

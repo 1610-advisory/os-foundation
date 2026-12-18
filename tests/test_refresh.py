@@ -414,50 +414,67 @@ class RefreshTests(unittest.TestCase):
         run(["git", "-C", str(self.company), "commit", "-q", "-m", "Check tools 2026112501"], env=self.env, check=True)
         run(["git", "-C", str(self.company), "push", "-q", "origin", "main"], env=self.env, check=True)
 
-    def test_pr_only_refresh_never_lifts_protection_and_each_step_passes_mains_checks(self):
-        # #102: a company that takes every change by pull request. Three runs, three pull
-        # requests; each is judged by the tools the one before put on main, with no /override.
+    def main_review_diff(self, branch):
+        """The diff main's own review reads for this pull request (main's tools, main's list)."""
+        tools = self.tmp / "main-tools"
+        shutil.rmtree(tools, ignore_errors=True)
+        tools.mkdir()
+        for name in ("review-diff.sh", "stock-current.txt"):
+            shown = run(["git", "--git-dir", str(self.bare), "show", f"main:.github/scripts/{name}"], env=self.env)
+            (tools / name).write_text(shown.stdout if shown.returncode == 0 else "")
+        result = run(["bash", str(tools / "review-diff.sh"), f"main..{branch}", str(tools / "stock-current.txt")],
+                     env=self.env, cwd=self.bare)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def assert_never_loosens(self, result, main_before):
+        calls = self.log.read_text()
+        for verb in ("unprotect", "protect ", "auto-merge ", "auto-merge-off"):
+            self.assertNotIn(verb, calls)
+        self.assertNotIn("checks-on-main", result.stdout)
+        self.assertNotIn("/override", result.stdout)
+        self.assertIn("auto-merge: off (--pr-only)", result.stdout)
+        self.assertEqual(run(["git", "--git-dir", str(self.bare), "rev-parse", "main"], env=self.env).stdout,
+                         main_before)
+
+    def test_pr_only_refresh_never_lifts_protection_and_every_check_file_is_reviewed(self):
+        # #102: a company that takes every change by pull request. The check tools come in
+        # parts main's review reads in full; no part is judged by a list an earlier part put
+        # on main (stock-current.txt comes last). Then the stock skills.
         self.old_tools_on_main()
+        self.env["OS_REFRESH_PART_LIMIT"] = "20000"
         release = (TEMPLATE / ".github" / "scripts" / "tools-release").read_text().strip()
         old_main = self.host_blob("main", ".github/scripts/run-checks.sh")
-        steps = [
-            (f"rules/ada/refresh-{release}-list", "step 1 of 3"),
-            (f"rules/ada/refresh-{release}-checks", "step 2 of 3"),
-            (f"rules/ada/refresh-{release}", None),
-        ]
-        for i, (branch, label) in enumerate(steps, 1):
+        tool_parts = 0
+        list_merged = False
+        for i in range(1, 15):
             main_before = run(["git", "--git-dir", str(self.bare), "rev-parse", "main"], env=self.env).stdout
+            self.log.write_text("")
             result = self.refresh("--pr-only")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            calls = self.log.read_text()
-            for verb in ("unprotect", "protect ", "auto-merge ", "auto-merge-off"):
-                self.assertNotIn(verb, calls, f"step {i}: {verb} was called")
-            self.assertNotIn("checks-on-main", result.stdout)
-            self.assertIn(f"open-pr acme-os --head {branch} --base main", calls)
-            if label:
-                self.assertIn(f"opened: acme-os 7 ({label})", result.stdout)
-                self.assertIn("next: when acme-os 7 merges, run upgrade.sh --refresh --pr-only again.", result.stdout)
-            self.assertIn("auto-merge: off (--pr-only)", result.stdout)
-            self.assertNotIn("/override", result.stdout)
+            self.assert_never_loosens(result, main_before)
             self.assertNotIn("too large", result.stdout)
-            # main on the host is never pushed by the refresh.
-            self.assertEqual(run(["git", "--git-dir", str(self.bare), "rev-parse", "main"], env=self.env).stdout,
-                             main_before)
+            branch = re.search(r"open-pr acme-os --head (\S+)", self.log.read_text()).group(1)
             changed = run(["git", "--git-dir", str(self.bare), "diff", "--name-only", "main", branch],
                           env=self.env).stdout.split()
-            if i == 1:
-                self.assertEqual(changed, [".github/scripts/stock-current.txt", ".github/scripts/stock-hashes.txt"])
-                # main's older entries stay in the list.
-                old_lines = set(run(["git", "--git-dir", str(self.bare), "show",
-                                     "main:.github/scripts/stock-hashes.txt"], env=self.env).stdout.splitlines())
-                new_lines = set(run(["git", "--git-dir", str(self.bare), "show",
-                                     f"{branch}:.github/scripts/stock-hashes.txt"], env=self.env).stdout.splitlines())
-                self.assertTrue({l for l in old_lines if not l.startswith("#")} <= new_lines)
-            elif i == 2:
-                self.assertTrue(changed)
-                self.assertTrue(all(p.startswith(".github/scripts/") or p in (".github/workflows/checks.yml",
-                                                                             "review-rules.md") for p in changed), changed)
+            self.assertTrue(changed)
+            if branch == f"rules/ada/refresh-{release}-checks":
+                self.assertFalse(list_merged, "a check-tools part after the stock list")
+                tool_parts += 1
+                self.assertIn("opened: acme-os 7 (check tools)", result.stdout)
+                self.assertIn("next: when acme-os 7 merges, run upgrade.sh --refresh --pr-only again.", result.stdout)
+                self.assertTrue(all(p.startswith(".github/") or p == "review-rules.md" for p in changed), changed)
+                # Main's review reads every file of the part: none is left out.
+                diff = self.main_review_diff(branch)
+                for path in changed:
+                    self.assertIn(f"diff --git a/{path} b/{path}", diff, path)
+                # Main's review prints "# <n> file(s) ... left out" first when it skips one.
+                self.assertFalse(diff.startswith("# "), diff[:200])
+                self.assertLess(len(diff.encode()), 100000)
+                list_merged = ".github/scripts/stock-current.txt" in changed
             else:
+                self.assertEqual(branch, f"rules/ada/refresh-{release}")
+                self.assertTrue(list_merged, "the skills before the stock list")
                 self.assertFalse([p for p in changed if p.startswith(".github/scripts/")], changed)
                 self.assertIn("skills/sync/push.sh", changed)
             # The checks job with main's tools passes it, except the owner's /approve.
@@ -467,20 +484,53 @@ class RefreshTests(unittest.TestCase):
             self.assertIn("waiting for owner", out)
             # The code owner merges it.
             run(["git", "--git-dir", str(self.bare), "update-ref", "refs/heads/main", branch], env=self.env, check=True)
-            self.log.write_text("")
+            if not branch.endswith("-checks"):
+                break
+        self.assertGreater(tool_parts, 1)
         self.assertNotEqual(self.host_blob("main", ".github/scripts/run-checks.sh"), old_main)
+        self.log.write_text("")
         again = self.refresh("--pr-only")
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
         self.assertIn("refresh: the company folder is current", again.stdout)
         self.assertNotIn("open-pr", self.log.read_text())
 
+    def test_pr_only_with_no_tools_on_main_opens_the_tools_first(self):
+        main_before = run(["git", "--git-dir", str(self.bare), "rev-parse", "main"], env=self.env).stdout
+        release = (TEMPLATE / ".github" / "scripts" / "tools-release").read_text().strip()
+        result = self.refresh("--pr-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assert_never_loosens(result, main_before)
+        branch = f"rules/ada/refresh-{release}-checks"
+        self.assertIn(f"open-pr acme-os --head {branch} --base main", self.log.read_text())
+        changed = run(["git", "--git-dir", str(self.bare), "diff", "--name-only", "main", branch],
+                      env=self.env).stdout.split()
+        self.assertIn(".github/review.conf", changed)
+        # A second run before it merges builds the same part again.
+        first = self.host_blob(branch, ".github/scripts/run-checks.sh")
+        again = self.refresh("--pr-only")
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertEqual(self.host_blob(branch, ".github/scripts/run-checks.sh"), first)
+        self.assertEqual(run(["git", "-C", str(self.company), "worktree", "list"], env=self.env).stdout.count("\n"), 1)
+
     def test_pr_only_dry_run_names_the_step_and_changes_nothing(self):
         self.old_tools_on_main()
         result = self.refresh("--pr-only", "--dry-run")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("change: pr-only step 1 the company folder", result.stdout)
+        self.assertIn("change: pr-only check tools the company folder", result.stdout)
         self.assertNotIn("open-pr", self.log.read_text() if self.log.exists() else "")
         self.assertNotIn("would pause", result.stdout)
+        self.assertEqual(run(["git", "-C", str(self.company), "worktree", "list"], env=self.env).stdout.count("\n"), 1)
+
+    def test_pr_only_is_refused_below_team_level(self):
+        profile = self.company / "company-profile.md"
+        profile.write_text(profile.read_text().replace("level: team", "level: solo"))
+        run(["git", "-C", str(self.company), "commit", "-q", "-am", "solo"], env=self.env, check=True)
+        run(["git", "-C", str(self.company), "push", "-q", "origin", "main"], env=self.env, check=True)
+        result = self.refresh("--pr-only")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("--pr-only is for a team or app company on a host", result.stderr)
+        self.assertNotIn("auto-merge", self.log.read_text() if self.log.exists() else "")
+        self.assertNotIn("open-pr", self.log.read_text() if self.log.exists() else "")
 
     def test_pr_only_needs_refresh(self):
         result = run(["bash", str(UPGRADE), "--pr-only", "--root", str(self.company), "--template", str(TEMPLATE)],
