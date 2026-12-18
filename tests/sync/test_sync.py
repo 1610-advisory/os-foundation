@@ -2760,6 +2760,29 @@ class SyncFixTests(unittest.TestCase):
             self.assertRegex(status, name + r": engine check failed \(not judged; it failed on \S+: " + re.escape(why))
         self.assertNotIn("ghp_ABCDEFGHIJKLMNOPQRST", log + status)
 
+    def test_engine_error_masks_keys_and_never_shows_model_text(self):
+        self.seed_origin()
+        log, status = self.engine_fails(
+            "echo 'Invalid API key: sk-ant-api03-FAKEFAKEFAKEFAKE (see https://u:pw@example.test)' >&2\nexit 1\n")
+        self.assertIn("the engine stopped with exit 1: Invalid API key: [redacted]", log)
+        self.assertNotIn("sk-ant-api03-FAKEFAKEFAKEFAKE", log + status)
+        self.assertNotIn("u:pw@", log + status)
+        # Model text on stdout (it may quote the notes) is never shown.
+        log, status = self.engine_fails("echo 'Looking at the payroll note for Riverbend Health'\nexit 1\n")
+        self.assertIn("the engine stopped with exit 1. No file was judged", status)
+        self.assertNotIn("payroll", log + status)
+
+    def test_refused_engine_command_says_what_engine_sh_said(self):
+        self.seed_origin()
+        (self.company / "note.md").write_text("a note\n")
+        env = self.env.copy()
+        env["OS_SYNC_ENGINE"] = "env claude -p --model haiku"
+        result = self.sync("push", env=env)
+        self.assertNotEqual(result.returncode, 0)
+        log = (self.home / ".config" / "acme-os" / "state" / "sync.log").read_text()
+        self.assertIn("the engine command is refused: engine: ", log)
+        self.assertIn("the check engine gets no tools, settings or folders", log)
+
     def test_engine_bad_answer_says_so_without_quoting_it(self):
         self.seed_origin()
         log, status = self.engine_fails("printf '%s\\n' 'Here is my answer: a plan' '{}'\n")
@@ -3391,7 +3414,7 @@ class EngineLockTests(unittest.TestCase):
         text = (ROOT / "template" / "skills" / "sync" / "push.sh").read_text()
         start = text.index("sync_engine_one()")
         body = text[start:text.index("\n}\n", start)]
-        self.assertIn('os_engine_argv "$cmd" || return 2', body)
+        self.assertRegex(body, re.compile(r'if ! os_engine_argv "\$cmd" 2>"\$err"; then\n(.*\n){1,3}?\s*return 2\n', re.M))
         self.assertIn("os_engine_spawn ", body)
         self.assertNotRegex(body, re.compile(r'(^\s*|[;&|]\s*)\$cmd\b', re.M), "a bare engine call in sync_engine_one")
         self.assertNotIn("eval", body)

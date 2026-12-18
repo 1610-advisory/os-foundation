@@ -315,7 +315,12 @@ sync_error_line() {
     -e "s/${a}[pousr]_[A-Za-z0-9_]{10,}/[redacted]/g" \
     -e "s/${b}[A-Za-z0-9_]{10,}/[redacted]/g" \
     -e 's/(Authorization:[[:space:]]*)[A-Za-z]+[[:space:]]+[^[:space:]]+/\1[redacted]/g' \
-    -e 's/(token[=:][[:space:]]*)[^[:space:]&]+/\1[redacted]/g' | cut -c 1-200
+    -e 's/(token[=:][[:space:]]*)[^[:space:]&]+/\1[redacted]/g' \
+    -e 's/sk-[A-Za-z0-9_-]{10,}/[redacted]/g' \
+    -e 's/glpat-[A-Za-z0-9_-]{10,}/[redacted]/g' \
+    -e 's#(://)[^/@[:space:]]+@#\1[redacted]@#g' \
+    -e 's/([Aa][Pp][Ii][_-]?[Kk][Ee][Yy]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]|[Bb][Ee][Aa][Rr][Ee][Rr])([=:[:space:]]+)[^[:space:]&]+/\1\2[redacted]/g' \
+    -e 's/[A-Za-z0-9_-]{32,}/[redacted]/g' | cut -c 1-200
 }
 
 sync_log() {

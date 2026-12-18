@@ -514,6 +514,7 @@
 5cfa3c805fb152cf7ec38fa06a8948434e3a8ba8 skills/ingest/SKILL.md
 5dbb1654a5dad2fb689e9bd1ccfda6cbc82747c7 .github/scripts/tools-release
 5dbd1852f3aba96a9d2e73f85bd060717152e5c8 skills/sync/push-check.md
+5dddbdb702e0875d3dbfcdb82e1c0663e2709030 skills/sync/push.sh
 5df18a59495bff0d29335124400cb79661d63ea8 skills/upgrade/upgrade.sh
 5e70f51838f1120aa9c22a234fd3c16ae9fdf634 skills/sync/pull.sh
 5e9202d94d46bff263b54499050be51286a34389 skills/_host/README.md
@@ -831,6 +832,7 @@
 958b535bb3290f77ea22efe30efd26b86481449f skills/upgrade/upgrade.sh
 95c1412deb7cf7597b4a22998fd131888acc9aea .github/scripts/look-check.sh
 95c52827dba0269c226a83e977038d39c20ec1a4 .github/scripts/tools-release
+965d87b616a0108359e1e05d25b52431568f4800 skills/sync/lib.sh
 96ef35b817e64d78b5a8f651633c9b461750310d skills/upgrade/upgrade.sh
 976c0966dcc557e10275602f8aa8a3c9bc8298e5 skills/ingest/SKILL.md
 97ad2ae46c25b094bc9fc89274f1f197c29c5afd skills/sync/jobs/linux-interval.timer
@@ -1359,6 +1361,7 @@ fd1a6bbabdae0815b6d39562b13a89b2fd6ccd29 skills/nightly-review/review-prompt.md
 fd2158033d8031c4f1396ce125061b366f811828 .github/scripts/review-rules.default.md
 fd215cdd513edac6499f95c59adbd39e1c88065e skills/remove-teammate/remove.sh
 fd25e3411288633874006f47acf7792b8bf2c315 skills/add-area/SKILL.md
+fd2c0e21a1319b47ef4289b164accb8f72aa99b0 skills/sync/CLI.md
 fd2c2a61890d7e0abce66ce5dc0992ead96be43f skills/orchestrator/SKILL.md
 fd3aa9b3581d90f0bd14ff9301d1e3f7280d2b15 .github/scripts/tools/lint/lint.sh
 fd3aa9b3581d90f0bd14ff9301d1e3f7280d2b15 skills/lint/lint.sh

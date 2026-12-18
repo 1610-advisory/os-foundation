@@ -331,14 +331,15 @@ sync_engine_one() {
   # shellcheck disable=SC2086
   set -- $cmd
   command -v "$1" >/dev/null 2>&1 || return 127
-  # The engine gets no tools (skills/_host/engine.sh). A command that asks for one is refused.
-  if ! os_engine_argv "$cmd" 2>/dev/null; then
-    sync_engine_why "the engine command is refused: claude may only get -p and its model, output and turn flags (skills/_host/engine.sh)"
-    return 2
-  fi
   prompt=$(sync_mktemp)
   out=$(sync_mktemp)
   err=$(sync_mktemp)
+  # The engine gets no tools (skills/_host/engine.sh). A command that asks for one is refused.
+  if ! os_engine_argv "$cmd" 2>"$err"; then
+    line=$(sync_error_line "$err")
+    sync_engine_why "the engine command is refused${line:+: $line}"
+    return 2
+  fi
   {
     cat "$SYNC_DIR/push-check.md"
     if holds=$(sync_push_holds_file); then
@@ -388,7 +389,13 @@ sync_engine_one() {
     # #66: say what the engine said. claude -p prints its own errors (not signed in, a
     # usage limit) on stdout or stderr. One line, tokens masked.
     line=$(sync_error_line "$err")
-    [ -n "$line" ] || line=$(sync_error_line "$out")
+    if [ -z "$line" ]; then
+      # claude -p prints a sign-in or limit error on stdout. Any other stdout may be the
+      # model's text, which can quote the notes: never shown.
+      line=$(sync_error_line "$out")
+      printf '%s' "$line" | grep -qiE '^[^{]*(not logged in|/login|log in|sign in|usage limit|rate limit|credit balance|invalid api key|authentication|unauthorized|overloaded|^error:)' \
+        || line=""
+    fi
     sync_engine_why "the engine stopped with exit ${rc}${line:+: $line}"
     return "$rc"
   fi
@@ -1228,12 +1235,13 @@ sync_automation_push_repo() {
     sync_automation_fail "$id" "pull request"
     return 1
   }
+  SYNC_OPEN_PR_WHY=$(sync_mktemp)
   set +e
   out=$(sync_automation_host "$token" sync_open_pr "$name" "sync/${automation}" "sync: ${automation}")
   rc=$?
   set -e
   if [ "$rc" -ne 0 ]; then
-    sync_automation_fail "$id" "pull request"
+    sync_automation_fail "$id" "pull request ($(cat "$SYNC_OPEN_PR_WHY" 2>/dev/null || true))"
     return 1
   fi
   number=$(printf '%s' "$out" | jq -r '.number // empty')
