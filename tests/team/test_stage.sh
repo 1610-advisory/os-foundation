@@ -512,6 +512,7 @@ rm -rf "$work/home/.local"
 mkdir -p "$work/claude-bin"
 # shellcheck disable=SC2016
 printf '%s\n' '#!/bin/sh' \
+  '[ -z "${FAKE_CLAUDE_LOG:-}" ] || printf "%s|%s|%s\\n" "$PWD" "$(ls -A | tr -d "\\n")" "$*" >> "$FAKE_CLAUDE_LOG"' \
   'case "${FAKE_CLAUDE:-}" in' \
   '  ok) cat > /dev/null; echo ok; exit 0 ;;' \
   '  echo) cat; exit 0 ;;' \
@@ -533,6 +534,24 @@ HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config" OS_SYNC_ENGINE="claude -p
   "$root/template/skills/add-teammate/join.sh" --answers "$work/join-answers" > "$work/sign2.out" 2> "$work/sign2.err" \
   || { cat "$work/sign2.out" "$work/sign2.err" >&2; team_fail "item 11b: signed in, join failed"; }
 grep -q 'sign in once' "$work/sign2.err" && team_fail "item 11b: signed in, still asked to sign in"
+# The sign-in check is the locked engine call: no tools or settings, from an empty folder.
+HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config" OS_SYNC_ENGINE="claude -p --model haiku" FAKE_CLAUDE=ok \
+  FAKE_CLAUDE_LOG="$work/claude-args.log" PATH="$work/claude-bin:$path_nocl" OS_HOST_SH="$work/bin/host.sh" \
+  "$root/template/skills/add-teammate/join.sh" --answers "$work/join-answers" > /dev/null 2>&1 \
+  || team_fail "item 11b: locked sign-in check failed"
+grep -q '||-p --model haiku --tools  --strict-mcp-config --setting-sources  --no-session-persistence --permission-mode default$' \
+  "$work/claude-args.log" || team_fail "the sign-in check is not locked: $(cat "$work/claude-args.log")"
+engine_dir=$(cut -d'|' -f1 "$work/claude-args.log" | head -n 1)
+[ ! -e "$engine_dir" ] || team_fail "the sign-in check folder was not removed"
+set +e
+HOME="$work/home" XDG_CONFIG_HOME="$work/home/.config" OS_SYNC_ENGINE="claude -p --mcp-config /tmp/acme-mail.json" \
+  FAKE_CLAUDE=ok FAKE_CLAUDE_LOG="$work/claude-args2.log" PATH="$work/claude-bin:$path_nocl" OS_HOST_SH="$work/bin/host.sh" \
+  "$root/template/skills/add-teammate/join.sh" --answers "$work/join-answers" > /dev/null 2> "$work/lock.err"
+rc=$?
+set -e
+[ "$rc" -eq 3 ] || team_fail "a widening engine flag did not stop join (exit $rc)"
+[ ! -e "$work/claude-args2.log" ] || team_fail "join called claude with a refused flag"
+grep -q '^engine: ' "$work/lock.err" || team_fail "no engine line: $(cat "$work/lock.err")"
 # B43: with no OS_SYNC_ENGINE, the engine comes from <config>/engine, as sync reads it.
 mkdir -p "$work/home/.config/acme-os"
 printf '%s\n' "claude -p" > "$work/home/.config/acme-os/engine"

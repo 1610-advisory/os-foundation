@@ -5,6 +5,14 @@ set -euo pipefail
 DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck disable=SC1091
 . "$DIR/lib.sh"
+# The engine runner: the push check's engine gets no tools. Missing file: the engine is refused.
+if [ -f "$DIR/../_host/engine.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$DIR/../_host/engine.sh"
+else
+  os_engine_argv() { printf '%s\n' "engine: skills/_host/engine.sh is missing: refresh the skills" >&2; return 1; }
+  os_engine_spawn() { return 1; }
+fi
 # shellcheck disable=SC1091
 . "$DIR/links.sh"
 # shellcheck disable=SC1091

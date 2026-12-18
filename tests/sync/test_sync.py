@@ -3244,6 +3244,70 @@ class ExtraHoldsTests(unittest.TestCase):
         self.assertIn("\nREPO: area\nAREA: sales\nFILE: plan.md\n", area_prompt[0])
         self.assertNotIn("\nOWNER: ", area_prompt[0].split("```")[-1])
 
+FAKE_CLAUDE_BIN = ROOT / "tests" / "fakes" / "claude-bin"
+
+
+class EngineLockTests(unittest.TestCase):
+    """The push check's engine gets no tools (skills/_host/engine.sh): for claude, no tools, no MCP
+    servers, no settings, no saved session; any engine runs from a new empty folder."""
+
+    setUp = SyncFixTests.setUp
+    tearDown = SyncFixTests.tearDown
+    sync = SyncFixTests.sync
+    seed_origin = SyncFixTests.seed_origin
+    sync_log = SyncFixTests.sync_log
+    tree = SyncFixTests.tree
+
+    def fake_claude(self, command):
+        log = self.tmp / "claude.log"
+        env = self.env.copy()
+        env["PATH"] = str(FAKE_CLAUDE_BIN) + os.pathsep + env["PATH"]
+        env["OS_SYNC_ENGINE"] = command
+        env["OS_FAKE_CLAUDE_LOG"] = str(log)
+        env["OS_FAKE_CLAUDE_ENGINE"] = str(ENGINE)
+        return env, log
+
+    def test_push_runs_claude_with_no_tools_from_an_empty_folder(self):
+        self.seed_origin()
+        env, log = self.fake_claude("claude -p --model haiku")
+        (self.company / "shop.md").write_text("a shop note\n")
+        result = self.sync("push", env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("shop.md", self.tree(SEAT_REF))
+        calls = log.read_text().split("----\n")
+        calls = [c for c in calls if c.strip()]
+        self.assertGreaterEqual(len(calls), 1)
+        for call in calls:
+            lines = call.splitlines()
+            args = [line[4:] for line in lines if line.startswith("ARG=")]
+            self.assertEqual(
+                args,
+                ["-p", "--model", "haiku", "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+                 "--no-session-persistence", "--permission-mode", "default"],
+            )
+            self.assertIn("FILES=", lines)
+            pwd = next(line[4:] for line in lines if line.startswith("PWD="))
+            self.assertNotIn(str(self.company), pwd)
+            self.assertFalse(Path(pwd).exists(), "the engine folder was not removed")
+
+    def test_push_refuses_an_engine_that_asks_for_tools(self):
+        self.seed_origin()
+        for command in ("claude -p --model haiku --mcp-config /tmp/acme-mail.json",
+                        "claude -p --model haiku --dangerously-skip-permissions",
+                        "claude -p --model haiku --allowedTools Read",
+                        "claude -p --debug-file /tmp/acme-debug",
+                        "env claude -p --model haiku"):
+            extra = command
+            with self.subTest(command=command):
+                env, log = self.fake_claude(command)
+                (self.company / "shop.md").write_text("a shop note " + extra + "\n")
+                result = self.sync("push", env=env)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(log.exists() and log.read_text(), "claude was called")
+                self.assertIn("engine check failed", self.sync_log())
+                self.assertNotIn("shop.md", self.tree(SEAT_REF))
+
+
 class WorkspaceRulesTests(unittest.TestCase):
     """v1.0.7: a person's workspace holds its own rules files. Commits there are not held."""
 

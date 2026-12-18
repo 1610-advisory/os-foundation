@@ -135,7 +135,7 @@ Only after a yes in B3.
      ```
      & "$env:ProgramFiles\Git\bin\bash.exe" skills/add-teammate/join.sh --answers <file>
      ```
-   - `join.sh` checks that the engine command (`sync_engine:`, for example `claude`) is on `PATH`. For `claude` it then makes one short call to check the sign-in. On Windows it also checks `jq` and `gh` first. Then it copies the skill links (Windows) and installs the OS jobs (Windows: registers them in Task Scheduler).
+   - `join.sh` checks that the engine command (`sync_engine:`, for example `claude`) is on `PATH`. For `claude` it then makes one short call to check the sign-in, with no tools, from an empty folder (`skills/_host/engine.sh`); a `sync_engine` that engine.sh refuses stops join (exit 3). On Windows it also checks `jq` and `gh` first. Then it copies the skill links (Windows) and installs the OS jobs (Windows: registers them in Task Scheduler).
 4. These lines stop it with exit 3. Install the tool, open a new terminal, and run `join.sh` again:
    - `Claude Code CLI: irm https://claude.ai/install.ps1 | iex` (Windows) or `Claude Code CLI: curl -fsSL https://claude.ai/install.sh | bash` (Mac, Linux).
    - `install jq: winget install --id jqlang.jq -e`

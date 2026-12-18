@@ -7,6 +7,13 @@ DIR=$(cd "$(dirname "$0")" && pwd)
 . "$DIR/lib.sh"
 # shellcheck disable=SC1091
 . "$DIR/../sync/links.sh"
+if [ -f "$DIR/../_host/engine.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$DIR/../_host/engine.sh"
+else
+  os_engine_argv() { printf '%s\n' "engine: skills/_host/engine.sh is missing: refresh the skills" >&2; return 1; }
+  os_engine_spawn() { return 1; }
+fi
 
 usage() {
   cat << 'EOF'
@@ -241,9 +248,17 @@ fi
 # Claude Code outside the desktop app needs its own sign-in. One short call, at most
 # OS_ENGINE_TIMEOUT seconds (default 60), before any job is installed.
 if [ "$word" = "claude" ]; then
+  # The same locked call as the nightly check: no tools, no settings, an empty folder.
+  if ! os_engine_argv "$engine"; then
+    exit 3
+  fi
   check_out=$(mktemp)
-  # shellcheck disable=SC2086
-  printf '%s\n' "Print the word ok and nothing else." | $engine > "$check_out" 2>/dev/null &
+  check_in=$(mktemp)
+  printf '%s\n' "Print the word ok and nothing else." > "$check_in"
+  if ! os_engine_spawn "$check_in" "$check_out" /dev/null; then
+    rm -f "$check_out" "$check_in"
+    exit 3
+  fi
   check_pid=$!
   limit=${OS_ENGINE_TIMEOUT:-60}
   waited=0
@@ -272,12 +287,12 @@ if [ "$word" = "claude" ]; then
   fi
   # Only the word ok counts, so a program that repeats the question does not pass.
   answer=$(tr -d ' \t\r\n' < "$check_out" | tr '[:upper:]' '[:lower:]')
+  rm -f "$check_out" "$check_in"
+  rm -rf "$OS_ENGINE_DIR"
   if [ "$answer" != "ok" ] && [ "$answer" != "ok." ]; then
-    rm -f "$check_out"
     printf '%s\n' "sign in once: run claude, sign in, then /exit" >&2
     exit 3
   fi
-  rm -f "$check_out"
 fi
 sync_materialize_links "$ROOT" 1
 if [ -x "$ROOT/skills/sync/sync.sh" ]; then

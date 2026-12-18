@@ -328,6 +328,8 @@ sync_engine_one() {
   # shellcheck disable=SC2086
   set -- $cmd
   command -v "$1" >/dev/null 2>&1 || return 127
+  # The engine gets no tools (skills/_host/engine.sh). A command that asks for one is refused.
+  os_engine_argv "$cmd" || return 2
   prompt=$(sync_mktemp)
   out=$(sync_mktemp)
   err=$(sync_mktemp)
@@ -349,14 +351,14 @@ sync_engine_one() {
     cat "$diff"
   } > "$prompt"
   limit=${OS_ENGINE_TIMEOUT:-120}
-  # shellcheck disable=SC2086
-  $cmd < "$prompt" > "$out" 2>"$err" &
+  os_engine_spawn "$prompt" "$out" "$err" || return 2
   pid=$!
   elapsed=0
   while kill -0 "$pid" 2>/dev/null; do
     if [ "$elapsed" -ge "$limit" ]; then
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
+      rm -rf "$OS_ENGINE_DIR"
       [ "${SYNC_OFFLINE:-0}" != "1" ] || return 6
       return 124
     fi
@@ -367,6 +369,7 @@ sync_engine_one() {
   wait "$pid"
   rc=$?
   set -e
+  rm -rf "$OS_ENGINE_DIR"
   if [ "$rc" -ne 0 ]; then
     # No network for the engine: 6, so push can say "offline", not "engine check failed".
     if grep -qiE 'could not resolve|getaddrinfo|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|ENETUNREACH|network is unreachable|connection (error|refused|timed out)|failed to connect|unable to connect|offline' "$err"; then

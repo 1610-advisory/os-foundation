@@ -1,0 +1,13 @@
+#!/bin/bash
+# Fake claude CLI for the engine tests. It writes the folder it runs in, the files there and each
+# argument (one per line) to $OS_FAKE_CLAUDE_LOG, then answers like the engine named in
+# $OS_FAKE_CLAUDE_ENGINE (stdin passed on). It never calls a model.
+set -euo pipefail
+{
+  printf 'PWD=%s\n' "$PWD"
+  # shellcheck disable=SC2012 # test names only
+  printf 'FILES=%s\n' "$(ls -A | tr '\n' ' ')"
+  for a in "$@"; do printf 'ARG=%s\n' "$a"; done
+  printf '%s\n' '----'
+} >> "${OS_FAKE_CLAUDE_LOG:?}"
+exec bash "${OS_FAKE_CLAUDE_ENGINE:?}"

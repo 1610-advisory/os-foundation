@@ -13,6 +13,16 @@ else
   os_area_is_company_msg() { printf 'areas/%s is the company repo.' "$1"; }
 fi
 
+# The engine runner (os_engine_argv, os_engine_spawn): the engine gets no tools. Missing file:
+# the engine is refused, never run with the tools of this computer.
+if [ -f "$(dirname "${BASH_SOURCE[0]}")/../_host/engine.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$(dirname "${BASH_SOURCE[0]}")/../_host/engine.sh"
+else
+  os_engine_argv() { printf '%s\n' "engine: skills/_host/engine.sh is missing: refresh the skills" >&2; return 1; }
+  os_engine_spawn() { return 1; }
+fi
+
 # An area folder that is a second copy of the company repo: one warning line, and the
 # caller skips it. Writing "into the area" would write into the company root.
 nr_skip_company_area() {
@@ -467,12 +477,9 @@ nr_load_engine() {
   if [ -z "$engine" ]; then
     return 1
   fi
-  # The profile command is split on spaces. Paths in it must not contain spaces.
-  # shellcheck disable=SC2206
-  NR_ENGINE=( $engine )
-  if [ -z "${NR_ENGINE[0]:-}" ]; then
-    return 1
-  fi
+  # Split on spaces (paths must not contain spaces); for claude, every tool is taken away.
+  os_engine_argv "$engine" || return 1
+  NR_ENGINE=("${OS_ENGINE_ARGV[@]}")
   return 0
 }
 
@@ -481,13 +488,15 @@ nr_run_engine() {
   timeout=${OS_ENGINE_TIMEOUT:-120}
   : > "$out"
   : > "$err"
-  "${NR_ENGINE[@]}" < "$stdin_file" > "$out" 2>"$err" &
+  OS_ENGINE_ARGV=("${NR_ENGINE[@]}")
+  os_engine_spawn "$stdin_file" "$out" "$err" || return 1
   pid=$!
   i=0
   while kill -0 "$pid" 2>/dev/null; do
     if [ "$i" -ge "$timeout" ]; then
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
+      rm -rf "$OS_ENGINE_DIR"
       return 1
     fi
     sleep 1
@@ -497,6 +506,7 @@ nr_run_engine() {
   wait "$pid"
   rc=$?
   set -e
+  rm -rf "$OS_ENGINE_DIR"
   [ "$rc" -eq 0 ] || return 1
   return 0
 }
