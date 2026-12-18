@@ -519,32 +519,44 @@ EOF
   rm -rf "$box"
 }
 
-# Tonight's review pull request closes this job's own older report-only ones (and deletes their
-# branches); one with a fix, a foreign body or a later date stays open. A host error closes nothing.
+# Tonight's review pull request closes this job's own older to-decide-only ones (and deletes
+# their branches). Kept open: a fix, a rename into reports/, a weekly report, a foreign body, a
+# later date, another branch, a fork, and a branch that moved since the host listed it.
 supersede_case() {
-  local box company area origin log b rc
+  local box company area origin log b day kind rc
   box=$(mktemp -d)
   company="$box/acme"
   log="$box/host.log"
+  origin="$box/finance.git"
   run_env "$box"
   unset OS_SKIP_PUSH
-  export HOST_LOG="$log"
+  export HOST_LOG="$log" HOST_ORIGIN="$origin"
   make_company "$company" team "[]"
   cat > "$company/skills/_host/host.sh" << 'HOSTEOF'
 #!/bin/bash
 printf '%s\n' "$*" >> "$HOST_LOG"
+sha() { git -C "$HOST_ORIGIN" rev-parse -q --verify "refs/heads/$1" 2>/dev/null || echo null; }
 case "${1:-}" in
   open-pr) printf '%s\n' '{"number":20,"url":"http://example.com/20"}' ;;
   open-prs)
     [ -z "${HOST_FAIL_LIST:-}" ] || exit 3
-    jq -nc '{prs: [
-      {number: 11, head: "review/2026-10-20", base: "main", body: "Nightly review 2026-10-20.\r\n"},
-      {number: 12, head: "review/2026-10-21", base: "main", body: "Nightly review 2026-10-21."},
-      {number: 13, head: "review/2026-10-22", base: "main", body: "Please look at this."},
-      {number: 14, head: "review/2026-10-30", base: "main", body: "Nightly review 2026-10-30."},
-      {number: 15, head: "sync/mia/laptop", base: "main", body: "Nightly review 2026-10-19."},
-      {number: 20, head: "review/2026-10-24", base: "main", body: "Nightly review 2026-10-24."}
-    ]}' ;;
+    jq -nc --arg s11 "$(sha review/2026-10-20)" --arg s12 "$(sha review/2026-10-21)" \
+      --arg s13 "$(sha review/2026-10-22)" --arg s14 "$(sha review/2026-10-30)" \
+      --arg s16 "$(sha review/2026-10-19)" --arg s17 "$(sha review/2026-10-18)" \
+      --arg s18 "$(sha review/2026-10-17)" '
+      def pr(n; h; s; b; same): {number: n, head: h, base: "main", body: b, head_sha: s, same_repo: same};
+      {prs: [
+        pr(11; "review/2026-10-20"; $s11; "Nightly review 2026-10-20.\r\n"; true),
+        pr(12; "review/2026-10-21"; $s12; "Nightly review 2026-10-21."; true),
+        pr(13; "review/2026-10-22"; $s13; "Please look at this."; true),
+        pr(14; "review/2026-10-30"; $s14; "Nightly review 2026-10-30."; true),
+        pr(15; "sync/mia/laptop"; $s11; "Nightly review 2026-10-19."; true),
+        pr(16; "review/2026-10-20"; $s11; "Nightly review 2026-10-20."; false),
+        pr(17; "review/2026-10-18"; $s17; "Nightly review 2026-10-18."; true),
+        pr(18; "review/2026-10-17"; $s18; "Nightly review 2026-10-17."; true),
+        pr(19; "review/2026-10-19"; ("0" * 40); "Nightly review 2026-10-19."; true),
+        pr(20; "review/2026-10-24"; $s11; "Nightly review 2026-10-24."; true)
+      ]}' ;;
   pr-comment)
     # Keep the comment text: the test reads it.
     f=""; while [ $# -gt 0 ]; do [ "$1" = "--body-file" ] && f=$2; shift; done
@@ -556,37 +568,44 @@ HOSTEOF
   chmod 700 "$company/skills/_host/host.sh"
   area="$company/areas/finance"
   seed_area "$area"
-  origin="$box/finance.git"
   git init -q --bare -b main "$origin"
   git -C "$area" remote add origin "$origin"
   git -C "$area" push -q origin main
-  # The older review branches on the host, as earlier nights left them.
-  for b in 2026-10-20:reports 2026-10-21:fix 2026-10-22:reports 2026-10-30:reports; do
-    git -C "$area" checkout -q -b "review/${b%%:*}" main
+  # The older review branches on the host, as earlier nights (or people) left them.
+  for b in 2026-10-20:decide 2026-10-21:fix 2026-10-22:decide 2026-10-30:decide 2026-10-19:decide \
+    2026-10-18:rename 2026-10-17:weekly; do
+    day=${b%%:*}
+    kind=${b#*:}
+    git -C "$area" checkout -q -b "review/$day" main
     mkdir -p "$area/reports"
-    printf '%s\n' "Old page." > "$area/reports/${b%%:*}-to-decide.md"
-    [ "${b#*:}" != fix ] || printf '%s\n' "A fixed line." >> "$area/notes/widget.md"
+    printf '%s\n' "Old page." > "$area/reports/${day}-to-decide.md"
+    case "$kind" in
+      fix) printf '%s\n' "A fixed line." >> "$area/notes/widget.md" ;;
+      rename) git -C "$area" mv notes/widget.md "reports/${day}-to-decide-company.md" ;;
+      weekly) printf '%s\n' "Week." > "$area/reports/2026-W42.md" ;;
+    esac
     git -C "$area" add -A
-    git -C "$area" -c user.name="Ada Admin" -c user.email="ada@example.com" commit -q -m "Review ${b%%:*}"
-    git -C "$area" push -q origin "review/${b%%:*}"
+    git -C "$area" -c user.name="Ada Admin" -c user.email="ada@example.com" commit -q -m "Review $day"
+    git -C "$area" push -q origin "review/$day"
     git -C "$area" checkout -q main
-    git -C "$area" branch -q -D "review/${b%%:*}"
+    git -C "$area" branch -q -D "review/$day"
   done
   bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-24 > "$box/out" 2>&1 \
     || fail "nightly review failed: $(tail -5 "$box/out")"
-  grep -x 'close-pr finance 11' "$log" >/dev/null || fail "the older report-only pull request 11 was not closed"
-  [ "$(grep -c '^close-pr ' "$log")" -eq 1 ] || fail "closed more than 11: $(grep '^close-pr ' "$log")"
-  grep -F 'COMMENT: Superseded by #20.' "$log" >/dev/null || fail "no superseded comment"
+  grep -x 'close-pr finance 11' "$log" >/dev/null || fail "the older to-decide-only pull request 11 was not closed"
+  [ "$(grep -c '^close-pr ' "$log")" -eq 1 ] || fail "closed more than 11: $(grep '^close-pr ' "$log" | tr '\n' ' ')"
+  grep -F 'COMMENT: Superseded by #20.' "$log" | grep -F 'Its branch was deleted.' >/dev/null \
+    || fail "no superseded comment that says the branch was deleted: $(grep COMMENT "$log")"
   [ "$(grep -c '^pr-comment ' "$log")" -eq 1 ] || fail "a comment on another pull request"
   grep -F 'closed finance 11 (superseded by 20)' "$box/out" >/dev/null || fail "the run does not say what it closed"
   if git -C "$origin" show-ref --verify --quiet refs/heads/review/2026-10-20; then
     fail "the closed pull request's branch is still on the host"
   fi
-  for b in review/2026-10-21 review/2026-10-22 review/2026-10-30 review/2026-10-24; do
-    git -C "$origin" show-ref --verify --quiet "refs/heads/$b" || fail "$b was deleted"
+  for b in 2026-10-21 2026-10-22 2026-10-30 2026-10-19 2026-10-18 2026-10-17 2026-10-24; do
+    git -C "$origin" show-ref --verify --quiet "refs/heads/review/$b" || fail "review/$b was deleted"
   done
   [ -z "$(git -C "$area" for-each-ref refs/nr-superseded)" ] || fail "a superseded ref was left in the area repo"
-  pass "tonight's review closes only this job's older report-only pull requests"
+  pass "tonight's review closes only this job's older to-decide-only pull requests"
 
   # A host error lists nothing: nothing is closed, and the run still succeeds.
   : > "$log"

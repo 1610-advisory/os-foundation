@@ -892,7 +892,7 @@ cmd_open_prs() {
       fj_offline
     fi
     fj_ok
-    all=$(jq -n --argjson a "$all" --argjson b "$FJ_BODY" '$a + [$b[] | {number:.number, head:.head.ref, base:(.base.ref // null), auto_merge:null, body:(.body // "")}]')
+    all=$(jq -n --argjson a "$all" --argjson b "$FJ_BODY" '$a + [$b[] | {number:.number, head:.head.ref, base:(.base.ref // null), auto_merge:null, body:(.body // ""), head_sha:(.head.sha // null), same_repo:(.head.repo.full_name != null and .head.repo.full_name == .base.repo.full_name)}]')
     n=$(printf '%s' "$FJ_BODY" | jq 'length')
     if [ "$n" -lt 50 ]; then
       break

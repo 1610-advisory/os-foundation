@@ -113,4 +113,4 @@ The file is the source. This script does not post it. If `architecture.md` alrea
 
 ## Branch and identity
 
-Same branch as nightly review: `review/<date>`. Same trailers (`Run-Id: review-...`, and `Automation-Owner:` when `automations` is on). Notes tier: `host.sh open-pr` and `host.sh auto-merge`. No secret in a child process's arguments. After `open-pr` it closes the job's own older report-only pull requests, as the nightly review does (nightly-review CLI.md, "What it does with findings"): that is its one host list call. Rules branches are read with `git for-each-ref`, which returns the full list.
+Same branch as nightly review: `review/<date>`. Same trailers (`Run-Id: review-...`, and `Automation-Owner:` when `automations` is on). Notes tier: `host.sh open-pr` and `host.sh auto-merge`. No secret in a child process's arguments. After `open-pr` it closes the job's own older to-decide-only pull requests (weekly reports stay open), as the nightly review does (nightly-review CLI.md, "What it does with findings"): that is its one host list call. Rules branches are read with `git for-each-ref`, which returns the full list.

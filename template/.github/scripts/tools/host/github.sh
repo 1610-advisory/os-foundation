@@ -1094,7 +1094,7 @@ cmd_open_prs() {
     return 0
   fi
   all=$(host_gh_all "$(host_repo "$POS1")/pulls?state=open") || exit $?
-  printf '%s' "$all" | jq -c '{prs: [.[] | {number:.number, head:.head.ref, base:(.base.ref // null), auto_merge:(.auto_merge != null), body:(.body // "")}]}'
+  printf '%s' "$all" | jq -c '{prs: [.[] | {number:.number, head:.head.ref, base:(.base.ref // null), auto_merge:(.auto_merge != null), body:(.body // ""), head_sha:(.head.sha // null), same_repo:(.head.repo.full_name != null and .head.repo.full_name == .base.repo.full_name)}]}'
 }
 
 # The old v0 logs branch (B61). v0 Part A protected it on paid plans (no deletion, admins
