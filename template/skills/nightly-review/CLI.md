@@ -35,7 +35,7 @@ It skips commits whose message has a `Run-Id: review-` trailer (this job's own f
 
 ## Engine input
 
-The command is `sync_engine` from `company-profile.md`. `OS_SYNC_ENGINE` overrides it. The command gets the prompt on stdin. It must print one JSON object and nothing else. No code fence. Timeout is `OS_ENGINE_TIMEOUT` seconds (default 120). A non-zero exit, a timeout, or anything other than one JSON object is a failure.
+The command is `sync_engine` from `company-profile.md`. `OS_SYNC_ENGINE` overrides it. The command gets the prompt on stdin. It must print one JSON object and nothing else. No code fence. Timeout is `OS_ENGINE_TIMEOUT` seconds (default 120). A non-zero exit, a timeout, or anything other than one JSON object is a failure. The engine runs with no tools (`skills/_host/engine.sh`): from a new empty folder, and for `claude` with `--tools "" --strict-mcp-config --setting-sources "" --no-session-persistence --permission-mode default`. It reads the prompt and prints its answer, nothing else: no files, no shell, no MCP server (such as a mailbox on this computer), no settings or hooks, no saved session, no rules or memory files of the company folder. A `claude` command that asks for a tool, an MCP server, settings, a folder or an agent (for example `--mcp-config` or `--dangerously-skip-permissions`) is refused, and the check fails.
 
 Stdin for a change set:
 

@@ -6,6 +6,8 @@ Other skills call the git host through `host.sh`. They do not call `gh` or the F
 
 `profile.sh <key>` prints one value from that file. A list prints one item per line. `OS_SYNC_ENGINE` overrides `sync_engine`.
 
+`engine.sh` (sourced, not run) runs the check engine (`sync_engine`) with no tools: the push check, the nightly review and the reports use it. See its header.
+
 Output is JSON on stdout. `get-token` is the one exception: it prints a token for git over HTTPS.
 
 ## Exit codes

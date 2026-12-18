@@ -342,7 +342,7 @@ If `gitleaks` is on `PATH`, the script uses it. Otherwise it uses bundled patter
 
 ## Engine
 
-The command is `OS_SYNC_ENGINE`, else the `engine` file, else `sync_engine` in `company-profile.md`. Example: `claude -p --model haiku`. The prompt is on stdin. One JSON line is on stdout. `OS_ENGINE_TIMEOUT` is seconds (default 120).
+The command is `OS_SYNC_ENGINE`, else the `engine` file, else `sync_engine` in `company-profile.md`. Example: `claude -p --model haiku`. The prompt is on stdin. One JSON line is on stdout. `OS_ENGINE_TIMEOUT` is seconds (default 120). The engine runs with no tools (`skills/_host/engine.sh`): from a new empty folder, and for `claude` with `--tools "" --strict-mcp-config --setting-sources "" --no-session-persistence --permission-mode default`. It reads the prompt and prints its answer, nothing else: no files, no shell, no MCP server (such as a mailbox on this computer), no settings or hooks, no saved session, no rules or memory files of the company folder. A `claude` command that asks for a tool, an MCP server, settings, a folder or an agent (for example `--mcp-config` or `--dangerously-skip-permissions`) is refused, and the check fails. The note is held.
 
 Test only: `OS_SYNC_ENGINE` overrides the engine. The Acme S10 test uses it.
 

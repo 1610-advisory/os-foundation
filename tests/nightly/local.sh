@@ -246,6 +246,79 @@ main_case() {
   rm -rf "$box"
 }
 
+# The engine gets no tools (skills/_host/engine.sh): for claude, the flags that take every tool,
+# MCP server, setting and saved session away; any engine runs from a new empty folder.
+engine_lock_case() {
+  local box company area log
+  box=$(mktemp -d)
+  company="$box/acme"
+  run_env "$box"
+  make_company "$company" team "[]"
+  # shellcheck disable=SC1091
+  . "$company/skills/_host/engine.sh"
+  os_engine_argv "claude -p --model haiku"
+  [ "${OS_ENGINE_ARGV[*]}" = "claude -p --model haiku --tools  --strict-mcp-config --setting-sources  --no-session-persistence --permission-mode default" ] \
+    || fail "claude flags: ${OS_ENGINE_ARGV[*]}"
+  [ "${#OS_ENGINE_ARGV[@]}" -eq 12 ] && [ -z "${OS_ENGINE_ARGV[5]}" ] && [ -z "${OS_ENGINE_ARGV[8]}" ] \
+    || fail "the empty --tools and --setting-sources values are not their own words"
+  os_engine_argv "/opt/acme/bin/claude -p"
+  [ "${OS_ENGINE_ARGV[2]}" = "--tools" ] || fail "a claude path gets the flags"
+  os_engine_argv "pi -p --model x"
+  [ "${OS_ENGINE_ARGV[*]}" = "pi -p --model x" ] || fail "another engine is changed: ${OS_ENGINE_ARGV[*]}"
+  local bad
+  for bad in "--mcp-config /tmp/m.json" "--mcp-config=/tmp/m.json" "--allowedTools Read" "--allowed-tools=Bash" \
+    "--tools Bash" "--dangerously-skip-permissions" "--permission-mode bypassPermissions" "--settings /tmp/s.json" \
+    "--setting-sources user" "--add-dir /" "--plugin-dir /tmp/p" "--agents {}" "--resume x" "--continue"; do
+    if os_engine_argv "claude -p $bad" 2>/dev/null; then fail "claude engine with $bad was not refused"; fi
+    [ "${#OS_ENGINE_ARGV[@]}" -eq 0 ] || fail "a refused command left words: $bad"
+  done
+  if os_engine_argv "" 2>/dev/null; then fail "an empty engine was accepted"; fi
+  ( cd "$box" && mkdir -p rel && cp "$ROOT/tests/nightly/fake-engine.sh" rel/eng.sh && os_engine_argv "rel/eng.sh -x" \
+    && [ "${OS_ENGINE_ARGV[0]}" = "$(cd "$box/rel" && pwd)/eng.sh" ] ) || fail "a relative engine path is not made absolute"
+  pass "engine argv: claude loses every tool; widening flags refused; other engines unchanged"
+
+  # The nightly review and the reports call claude that way, from an empty folder.
+  log="$box/claude.log"
+  export PATH="$ROOT/tests/fakes/claude-bin:$PATH" OS_FAKE_CLAUDE_LOG="$log" \
+    OS_FAKE_CLAUDE_ENGINE="$ROOT/tests/nightly/fake-engine.sh" OS_SYNC_ENGINE="claude -p --model haiku"
+  area="$company/areas/finance"
+  seed_area "$area"
+  git -C "$company" init -q -b main
+  git -C "$company" add company-profile.md people
+  git -C "$company" -c user.name="Ada Admin" -c user.email="ada@example.com" \
+    -c committer.date="2026-10-23T12:00:00" commit -q -m "Add the company pages"
+  seed_admin "$company/areas/admin"
+  bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-24
+  bash "$company/skills/reports/run.sh" --root "$company" --date 2026-10-24 --week 2026-W43
+  [ -s "$log" ] || fail "the fake claude was not called"
+  local calls
+  calls=$(grep -c '^----$' "$log")
+  [ "$calls" -ge 2 ] || fail "claude called $calls times"
+  [ "$(grep -c '^ARG=--strict-mcp-config$' "$log")" -eq "$calls" ] || fail "a call without --strict-mcp-config"
+  [ "$(grep -c '^ARG=--no-session-persistence$' "$log")" -eq "$calls" ] || fail "a call without --no-session-persistence"
+  [ "$(grep -c '^ARG=--tools$' "$log")" -eq "$calls" ] || fail "a call without --tools"
+  [ "$(grep -c '^ARG=default$' "$log")" -eq "$calls" ] || fail "a call without --permission-mode default"
+  [ "$(grep -c '^FILES=$' "$log")" -eq "$calls" ] || fail "claude ran in a folder with files: $(grep '^FILES=' "$log" | sort -u)"
+  if grep '^PWD=' "$log" | grep -F "$company" >/dev/null; then fail "claude ran inside the company folder"; fi
+  # Each call had its own folder, and none is left behind.
+  local d
+  while IFS= read -r d; do
+    [ ! -e "$d" ] || fail "the engine folder $d was not removed"
+  done < <(grep '^PWD=' "$log" | cut -d= -f2-)
+  show "$area" "review/2026-10-24" "reports/2026-W43.md" | grep -F 'Filed the widget note.' >/dev/null \
+    || fail "the review and reports did not work through the locked engine"
+  export OS_SYNC_ENGINE="claude -p --model haiku --mcp-config /tmp/acme-mail.json"
+  : > "$log"
+  set +e
+  bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-25 2>"$box/err"
+  local rc=$?
+  set -e
+  [ "$rc" -eq 2 ] || fail "an engine with --mcp-config should stop the review (exit 2), got $rc"
+  [ ! -s "$log" ] || fail "claude was called with a refused command"
+  pass "nightly review and reports: claude with no tools, from an empty folder; a widening flag stops the run"
+  rm -rf "$box"
+}
+
 engine_down_case() {
   local box company area
   box=$(mktemp -d)
@@ -923,6 +996,7 @@ resolved_case() {
 }
 
 main_case
+engine_lock_case
 engine_down_case
 leak_case
 order_case
