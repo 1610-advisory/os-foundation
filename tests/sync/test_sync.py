@@ -3326,6 +3326,27 @@ class EngineLockTests(unittest.TestCase):
             self.assertNotIn(str(self.company), pwd)
             self.assertFalse(Path(pwd).exists(), "the engine folder was not removed")
 
+    def test_push_path_only_runs_the_engine_through_the_lock(self):
+        # A later push fix (for example the lock wait) must not bring back a bare engine call.
+        text = (ROOT / "template" / "skills" / "sync" / "push.sh").read_text()
+        start = text.index("sync_engine_one()")
+        body = text[start:text.index("\n}\n", start)]
+        self.assertIn('os_engine_argv "$cmd" || return 2', body)
+        self.assertIn("os_engine_spawn ", body)
+        self.assertNotRegex(body, r'(^|[;&|]\s*)\$cmd\b', "a bare engine call in sync_engine_one")
+        self.assertNotIn("eval", body)
+
+    def test_the_lock_wait_push_still_runs_claude_locked(self):
+        self.seed_origin()
+        env, log = self.fake_claude("claude -p --model haiku")
+        env["OS_SYNC_LOCK_WAIT"] = "5"
+        (self.company / "shop.md").write_text("a shop note\n")
+        result = self.sync("push", env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        lines = log.read_text().splitlines()
+        self.assertIn("ARG=--strict-mcp-config", lines)
+        self.assertIn("ARG=--no-session-persistence", lines)
+
     def test_push_refuses_an_engine_that_asks_for_tools(self):
         self.seed_origin()
         for command in ("claude -p --model haiku --mcp-config /tmp/acme-mail.json",
