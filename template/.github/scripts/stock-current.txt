@@ -38,8 +38,8 @@
 37c32760e29ee70f554ca3c7cbdd9b1d077291b3 .github/scripts/tools/add-teammate/lib.sh
 37c32760e29ee70f554ca3c7cbdd9b1d077291b3 skills/add-teammate/lib.sh
 38ce0f252d6b0c4b4eae027927190651129195de skills/add-automation/SKILL.md
-3b0b61505e889307d496a576ae80079b0a3f62a0 skills/sync/SKILL.md
 3b59a75c6f9d29153f6579687bafb1eefdaf8d8d .github/scripts/lib.sh
+3b99e0127ad7c87cab37839577efd846b78226ac skills/sync/push.sh
 3bc299c455e6d82fd58a21d9ea1171c68a02dadf skills/add-area/templates/_area/AGENTS.md
 3d3a7ec60fe556fe1555c4fa1dad6a5e7d2689e5 skills/upgrade/v0/areas/finance/AGENTS.md
 3e66e8c105be9bab9f0e9c61f0d1482619401580 skills/skill-creator/scripts/aggregate_benchmark.py
@@ -48,6 +48,7 @@
 43a4ef60237e30b847ca319ba7e5c38c86d8638c skills/orchestrator/templates/OPEN.md
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/upgrade/v0/areas/_area/CLAUDE.md
 43e59e90d4915c0195539165af39b82abc384901 skills/add-teammate/SKILL.md
+4586261ded7ffbdc586a28dbe82b9ece8d4f778d skills/sync/SKILL.md
 459b2e9e879109b02eaa81e8fdf61d38e155b664 .github/scripts/owner-gate.sh
 463490a499d07d11fe1e9b7293dc7e11583c833a skills/add-automation/add-automation.sh
 4aea3c8fde81d03d07871772b10ed2dbe846d191 skills/nightly-review/CLI.md
@@ -73,7 +74,6 @@
 6017d8d41137f18279db1c70e79b3b8891cd0850 .github/scripts/tools/host/same-repo.sh
 6017d8d41137f18279db1c70e79b3b8891cd0850 skills/_host/same-repo.sh
 60626c54d1e72cbe8f2495f59a9db0961f1ed604 .github/scripts/set-status.sh
-6351c68e2b55b065da7b3195463d5212b7c49bd1 skills/sync/lib.sh
 63d25127a287fab14dc74f4342a26cf838d20732 skills/sync/jobs/windows-task.xml
 6f5841211203f4caeb4467d81d59337f56eae582 skills/add-teammate/join.sh
 729d7cb3de64397304317c21946b3b4f0d6bbb63 skills/lint/CLI.md
@@ -91,6 +91,7 @@
 80e00eb45db3ee53a132fc2ba97fd59a7339e563 skills/skill-creator/agents/comparator.md
 826ce3d3a06344230fa690e7bac567409effaf18 skills/undo-run/undo-run.sh
 82da3784b0da035217a68cafb7cadccdd4270d86 skills/upgrade/rules-merge.awk
+83e5087e249f2f9e352b8f46fdb9beeb2eec0f6c skills/sync/lib.sh
 86669683d85d848d70dcfc92a2078850cb62f767 skills/remove-teammate/remove.sh
 86e952582ec4688465c13862a67072f455d07d0e skills/add-area/templates/marketing/goals.md
 87070577f6ec70763c8e0eff04586254d5d77e39 skills/upgrade/v0/areas/_area/AGENTS.md
@@ -178,7 +179,6 @@ f5ad87e510cd6bc93e1351b92fcac586c2dfc232 skills/remote-setup/set-settings.ps1
 f76d8c9c79e968c1c61268401c41f3f34e45ab7e skills/sync/jobs/windows-daily.xml
 f8b197c9b6cf53be765b9a1b44d21caa71c3a389 skills/skill-creator/assets/eval_review.html
 fa6cb6017d41d736958d1cfbdfc5b0cd2712733e .github/scripts/review-rules.default.md
-fa9eae5e5edd934960888b405285e319adc5dde0 skills/sync/push.sh
 fc1d44a9896c18eb8072f0083fcfb77a6c2ca7e2 skills/skill-creator/FOUNDATION.md
 fdc3ac8fd6c0f73c30a2c60cbeaf9b02b50633de .github/scripts/host-read.sh
 fe63ed827d8b5a1d8446b6fc111a96f1dddc0ac2 skills/add-area/templates/marketing/AGENTS.md

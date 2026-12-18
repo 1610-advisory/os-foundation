@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -462,6 +463,41 @@ class SyncLocalTests(unittest.TestCase):
         result = self.sync("pull")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("another sync is running", result.stderr)
+
+    def held_lock(self, seconds):
+        """A live process that holds the sync lock, then lets it go, as a pull does."""
+        state = self.home / ".config" / "acme-os" / "state"
+        state.mkdir(parents=True)
+        lock = state / "lock"
+        lock.mkdir()
+        holder = subprocess.Popen(
+            ["bash", "-c", 'echo $$ > "$1/pid"; sleep "$2"; rm -rf "$1"', "_", str(lock), str(seconds)]
+        )
+        self.addCleanup(holder.wait)
+        self.addCleanup(holder.kill)
+        for _ in range(100):
+            if (lock / "pid").exists() and (lock / "pid").read_text().strip():
+                break
+            time.sleep(0.05)
+        return state / "sync.log"
+
+    def test_push_waits_for_a_running_pull(self):
+        log = self.held_lock(3)
+        result = self.sync("push")
+        self.assertNotIn("another sync is running", result.stderr)
+        self.assertIn("waiting for another sync to finish", result.stderr)
+        text = log.read_text()
+        self.assertEqual(text.count("push waits for another sync"), 1, text)
+        self.assertNotIn("another sync is running", text)
+        # It went on past the lock, to the identity check.
+        self.assertRegex(text, r"push (fail|offline) identity")
+
+    def test_push_that_cannot_start_says_so_in_the_log(self):
+        log = self.held_lock(30)
+        result = self.sync("push", env={**self.env, "OS_SYNC_LOCK_WAIT": "1"})
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("another sync is running", result.stderr)
+        self.assertIn("push fail another sync is running", log.read_text())
 
     def test_no_secret_in_argv(self):
         marker = "ARGVTOKENsyncmarker0123456789abcdef"
@@ -3258,6 +3294,23 @@ class EngineLockTests(unittest.TestCase):
     sync_log = SyncFixTests.sync_log
     tree = SyncFixTests.tree
 
+    def held_lock(self, seconds):
+        """A live process that holds the sync lock, then lets it go, as a pull does."""
+        state = self.home / ".config" / "acme-os" / "state"
+        state.mkdir(parents=True, exist_ok=True)
+        lock = state / "lock"
+        lock.mkdir()
+        holder = subprocess.Popen(
+            ["bash", "-c", 'echo $$ > "$1/pid"; sleep "$2"; rm -rf "$1"', "_", str(lock), str(seconds)]
+        )
+        self.addCleanup(holder.wait)
+        self.addCleanup(holder.kill)
+        for _ in range(100):
+            if (lock / "pid").exists() and (lock / "pid").read_text().strip():
+                break
+            time.sleep(0.05)
+        return state / "sync.log"
+
     def fake_claude(self, command):
         log = self.tmp / "claude.log"
         env = self.env.copy()
@@ -3289,6 +3342,66 @@ class EngineLockTests(unittest.TestCase):
             pwd = next(line[4:] for line in lines if line.startswith("PWD="))
             self.assertNotIn(str(self.company), pwd)
             self.assertFalse(Path(pwd).exists(), "the engine folder was not removed")
+
+    def test_push_path_only_runs_the_engine_through_the_lock(self):
+        # A later push fix (for example the lock wait) must not bring back a bare engine call.
+        text = (ROOT / "template" / "skills" / "sync" / "push.sh").read_text()
+        start = text.index("sync_engine_one()")
+        body = text[start:text.index("\n}\n", start)]
+        self.assertIn('os_engine_argv "$cmd" || return 2', body)
+        self.assertIn("os_engine_spawn ", body)
+        self.assertNotRegex(body, re.compile(r'(^\s*|[;&|]\s*)\$cmd\b', re.M), "a bare engine call in sync_engine_one")
+        self.assertNotIn("eval", body)
+
+    def test_the_lock_wait_push_still_runs_claude_locked(self):
+        self.seed_origin()
+        env, log = self.fake_claude("claude -p --model haiku")
+        env["OS_SYNC_LOCK_WAIT"] = "20"
+        (self.company / "shop.md").write_text("a shop note\n")
+        # A pull holds the lock for 2 s: the push waits, then runs the engine locked.
+        sync_log = self.held_lock(2)
+        result = self.sync("push", env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("waiting for another sync to finish", result.stderr)
+        self.assertIn("push waits for another sync", sync_log.read_text())
+        lines = log.read_text().splitlines()
+        self.assertIn("ARG=--strict-mcp-config", lines)
+        self.assertIn("ARG=--no-session-persistence", lines)
+
+    def test_a_stale_lock_is_moved_aside_and_cleared(self):
+        # The owner is gone (a pid that is not running): the push clears the lock and runs.
+        self.seed_origin()
+        env, log = self.fake_claude("claude -p --model haiku")
+        state = self.home / ".config" / "acme-os" / "state"
+        state.mkdir(parents=True, exist_ok=True)
+        dead = subprocess.Popen(["true"])
+        dead.wait()
+        (state / "lock").mkdir()
+        (state / "lock" / "pid").write_text(f"{dead.pid}\n")
+        (self.company / "shop.md").write_text("a shop note\n")
+        result = self.sync("push", env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([p.name for p in state.iterdir() if p.name.startswith("lock.")], [])
+
+    def test_only_one_of_many_starters_clears_a_stale_lock(self):
+        # Many syncs see the same stale lock at once: exactly one gets it, and no folder is left.
+        state = self.tmp / "race-state"
+        state.mkdir()
+        dead = subprocess.Popen(["true"])
+        dead.wait()
+        (state / "lock").mkdir()
+        (state / "lock" / "pid").write_text(f"{dead.pid}\n")
+        lib = ROOT / "template" / "skills" / "sync" / "lib.sh"
+        script = (
+            'source "$1"; dir="$2/lock"; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do '
+            '( bash -c \'source "$1"; if sync_lock_clear "$2" "$3"; then echo WON; fi\' _ "$1" "$dir" "$3" ) & '
+            'done; wait'
+        )
+        result = subprocess.run(["bash", "-c", script, "_", str(lib), str(state), str(dead.pid)],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.stdout.split().count("WON"), 1, result.stdout + result.stderr)
+        self.assertFalse((state / "lock.clear").exists())
+        self.assertTrue((state / "lock" / "pid").read_text().strip().isdigit())
 
     def test_push_refuses_an_engine_that_asks_for_tools(self):
         self.seed_origin()

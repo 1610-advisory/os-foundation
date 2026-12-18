@@ -337,6 +337,29 @@ sync_lock_take() {
   return 0
 }
 
+# Clear a stale lock and take it. Exit 0: this process has the lock. Exit 1: another process
+# has it or is clearing it (never a double run). <seen> is the pid read before: a dead pid, or
+# empty (an owner that died before it wrote its pid). Only one process clears at a time: it
+# holds <dir>.clear (mkdir is atomic), reads the pid again under it, and removes the lock only
+# if it is still the same stale one. A <dir>.clear older than a minute is left from a crash.
+sync_lock_clear() {
+  local dir=$1 seen=$2 now
+  if [ -n "$(find "$dir.clear" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
+    rm -rf "$dir.clear"
+  fi
+  mkdir "$dir.clear" 2>/dev/null || return 1
+  now=$(cat "$dir/pid" 2>/dev/null || true)
+  if [ "$now" = "$seen" ] && { [ -z "$now" ] || ! kill -0 "$now" 2>/dev/null; }; then
+    rm -rf "$dir"
+  fi
+  if sync_lock_take "$dir"; then
+    rmdir "$dir.clear" 2>/dev/null || true
+    return 0
+  fi
+  rmdir "$dir.clear" 2>/dev/null || true
+  return 1
+}
+
 sync_lock() {
   local dir pid
   dir="$SYNC_STATE/lock"
@@ -347,10 +370,40 @@ sync_lock() {
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
     sync_die 1 "another sync is running"
   fi
-  rm -rf "$dir"
-  if ! sync_lock_take "$dir"; then
+  if ! sync_lock_clear "$dir" "$pid"; then
     sync_die 1 "another sync is running"
   fi
+}
+
+sync_lock_wait() {
+  local dir pid waited=0 limit=${OS_SYNC_LOCK_WAIT:-600}
+  case "$limit" in
+    # Not a number, or more than 5 digits (a huge value would break the test below): 600.
+    ''|*[!0-9]*|??????*) limit=600 ;;
+  esac
+  dir="$SYNC_STATE/lock"
+  while ! sync_lock_take "$dir"; do
+    pid=$(cat "$dir/pid" 2>/dev/null || true)
+    # A lock with no live owner: clear it. A process that loses that race waits on.
+    # No pid yet: its owner is starting.
+    if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
+      if sync_lock_clear "$dir" "$pid"; then
+        return 0
+      fi
+    elif [ "$waited" -ge "$limit" ] && [ -z "$pid" ] && sync_lock_clear "$dir" ""; then
+      return 0
+    fi
+    if [ "$waited" -ge "$limit" ]; then
+      sync_log "push fail another sync is running: waited ${waited}s"
+      sync_die 1 "another sync is running"
+    fi
+    if [ "$waited" -eq 0 ]; then
+      sync_log "push waits for another sync"
+      printf '%s\n' "waiting for another sync to finish" >&2
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
 }
 
 sync_me() {
