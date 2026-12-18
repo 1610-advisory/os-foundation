@@ -51,7 +51,8 @@ printf '%s\\n' "$*" >> "LOG"
 case "$1" in
   whoami) printf '%s\\n' '{"login":"acme-admin"}' ;;
   get-token) printf '%s\\n' local-token ;;
-  open-pr) printf '%s\\n' '{"number":7,"url":"http://example.test/7"}' ;;
+  open-pr) prev=""; for a in "$@"; do [ "$prev" != --body-file ] || cat "$a" >> "LOG.body"; prev=$a; done
+    printf '%s\\n' '{"number":7,"url":"http://example.test/7"}' ;;
   open-prs) if [ -n "${FAKE_OPEN_PRS:-}" ]; then cat "$FAKE_OPEN_PRS"; else printf '%s\\n' '{"prs":[]}'; fi ;;
   auto-merge) printf '%s\\n' '{"ok":true}' ;;
   *) printf '%s\\n' '{"ok":true}' ;;
@@ -461,6 +462,10 @@ class RefreshTests(unittest.TestCase):
             if branch == f"rules/ada/refresh-{release}-checks":
                 self.assertFalse(list_merged, "a check-tools part after the stock list")
                 tool_parts += 1
+                if tool_parts == 1:
+                    # review-diff.sh first: main's review stops skipping check files early.
+                    self.assertIn(".github/scripts/review-diff.sh", changed)
+                    self.assertIn("next part (", result.stdout + self.log.read_text())
                 self.assertIn("opened: acme-os 7 (check tools)", result.stdout)
                 self.assertIn("next: when acme-os 7 merges, run upgrade.sh --refresh --pr-only again.", result.stdout)
                 self.assertTrue(all(p.startswith(".github/") or p == "review-rules.md" for p in changed), changed)
@@ -493,6 +498,26 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
         self.assertIn("refresh: the company folder is current", again.stdout)
         self.assertNotIn("open-pr", self.log.read_text())
+        # Only the history list's header differs from this release's: one part brings it.
+        work = self.tmp / "header"
+        run(["git", "clone", "-q", str(self.bare), str(work)], env=self.env, check=True)
+        hashes = work / ".github" / "scripts" / "stock-hashes.txt"
+        hashes.write_text("# an older header\n" + "".join(
+            l + "\n" for l in hashes.read_text().splitlines() if not l.startswith("#")))
+        run(["git", "-C", str(work), "commit", "-q", "-am", "old header"], env=self.env, check=True)
+        run(["git", "-C", str(work), "push", "-q", "origin", "main"], env=self.env, check=True)
+        self.log.write_text("")
+        header = self.refresh("--pr-only")
+        self.assertEqual(header.returncode, 0, header.stdout + header.stderr)
+        branch = f"rules/ada/refresh-{release}-checks"
+        self.assertIn(f"open-pr acme-os --head {branch}", self.log.read_text())
+        self.assertEqual(run(["git", "--git-dir", str(self.bare), "diff", "--name-only", "main", branch],
+                             env=self.env).stdout.split(), [".github/scripts/stock-hashes.txt"])
+        run(["git", "--git-dir", str(self.bare), "update-ref", "refs/heads/main", branch], env=self.env, check=True)
+        self.log.write_text("")
+        done = self.refresh("--pr-only")
+        self.assertIn("refresh: the company folder is current", done.stdout)
+        self.assertNotIn("open-pr", self.log.read_text())
 
     def test_pr_only_with_no_tools_on_main_opens_the_tools_first(self):
         main_before = run(["git", "--git-dir", str(self.bare), "rev-parse", "main"], env=self.env).stdout
@@ -505,6 +530,8 @@ class RefreshTests(unittest.TestCase):
         changed = run(["git", "--git-dir", str(self.bare), "diff", "--name-only", "main", branch],
                       env=self.env).stdout.split()
         self.assertIn(".github/review.conf", changed)
+        self.assertIn("main has no checks yet, so no check runs on this pull request",
+                      (self.tmp / "host" / "calls.log.body").read_text())
         # A second run before it merges builds the same part again.
         first = self.host_blob(branch, ".github/scripts/run-checks.sh")
         again = self.refresh("--pr-only")

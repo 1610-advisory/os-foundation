@@ -899,6 +899,7 @@ a4a21bc23255d5b1897a4ae872e299a6b432a267 skills/upgrade/SKILL.md
 a4a41c886b142658c0e068849e34db4153e0ef17 skills/nightly-review/run.sh
 a4afbb34ea96c0cabc68a659b134fb382b1d75c0 skills/add-teammate/CLI.md
 a52c6aef4857c96023fa7720bb76cc4b9d588069 skills/add-teammate/SKILL.md
+a569c411aadf4c9e4dd648ad0a521fb71a5335ed skills/upgrade/CLI.md
 a5a0cc9b1c8344021a4ca2531df59a6582934908 skills/add-bot/CLI.md
 a5c40aab9f3ed838f9f710044c7ac456bf70a2ec .github/scripts/tools/secret-scan.sh
 a5c40aab9f3ed838f9f710044c7ac456bf70a2ec skills/sync/secret-scan.sh
@@ -938,6 +939,7 @@ acd098adf2e34aa19296559e5841d69ce6f17c3c skills/upgrade/upgrade.sh
 ace24dfaf8dcd825427f0580205a5f4d3847d161 skills/add-area/templates/_area/AGENTS.md
 ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitignore
 ad166d90e710c593246adcae774ae4427035643d skills/upgrade/SKILL.md
+ad5dfd5a5ac6dbf876437d82fcdbc21e8b80dd38 skills/upgrade/refresh.sh
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
 ae207a68df108509e9740b04159d7d3047496676 skills/upgrade/upgrade.sh
 ae6081fd45d1d3266748d7991723e763ac95e815 .github/scripts/look-check.sh

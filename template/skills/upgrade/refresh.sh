@@ -73,7 +73,11 @@ refresh_check_tool() {
 # Before checks-on-main: name each check tool on main the company changed or added. The
 # run replaces or removes it, so the run says so and never calls it kept.
 refresh_check_tool_lines() {
-  local dir=$1 label=$2 path old new
+  local dir=$1 label=$2 path old new put="checks-on-main puts" whole="checks-on-main replaces"
+  if [ "${PR_ONLY:-0}" -eq 1 ]; then
+    put="the check-tools pull request puts"
+    whole="the check-tools pull request replaces"
+  fi
   while IFS= read -r -d '' path; do
     refresh_check_tool "$path" || continue
     old=$(git -C "$dir" rev-parse -q --verify "${REFRESH_BASE}:${path}" 2>/dev/null || true)
@@ -84,9 +88,9 @@ refresh_check_tool_lines() {
     if [ -f "$TEMPLATE/$path" ]; then
       new=$(git hash-object -- "$TEMPLATE/$path")
       [ "$old" != "$new" ] || continue
-      printf 'replace (check tool): %s %s (changed by the company; checks-on-main puts this release'"'"'s copy on main, because the checks run from main)\n' "$label" "$path"
+      printf 'replace (check tool): %s %s (changed by the company; %s this release'"'"'s copy on main, because the checks run from main)\n' "$label" "$path" "$put"
     else
-      printf 'remove (check tool): %s %s (not in this release; checks-on-main replaces all of .github/scripts on main)\n' "$label" "$path"
+      printf 'remove (check tool): %s %s (not in this release; %s all of .github/scripts on main)\n' "$label" "$path" "$whole"
     fi
   done < <(git -C "$dir" ls-tree -r -z --name-only "$REFRESH_BASE" -- .github/scripts .github/workflows/checks.yml)
 }
@@ -346,25 +350,44 @@ REFRESH_PART_LIMIT=95000
 case "${OS_REFRESH_PART_LIMIT:-}" in
   ''|*[!0-9]*) ;;
   *) [ "${#OS_REFRESH_PART_LIMIT}" -gt 5 ] || [ "$OS_REFRESH_PART_LIMIT" -ge "$REFRESH_PART_LIMIT" ] \
-    || REFRESH_PART_LIMIT=$OS_REFRESH_PART_LIMIT ;;
+    || [ "$OS_REFRESH_PART_LIMIT" -lt 1000 ] || REFRESH_PART_LIMIT=$OS_REFRESH_PART_LIMIT ;;
 esac
 refresh_pr_only_step() {
-  local dir=$1 label=$2 name head paths part branch title wt number body path size total parts unit chunks k big=""
+  local dir=$1 label=$2 name head paths part branch title wt number body path size total parts unit chunks k
+  local big="" hashes=0 checks=1
   name=$(basename "$(git -C "$dir" remote get-url origin)" .git)
+  checks_main_has_tools "$dir" "$REFRESH_BASE" || checks=0
+  if checks_replace_tools "$dir" "$REFRESH_BASE"; then
+    # Name each check tool on main the company changed or added: a part replaces it.
+    REFRESH_TOOLS_ON_MAIN=1
+    refresh_check_tool_lines "$dir" "$label"
+    REFRESH_TOOLS_ON_MAIN=0
+  fi
   CHECKS_TMP=$(mktemp -d)
   checks_build "$dir" "$name"
-  if [ "$CHECKS_PUSH" -eq 0 ]; then
+  if [ "${CHECKS_PUSH:-1}" -eq 0 ]; then
     refresh_pr_only_done "$dir"
     return 1
   fi
-  head=$(git -C "$CHECKS_TMP/main" rev-parse HEAD)
+  head=$(git -C "$CHECKS_TMP/main" rev-parse -q --verify HEAD 2>/dev/null || true)
+  if [ -z "$head" ] || [ "$head" = "${CHECKS_BASE:-}" ]; then
+    printf 'refresh: stopped in %s: could not build the check tools. Nothing was pushed.\n' "$label"
+    REFRESH_FAILED=1
+    refresh_pr_only_done "$dir"
+    return 0
+  fi
   paths=$(mktemp)
   part=$(mktemp)
-  # Every path the tools change, then pack them into parts. tools-release and
-  # stock-current.txt go last: once tools-release is on main, main counts as this release
-  # (the rest of the tools would not come), and the list must judge no part of the tools.
-  git -C "$dir" diff --name-only --no-renames "$CHECKS_BASE" "$head" \
-    | grep -vxF -e .github/scripts/tools-release -e .github/scripts/stock-current.txt > "$paths" || true
+  # Every path the tools change, then pack them into parts. review-diff.sh goes first: from
+  # then on main's review never leaves out a check file. tools-release and stock-current.txt
+  # go last: once tools-release is on main, main counts as this release (the rest of the
+  # tools would not come), and the list must judge no part of the tools.
+  if ! git -C "$dir" diff --quiet "$CHECKS_BASE" "$head" -- .github/scripts/review-diff.sh; then
+    printf '%s\n' .github/scripts/review-diff.sh >> "$paths"
+  fi
+  git -C "$dir" -c core.quotepath=false diff --name-only --no-renames "$CHECKS_BASE" "$head" \
+    | grep -vxF -e .github/scripts/review-diff.sh -e .github/scripts/tools-release \
+      -e .github/scripts/stock-current.txt >> "$paths" || true
   for path in .github/scripts/tools-release .github/scripts/stock-current.txt; do
     if ! git -C "$dir" diff --quiet "$CHECKS_BASE" "$head" -- "$path"; then
       printf '%s\n' "$path" >> "$paths"
@@ -377,7 +400,10 @@ refresh_pr_only_step() {
     [ -n "$path" ] || continue
     if [ "$path" = .github/scripts/stock-hashes.txt ]; then
       # The history list only grows, and no check reads it: it goes in pieces of lines.
-      refresh_hashes_chunks "$dir" "$CHECKS_BASE" "$head" "$chunks"
+      if ! refresh_hashes_chunks "$dir" "$CHECKS_BASE" "$head" "$chunks"; then
+        big="$path unreadable"
+        break
+      fi
       set --
       k=1
       while [ -f "$chunks/size.$k" ]; do
@@ -385,8 +411,11 @@ refresh_pr_only_step() {
         k=$((k + 1))
       done
     else
-      size=$(git -C "$dir" diff --no-color --no-renames "$CHECKS_BASE" "$head" -- "$path" | wc -c | tr -d ' ')
-      printf '%s\n' "$size" > "$chunks/one"
+      if ! git -C "$dir" diff --no-color --no-renames "$CHECKS_BASE" "$head" -- "$path" > "$chunks/diff"; then
+        big="$path unreadable"
+        break
+      fi
+      wc -c < "$chunks/diff" | tr -d ' ' > "$chunks/one"
       set -- "$chunks/one"
     fi
     for unit in "$@"; do
@@ -402,16 +431,28 @@ refresh_pr_only_step() {
       fi
       total=$((total + size))
       if [ "$parts" -eq 1 ]; then
-        case "$unit" in
-          */size.*) cat "$chunks/lines.${unit##*.}" >> "$chunks/take" ;;
+        case "${unit##*/}" in
+          size.*)
+            cat "$chunks/lines.${unit##*.}" >> "$chunks/take"
+            hashes=1
+            ;;
           *) printf '%s\n' "$path" >> "$part" ;;
         esac
       fi
     done
   done < "$paths"
-  # Part 1 takes some or all of the new history lines: the list on main plus those.
-  if [ -s "$chunks/take" ]; then
+  # Part 1 takes some or all of the new history lines (or only a new header): the list on
+  # main plus those.
+  if [ "$hashes" -eq 1 ]; then
+    touch "$chunks/take"
     printf '%s\n' .github/scripts/stock-hashes.txt >> "$part"
+  fi
+  if [ "${big##* }" = unreadable ]; then
+    printf 'refresh: stopped in %s: could not read the change to %s. Nothing was pushed.\n' "$label" "${big% *}"
+    REFRESH_FAILED=1
+    rm -rf "$paths" "$part" "$chunks"
+    refresh_pr_only_done "$dir"
+    return 0
   fi
   if [ -n "$big" ]; then
     printf 'too large: %s %s alone is %s bytes for the model review (limit 100000). --pr-only never overrides: ask the owner.\n' \
@@ -422,7 +463,7 @@ refresh_pr_only_step() {
     return 0
   fi
   title="Refresh check tools (${REFRESH_RELEASE})"
-  [ "$parts" -eq 1 ] || title="Refresh check tools (${REFRESH_RELEASE}), part 1 of ${parts}"
+  [ "$parts" -eq 1 ] || title="Refresh check tools (${REFRESH_RELEASE}), next part (${parts} left)"
   branch="rules/${REFRESH_ME}/refresh-${REFRESH_RELEASE}-checks"
   if [ "$DRY" -eq 1 ]; then
     printf 'change: pr-only check tools %s (%s)\n' "$label" "$title"
@@ -457,12 +498,13 @@ refresh_pr_only_step() {
   fi
   rm -rf "$chunks"
   refresh_pr_only_done "$dir"
-  os_branch_push "$dir" "$wt" "$branch"
   body=$(mktemp)
-  refresh_pr_only_body "$parts" "$part" > "$body"
+  refresh_pr_only_body "$parts" "$part" "$checks" > "$body"
+  rm -f "$paths" "$part"
+  os_branch_push "$dir" "$wt" "$branch"
   number=$(os_host_try open-pr "$name" --head "$branch" --base main --title "$title" \
     --body-file "$body" | jq -r '.number // empty' || true)
-  rm -f "$body" "$paths" "$part"
+  rm -f "$body"
   if [ -z "$number" ]; then
     printf 'refresh: could not open a pull request for %s (branch %s is on the host). Run again.\n' "$name" "$branch"
     REFRESH_FAILED=1
@@ -479,7 +521,7 @@ refresh_pr_only_step() {
 refresh_hashes_chunks() {
   local dir=$1 base=$2 head=$3 out=$4 k=1 n line size step=25
   git -C "$dir" show "${base}:.github/scripts/stock-hashes.txt" > "$out/h.main" 2>/dev/null || : > "$out/h.main"
-  git -C "$dir" show "${head}:.github/scripts/stock-hashes.txt" > "$out/h.new"
+  git -C "$dir" show "${head}:.github/scripts/stock-hashes.txt" > "$out/h.new" || return 1
   { grep -v '^#' "$out/h.new" || true; } | LC_ALL=C sort -u > "$out/h.all"
   { grep -v '^#' "$out/h.main" || true; } | LC_ALL=C sort -u > "$out/h.had"
   LC_ALL=C comm -23 "$out/h.all" "$out/h.had" > "$out/h.add"
@@ -561,14 +603,18 @@ refresh_pr_only_lines() {
 
 # The body of a check-tools part: what it changes, and what follows.
 refresh_pr_only_body() {
-  local parts=$1 part=$2
+  local parts=$1 part=$2 checks=$3
   printf 'Refresh of the check tools to template release %s, by pull request only (no lifted protection, no push to main). ' "$REFRESH_RELEASE"
   if [ "$parts" -eq 1 ]; then
     printf 'This is the whole of it. '
   else
-    printf 'This is one part of %s; each is small enough for the model review to read in full. ' "$parts"
+    printf 'This is the next part; %s are left, this one included. Each is small enough for the model review to read in full. ' "$parts"
   fi
-  printf 'The checks on main judge it, and they leave out no file in it that this refresh put on main. '
+  if [ "$checks" -eq 1 ]; then
+    printf 'The checks on main judge it, and they leave out no file in it that this refresh put on main. '
+  else
+    printf 'main has no checks yet, so no check runs on this pull request: the code owner'"'"'s review is the only one. '
+  fi
   if grep -qxF .github/scripts/stock-current.txt "$part"; then
     printf 'It also brings the stock list (.github/scripts/stock-current.txt): once it is on main, the model review leaves out a file outside .github/ whose text is exactly what release %s ships there. Files under .github/ are always reviewed. ' "$REFRESH_RELEASE"
   fi

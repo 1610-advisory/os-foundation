@@ -111,13 +111,14 @@
 9dc47430bc0620bbbbc5da082af988ba0e1b175b skills/undo-run/CLI.md
 9ec1abfba7ebefcbec529d62640c9709fb1fa1a1 skills/skill-creator/SKILL.md
 9f0c35ec123909da8d50fff421bbcdc5eac6070a skills/add-automation/git-credential-os-automation
+a569c411aadf4c9e4dd648ad0a521fb71a5335ed skills/upgrade/CLI.md
 a5cfe83e1355961dbd21b5981ce890eb43b4692c skills/skill-creator/UPSTREAM.json
 a619ddba2082b532c9ab7ad804dc928c1d8be88a .github/scripts/look-check.sh
 a6940ee64e613e092e0c9ebb346ba149ce501138 skills/remote-setup/set-settings.sh
-a84b148e4662711dc194e7c96893dfb6c1b9f2a1 skills/upgrade/refresh.sh
 a8e5bdf005d5dff73e708127a38814d191263a9d skills/_host/README.md
 a964a6a8f5673724b1f31c5fc879a1c0cfd0b685 skills/add-area/templates/everyone/AGENTS.md
 ad0e24605bdafa7e8ffc4620b93b8fd670aae591 skills/add-area/templates/_area/.gitignore
+ad5dfd5a5ac6dbf876437d82fcdbc21e8b80dd38 skills/upgrade/refresh.sh
 ad91cf296ac49aaf7a098c5f9566c91a5f2947db skills/sync/sync.ps1
 affcf381ec7c9757ecaf00c7af343634a1aa7668 skills/add-automation/CLI.md
 b0db8ee6a9799bb42be71ba1cbba43ae2895890b .github/scripts/run-checks.sh
@@ -146,7 +147,6 @@ cf81ceff96aa1060243e97b34906b90a4e0c2b38 skills/add-area/templates/marketing/per
 d186693498a8f79859737ba592cf70adee3720ee skills/sync/push-check.md
 d484c357e4657d55403715cae7b018e29d697eb2 skills/privacy/privacy.sh
 d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh
-d75f304442989f215f13c158a09f7e2ddf47edc5 skills/upgrade/CLI.md
 d788c08c1adb3ce89a3791d5cb17fbfec704018d .github/scripts/tools/lint.sh
 d8aa8b077d553eafbebbefb5edf81c228f534871 skills/nightly-review/SKILL.md
 d94f97f52ee36eecb35937f982104a57ec21098b skills/add-area/templates/_area/datasets.md
