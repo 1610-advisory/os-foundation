@@ -3,32 +3,50 @@
 #
 # The push check, the nightly review and the reports send the engine text that people wrote:
 # a note, a diff, a log. A line in that text can ask the model to do something. So the engine
-# gets no tools at all: no files, no shell, no MCP servers (such as a mailbox or chat app on
-# this computer), no saved session, and no rules or memory files from the folder it runs in.
+# runs from a new empty folder, and the claude CLI gets no tools at all: no files, no shell, no
+# MCP servers (such as a mailbox or chat app on this computer), no settings, no saved session,
+# and no rules or memory files (CLAUDE.md), from that folder or the user's own.
 # It reads its prompt on stdin and prints its answer. That is all it may do.
+#
+# Who is locked: only a command whose program is claude (claude, claude.exe, claude.cmd, any
+# folder). Its flags must be on a short allow list; anything else is refused. A launcher in
+# front (env, npx, bash, sh, a VAR=value word ...) is refused too, so claude cannot hide behind
+# it. Any other engine (pi, a script) keeps its words and only gets the empty folder: making it
+# tool-free is the job of whoever sets sync_engine. Every path in sync_engine must be absolute
+# or on PATH: the engine does not run from the company folder.
+#
+# Not here: add-automation runs its engine with tools on purpose (an automation edits files in
+# its own worktree). It does not use this file.
 #
 # Source it for the functions:
 #   os_engine_argv <command>      sets OS_ENGINE_ARGV: the words of <command>, and for the
 #                                 claude CLI the flags that take every tool away.
-#                                 Exit 1 (and a line on stderr) when <command> is empty, or
-#                                 asks claude for a tool, MCP server, setting or folder.
+#                                 Exit 1 (and a line on stderr) when <command> is empty,
+#                                 starts with a launcher, or gives claude a flag that is not
+#                                 on the allow list.
 #   os_engine_spawn <in> <out> <err>
 #                                 start OS_ENGINE_ARGV in the background, from a new empty
 #                                 folder; stdin from <in>. $! is its process id, and
 #                                 OS_ENGINE_DIR the folder: remove it after the wait.
 
-# The claude flags that take every tool away. Later flags win, so they go last.
+# The claude flags that take every tool away. They go last.
 #   --tools ""                    no built-in tools (no Read, Write, Bash, web, agents)
 #   --strict-mcp-config           no MCP servers: only those of --mcp-config, and there is none
-#   --setting-sources ""          no user, project or local settings: no hooks, plugins,
-#                                 permission rules or env from settings
+#   --setting-sources ""          no user, project or local settings or CLAUDE.md: no hooks,
+#                                 plugins, permission rules, env or rules files
 #   --no-session-persistence      the prompt (people's notes) is not kept in a session file
 #   --permission-mode default     never "auto" or "bypass" from a setting
 OS_ENGINE_CLAUDE_FLAGS=(--tools "" --strict-mcp-config --setting-sources "" --no-session-persistence
   --permission-mode default)
 
+os_engine_refuse() {
+  printf 'engine: %s: the check engine gets no tools, settings or folders (sync_engine)\n' "$1" >&2
+  OS_ENGINE_ARGV=()
+  return 1
+}
+
 os_engine_argv() {
-  local cmd=$1 w prog noglob=0
+  local cmd=$1 w prog noglob=0 i n
   OS_ENGINE_ARGV=()
   # The command is split on spaces, as before. Paths in it must not contain spaces. No glob.
   case $- in *f*) noglob=1 ;; esac
@@ -41,6 +59,13 @@ os_engine_argv() {
     return 1
   fi
   prog=${OS_ENGINE_ARGV[0]##*/}
+  # A launcher would run claude (or anything) with no lock: refuse it, whatever comes after.
+  case "$prog" in
+    *=*) os_engine_refuse "a VAR=value word before the program is not allowed"; return 1 ;;
+    env|npx|bunx|pnpx|npm|yarn|pnpm|node|bun|deno|bash|sh|zsh|dash|ksh|fish|sudo|doas|exec|\
+    nohup|xargs|command|time|nice|script|cmd|cmd.exe|powershell|powershell.exe|pwsh|pwsh.exe)
+      os_engine_refuse "a launcher ($prog) in front of the program is not allowed"; return 1 ;;
+  esac
   # A relative program path would break in the empty folder: make it absolute.
   case "${OS_ENGINE_ARGV[0]}" in
     /*) ;;
@@ -50,21 +75,27 @@ os_engine_argv() {
     claude|claude.exe|claude.cmd) ;;
     *) return 0 ;;
   esac
-  # A flag that gives the engine a tool, an MCP server, settings, a folder or an agent is
-  # refused, never trusted: the check must not depend on what the profile says.
-  for w in "${OS_ENGINE_ARGV[@]}"; do
+  # claude: only these flags. A word that is not a flag must be the value of the one before.
+  n=${#OS_ENGINE_ARGV[@]}
+  i=1
+  while [ "$i" -lt "$n" ]; do
+    w=${OS_ENGINE_ARGV[$i]}
     case "$w" in
-      --tools|--tools=*|--allowedTools|--allowedTools=*|--allowed-tools|--allowed-tools=*|\
-      --mcp-config|--mcp-config=*|--settings|--settings=*|--setting-sources|--setting-sources=*|\
-      --permission-mode|--permission-mode=*|--dangerously-skip-permissions|\
-      --allow-dangerously-skip-permissions|--add-dir|--add-dir=*|--plugin-dir|--plugin-dir=*|\
-      --agents|--agents=*|--agent|--agent=*|--permission-prompt-tool|--permission-prompt-tool=*|\
-      --resume|--resume=*|-r|--continue|-c|--session-id|--session-id=*|--fork-session|--ide|--chrome)
-        printf 'engine: sync_engine must not pass %s to claude: the check engine gets no tools, settings or folders\n' "$w" >&2
-        OS_ENGINE_ARGV=()
-        return 1
+      -p|--print|--verbose) ;;
+      --model=?*|--fallback-model=?*|--output-format=?*|--max-turns=?*|--effort=?*) ;;
+      --model|--fallback-model|--output-format|--max-turns|--effort)
+        i=$((i + 1))
+        if [ "$i" -ge "$n" ]; then
+          os_engine_refuse "$w needs a value"
+          return 1
+        fi
+        case "${OS_ENGINE_ARGV[$i]}" in
+          -*) os_engine_refuse "$w needs a value"; return 1 ;;
+        esac
         ;;
+      *) os_engine_refuse "claude may only get -p, --print, --verbose, --model, --fallback-model, --output-format, --max-turns and --effort, not $w"; return 1 ;;
     esac
+    i=$((i + 1))
   done
   OS_ENGINE_ARGV+=("${OS_ENGINE_CLAUDE_FLAGS[@]}")
   return 0

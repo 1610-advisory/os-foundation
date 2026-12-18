@@ -3292,9 +3292,14 @@ class EngineLockTests(unittest.TestCase):
 
     def test_push_refuses_an_engine_that_asks_for_tools(self):
         self.seed_origin()
-        for extra in ("--mcp-config /tmp/acme-mail.json", "--dangerously-skip-permissions", "--allowedTools Read"):
-            with self.subTest(extra=extra):
-                env, log = self.fake_claude("claude -p --model haiku " + extra)
+        for command in ("claude -p --model haiku --mcp-config /tmp/acme-mail.json",
+                        "claude -p --model haiku --dangerously-skip-permissions",
+                        "claude -p --model haiku --allowedTools Read",
+                        "claude -p --debug-file /tmp/acme-debug",
+                        "env claude -p --model haiku"):
+            extra = command
+            with self.subTest(command=command):
+                env, log = self.fake_claude(command)
                 (self.company / "shop.md").write_text("a shop note " + extra + "\n")
                 result = self.sync("push", env=env)
                 self.assertNotEqual(result.returncode, 0)

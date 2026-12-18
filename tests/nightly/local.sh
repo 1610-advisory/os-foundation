@@ -265,17 +265,29 @@ engine_lock_case() {
   [ "${OS_ENGINE_ARGV[2]}" = "--tools" ] || fail "a claude path gets the flags"
   os_engine_argv "pi -p --model x"
   [ "${OS_ENGINE_ARGV[*]}" = "pi -p --model x" ] || fail "another engine is changed: ${OS_ENGINE_ARGV[*]}"
-  local bad
+  local bad good
   for bad in "--mcp-config /tmp/m.json" "--mcp-config=/tmp/m.json" "--allowedTools Read" "--allowed-tools=Bash" \
     "--tools Bash" "--dangerously-skip-permissions" "--permission-mode bypassPermissions" "--settings /tmp/s.json" \
-    "--setting-sources user" "--add-dir /" "--plugin-dir /tmp/p" "--agents {}" "--resume x" "--continue"; do
+    "--setting-sources user" "--add-dir /" "--plugin-dir /tmp/p" "--agents {}" "--resume x" "--continue" \
+    "-pc" "-rabc" "--debug-file /tmp/d" "--worktree" "--remote x" "--teleport" "--from-pr 1" \
+    "--model" "--model --tools" "say-this"; do
     if os_engine_argv "claude -p $bad" 2>/dev/null; then fail "claude engine with $bad was not refused"; fi
     [ "${#OS_ENGINE_ARGV[@]}" -eq 0 ] || fail "a refused command left words: $bad"
+  done
+  # Only the program named claude is locked, so nothing may hide it behind a launcher.
+  for bad in "env claude -p" "env FOO=1 claude -p" "FOO=1 claude -p" "npx @anthropic-ai/claude-code -p" \
+    "bash -c claude" "/bin/sh /opt/x/wrap.sh" "sudo claude -p" "node /opt/claude/cli.js -p"; do
+    if os_engine_argv "$bad" 2>/dev/null; then fail "launcher engine $bad was not refused"; fi
+    [ "${#OS_ENGINE_ARGV[@]}" -eq 0 ] || fail "a refused launcher left words: $bad"
+  done
+  for good in "claude --print --model=haiku --output-format text --max-turns 1 --effort low --verbose" \
+    "claude -p --fallback-model sonnet"; do
+    os_engine_argv "$good" || fail "an allowed claude command was refused: $good"
   done
   if os_engine_argv "" 2>/dev/null; then fail "an empty engine was accepted"; fi
   ( cd "$box" && mkdir -p rel && cp "$ROOT/tests/nightly/fake-engine.sh" rel/eng.sh && os_engine_argv "rel/eng.sh -x" \
     && [ "${OS_ENGINE_ARGV[0]}" = "$(cd "$box/rel" && pwd)/eng.sh" ] ) || fail "a relative engine path is not made absolute"
-  pass "engine argv: claude loses every tool; widening flags refused; other engines unchanged"
+  pass "engine argv: claude loses every tool; only allowed flags; launchers refused; other engines unchanged"
 
   # The nightly review and the reports call claude that way, from an empty folder.
   log="$box/claude.log"
