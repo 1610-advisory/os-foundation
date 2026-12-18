@@ -45,6 +45,7 @@
 3e66e8c105be9bab9f0e9c61f0d1482619401580 skills/skill-creator/scripts/aggregate_benchmark.py
 3e92710e0d3db74aa66f9f7d30dca4e002dc9e6f .github/scripts/tools/host/forgejo.sh
 3e92710e0d3db74aa66f9f7d30dca4e002dc9e6f skills/_host/forgejo.sh
+3efd8f6ff00b3d13733193601b661b7f854e180e skills/sync/push.sh
 42e54c5d22a2fc17092ddd4a4ef0eb070a3ebae8 skills/upgrade/refresh.sh
 43a4ef60237e30b847ca319ba7e5c38c86d8638c skills/orchestrator/templates/OPEN.md
 43c994c2d3617f947bcb5adf1933e21dabe46bb5 skills/upgrade/v0/areas/_area/CLAUDE.md
@@ -153,7 +154,6 @@ db3406136abc11cbc47cdc857f72326ba9fabcbc skills/connect-tool/SKILL.md
 dbf0207afdaeab5cf39ae56e8ecd02e27501e084 skills/skill-creator/eval-viewer/generate_review.py
 dfc22aa5eb7015b59c6b710bc1536b1d38d85d81 skills/remote-setup/SKILL.md
 dfcaec4d5c3576181800f3e6e3dce660e37984b0 skills/add-teammate/CLI.md
-e080950beb15b1c88529ba5900c90205f7d4aeb6 skills/sync/push.sh
 e569eb49d95ec7a79aab8b6640e4b12294b69943 skills/upgrade/root-router.sh
 e58c70bea39d5b252a1e819f242bbdcdf20e8b87 skills/skill-creator/scripts/run_eval.py
 e68801d84c1b94ee47bb961ca44673c93dc93dd6 .github/scripts/checkout.sh

@@ -358,6 +358,7 @@
 3e92710e0d3db74aa66f9f7d30dca4e002dc9e6f skills/_host/forgejo.sh
 3ed602e5a932fea7763c386dc122193ae36e3c35 skills/upgrade/upgrade.sh
 3ee769c9664f96272b45695146ded471502d6bd1 skills/add-area/templates/finance/AGENTS.md
+3efd8f6ff00b3d13733193601b661b7f854e180e skills/sync/push.sh
 3f5b04c23190e0bac40b3db27401809c8d74a086 .github/scripts/tools/host/github.sh
 3f5b04c23190e0bac40b3db27401809c8d74a086 skills/_host/github.sh
 3fb5a5c6badfa985ce5ea68505fefc84ea4957ca skills/lint/SKILL.md

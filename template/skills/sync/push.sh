@@ -1211,7 +1211,7 @@ sync_automation_range() {
 # Called from '||', so set -e does not stop this function. Check every step.
 sync_automation_push_repo() {
   local repo=$1 id=$2 automation=$3 token=$4
-  local ref rc name number out url
+  local ref rc name number out url why
   ref="refs/heads/sync/${automation}"
   if ! git -C "$repo" show-ref --verify --quiet "$ref"; then
     return 0
