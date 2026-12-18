@@ -21,7 +21,6 @@
 198696da304e093cabba2ced271a83718003a9af skills/add-area/templates/admin/AGENTS.md
 1c100f3f78a38a51d2cdbfab397ba93471bda1ed skills/add-area/templates/_area/.gitattributes
 1e05c2c6c68c701d060166eb2fd58f7583d996f7 skills/kernel-cli/SKILL.md
-2024438bf722cbd1a34fcd485e86d18647a3fc06 skills/sync/lib.sh
 20fd10d94f3fcec04a96ead8d85a7fe1f0e70a4c skills/remove-leak/remove-leak.sh
 215e0a6369659b47d22d218325922ac276701f07 skills/add-teammate/workspace/memory/logs/README.md
 2216f6bc324c1f0e20f4da2eac141d413f934c80 skills/add-automation/git-guard.sh
@@ -144,6 +143,7 @@ c9d0144d44b4e0ce39304bc001a9bc10d961be40 .github/scripts/tools/host/host.sh
 c9d0144d44b4e0ce39304bc001a9bc10d961be40 skills/_host/host.sh
 c9ef6d90d5a141ba381bfa2940acf910ecfab3f8 skills/upgrade/rules-map.txt
 cf81ceff96aa1060243e97b34906b90a4e0c2b38 skills/add-area/templates/marketing/personas.md
+d038264f72496ac08a276054f591dfcc7c79e28e skills/sync/lib.sh
 d186693498a8f79859737ba592cf70adee3720ee skills/sync/push-check.md
 d484c357e4657d55403715cae7b018e29d697eb2 skills/privacy/privacy.sh
 d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh

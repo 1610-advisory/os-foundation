@@ -347,7 +347,17 @@ sync_lock() {
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
     sync_die 1 "another sync is running"
   fi
-  rm -rf "$dir"
+  # A stale lock. Move it aside first: mv is atomic, so when two syncs start together (a pull
+  # and a push after a wake) only one clears it. If the lock it moved is not the stale one
+  # (another sync took a new lock meanwhile), put it back and stop.
+  if mv "$dir" "$dir.dead.$$" 2>/dev/null; then
+    if [ "$(cat "$dir.dead.$$/pid" 2>/dev/null || true)" = "$pid" ]; then
+      rm -rf "$dir.dead.$$"
+    else
+      [ -e "$dir" ] || mv "$dir.dead.$$" "$dir" 2>/dev/null || true
+      sync_die 1 "another sync is running"
+    fi
+  fi
   if ! sync_lock_take "$dir"; then
     sync_die 1 "another sync is running"
   fi
@@ -360,7 +370,8 @@ sync_lock() {
 sync_lock_wait() {
   local dir pid waited=0 limit=${OS_SYNC_LOCK_WAIT:-600}
   case "$limit" in
-    ''|*[!0-9]*) limit=600 ;;
+    # Not a number, or more than 5 digits (a huge value would break the test below): 600.
+    ''|*[!0-9]*|??????*) limit=600 ;;
   esac
   dir="$SYNC_STATE/lock"
   while ! sync_lock_take "$dir"; do

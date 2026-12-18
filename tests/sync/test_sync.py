@@ -3294,6 +3294,23 @@ class EngineLockTests(unittest.TestCase):
     sync_log = SyncFixTests.sync_log
     tree = SyncFixTests.tree
 
+    def held_lock(self, seconds):
+        """A live process that holds the sync lock, then lets it go, as a pull does."""
+        state = self.home / ".config" / "acme-os" / "state"
+        state.mkdir(parents=True, exist_ok=True)
+        lock = state / "lock"
+        lock.mkdir()
+        holder = subprocess.Popen(
+            ["bash", "-c", 'echo $$ > "$1/pid"; sleep "$2"; rm -rf "$1"', "_", str(lock), str(seconds)]
+        )
+        self.addCleanup(holder.wait)
+        self.addCleanup(holder.kill)
+        for _ in range(100):
+            if (lock / "pid").exists() and (lock / "pid").read_text().strip():
+                break
+            time.sleep(0.05)
+        return state / "sync.log"
+
     def fake_claude(self, command):
         log = self.tmp / "claude.log"
         env = self.env.copy()
@@ -3333,19 +3350,38 @@ class EngineLockTests(unittest.TestCase):
         body = text[start:text.index("\n}\n", start)]
         self.assertIn('os_engine_argv "$cmd" || return 2', body)
         self.assertIn("os_engine_spawn ", body)
-        self.assertNotRegex(body, r'(^|[;&|]\s*)\$cmd\b', "a bare engine call in sync_engine_one")
+        self.assertNotRegex(body, re.compile(r'(^\s*|[;&|]\s*)\$cmd\b', re.M), "a bare engine call in sync_engine_one")
         self.assertNotIn("eval", body)
 
     def test_the_lock_wait_push_still_runs_claude_locked(self):
         self.seed_origin()
         env, log = self.fake_claude("claude -p --model haiku")
-        env["OS_SYNC_LOCK_WAIT"] = "5"
+        env["OS_SYNC_LOCK_WAIT"] = "20"
         (self.company / "shop.md").write_text("a shop note\n")
+        # A pull holds the lock for 2 s: the push waits, then runs the engine locked.
+        sync_log = self.held_lock(2)
         result = self.sync("push", env=env)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("waiting for another sync to finish", result.stderr)
+        self.assertIn("push waits for another sync", sync_log.read_text())
         lines = log.read_text().splitlines()
         self.assertIn("ARG=--strict-mcp-config", lines)
         self.assertIn("ARG=--no-session-persistence", lines)
+
+    def test_a_stale_lock_is_moved_aside_and_cleared(self):
+        # The owner is gone (a pid that is not running): the push clears the lock and runs.
+        self.seed_origin()
+        env, log = self.fake_claude("claude -p --model haiku")
+        state = self.home / ".config" / "acme-os" / "state"
+        state.mkdir(parents=True, exist_ok=True)
+        dead = subprocess.Popen(["true"])
+        dead.wait()
+        (state / "lock").mkdir()
+        (state / "lock" / "pid").write_text(f"{dead.pid}\n")
+        (self.company / "shop.md").write_text("a shop note\n")
+        result = self.sync("push", env=env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([p.name for p in state.iterdir() if p.name.startswith("lock.dead")], [])
 
     def test_push_refuses_an_engine_that_asks_for_tools(self):
         self.seed_origin()

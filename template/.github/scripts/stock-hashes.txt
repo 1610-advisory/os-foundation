@@ -1085,6 +1085,7 @@ cf81ceff96aa1060243e97b34906b90a4e0c2b38 skills/add-area/templates/marketing/per
 cf8d05799bd46f4245c19e71c0b2125b007c353f skills/add-area/templates/apps/AGENTS.md
 cfa401165c8669ed8dbdbfdddb1a4f05e96844e4 skills/sync/CLI.md
 cfa60d90bde73a2825d53d1080bf138470ca829d skills/sync/CLI.md
+d038264f72496ac08a276054f591dfcc7c79e28e skills/sync/lib.sh
 d0707840a3af7a47910d5a1e5623ad02ea990a4a skills/upgrade/upgrade.sh
 d0a83cf058cd0f99fea50516ddbd3f642a8ecd7c skills/_host/README.md
 d0f3c372e7e8832296d0b9cbc1cfd6696063b094 skills/undo-run/SKILL.md
