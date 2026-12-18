@@ -854,8 +854,64 @@ nr_open_and_merge() {
     return 1
   fi
   printf 'pr %s %s\n' "$name" "$number"
+  NR_PR_NUMBER=$number
   # Exit 0 is success, including {"auto_merge":"already"}.
   nr_host auto-merge "$name" "$number" >/dev/null
+}
+
+# Close this job's own older report pull requests in this repo, now that tonight's is open.
+# One is closed only when all of these hold: its branch is review/<an earlier date>, its body
+# is this job's own ("Nightly review <that date>."), and every file it changes is under
+# reports/. Reports are made again every night, so tonight's pull request replaces it. It
+# gets a comment, is closed, and its branch is deleted. A pull request with any other file
+# (a fix, a folded log) stays open for a person. A host or git error closes nothing and never
+# fails the run.
+nr_close_superseded() {
+  local wt=$1 name=$2 number=$3 listing old pr head ref base files note
+  [ "${OS_SKIP_PUSH:-}" != "1" ] || return 0
+  listing=$(mktemp)
+  old=$(mktemp)
+  if ! nr_host open-prs "$name" > "$listing" 2>/dev/null; then
+    rm -f "$listing" "$old"
+    return 0
+  fi
+  jq -r --arg me "$number" --arg today "$NR_DATE" '
+    .prs[]? | select((.number | tostring) != $me)
+    | select((.head // "") | test("^review/[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
+    | (.head | ltrimstr("review/")) as $d
+    | select($d < $today)
+    | select(((.body // "") | gsub("\r"; "") | sub("\n+$"; "")) == ("Nightly review " + $d + "."))
+    | [(.number | tostring), .head] | @tsv' "$listing" > "$old" 2>/dev/null || : > "$old"
+  rm -f "$listing"
+  while IFS="$(printf '\t')" read -r pr head || [ -n "${pr:-}" ]; do
+    [ -n "${pr:-}" ] && [ -n "${head:-}" ] || continue
+    ref="refs/nr-superseded/${head#review/}"
+    if ! nr_git_net "$wt" fetch -q origin "+refs/heads/${head}:${ref}" >/dev/null 2>&1; then
+      continue
+    fi
+    base=$(git -C "$wt" merge-base "$ref" HEAD 2>/dev/null || true)
+    files=""
+    if [ -n "$base" ]; then
+      files=$(git -C "$wt" diff --name-only "$base" "$ref" 2>/dev/null || true)
+    fi
+    git -C "$wt" update-ref -d "$ref" 2>/dev/null || true
+    # Nothing to compare, or a file outside reports/: a person decides.
+    [ -n "$files" ] || continue
+    if printf '%s\n' "$files" | grep -v '^reports/' >/dev/null; then
+      continue
+    fi
+    note=$(mktemp)
+    printf 'Superseded by #%s. The nightly review makes these reports again every night, so it closed this one and deleted its branch. Nothing else was in it.\n' \
+      "$number" > "$note"
+    nr_host pr-comment "$name" "$pr" --body-file "$note" >/dev/null 2>&1 || true
+    rm -f "$note"
+    if nr_host close-pr "$name" "$pr" >/dev/null 2>&1; then
+      nr_git_net "$wt" push -q origin --delete "$head" >/dev/null 2>&1 || true
+      printf 'closed %s %s (superseded by %s)\n' "$name" "$pr" "$number"
+    fi
+  done < "$old"
+  rm -f "$old"
+  return 0
 }
 
 nr_publish() {
@@ -871,8 +927,14 @@ nr_publish() {
     return 1
   fi
   nr_push_branch "$wt" "$branch" || return 1
-  nr_open_and_merge "$name" "$branch" || return 1
-  return 0
+  local rc=0
+  NR_PR_NUMBER=""
+  nr_open_and_merge "$name" "$branch" || rc=1
+  # Tonight's pull request is open (even when auto-merge failed): the older report ones go.
+  if [ -n "$NR_PR_NUMBER" ]; then
+    nr_close_superseded "$wt" "$name" "$NR_PR_NUMBER"
+  fi
+  return "$rc"
 }
 
 nr_worktree_open() {

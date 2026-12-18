@@ -117,7 +117,7 @@ A finding whose `summary` starts with `Possible leak:` goes to the admin digest 
 
 `Decision:` lines in the day's changes are listed first. They are not edits.
 
-Fixes and folds land on branch `review/<date>`, one commit, then `host.sh open-pr` and `host.sh auto-merge`. The script does not call `gh` or the host API. It makes no host list call. `open-pr` finds an open pull request from the same head.
+Fixes and folds land on branch `review/<date>`, one commit, then `host.sh open-pr` and `host.sh auto-merge`. The script does not call `gh` or the host API. `open-pr` finds an open pull request from the same head. Then the job closes its own older report pull requests in that repo: one whose branch is `review/<an earlier date>`, whose body is the job's own (`Nightly review <that date>.`), and whose every file is under `reports/`. Reports are made again every night, so tonight's pull request replaces it. It gets a comment (`Superseded by #<tonight's number>. ...`), is closed with `host.sh close-pr`, and its branch is deleted. The run prints `closed <repo> <number> (superseded by <number>)`. A pull request with any other file (a fix, a folded log), another body, or a later date stays open for a person. A host or git error there closes nothing and does not fail the run. That is its one host list call (`host.sh open-prs`).
 
 A token never goes in a child process's arguments. `host.sh get-token` output is an environment variable for `GIT_ASKPASS` only. It is not printed and not written into a URL.
 
@@ -157,4 +157,4 @@ When `automations` is off, the admin's agent commits with `Run-Id:` and no `Auto
 
 ## Host verbs
 
-`open-pr`, `auto-merge`, `get-token`, `pr-status`. Repo name comes from the `origin` URL, not from a guessed slug.
+`open-pr`, `auto-merge`, `open-prs`, `pr-comment`, `close-pr`, `get-token`, `pr-status`. Repo name comes from the `origin` URL, not from a guessed slug.

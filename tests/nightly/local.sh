@@ -519,6 +519,94 @@ EOF
   rm -rf "$box"
 }
 
+# Tonight's review pull request closes this job's own older report-only ones (and deletes their
+# branches); one with a fix, a foreign body or a later date stays open. A host error closes nothing.
+supersede_case() {
+  local box company area origin log b rc
+  box=$(mktemp -d)
+  company="$box/acme"
+  log="$box/host.log"
+  run_env "$box"
+  unset OS_SKIP_PUSH
+  export HOST_LOG="$log"
+  make_company "$company" team "[]"
+  cat > "$company/skills/_host/host.sh" << 'HOSTEOF'
+#!/bin/bash
+printf '%s\n' "$*" >> "$HOST_LOG"
+case "${1:-}" in
+  open-pr) printf '%s\n' '{"number":20,"url":"http://example.com/20"}' ;;
+  open-prs)
+    [ -z "${HOST_FAIL_LIST:-}" ] || exit 3
+    jq -nc '{prs: [
+      {number: 11, head: "review/2026-10-20", base: "main", body: "Nightly review 2026-10-20.\r\n"},
+      {number: 12, head: "review/2026-10-21", base: "main", body: "Nightly review 2026-10-21."},
+      {number: 13, head: "review/2026-10-22", base: "main", body: "Please look at this."},
+      {number: 14, head: "review/2026-10-30", base: "main", body: "Nightly review 2026-10-30."},
+      {number: 15, head: "sync/mia/laptop", base: "main", body: "Nightly review 2026-10-19."},
+      {number: 20, head: "review/2026-10-24", base: "main", body: "Nightly review 2026-10-24."}
+    ]}' ;;
+  pr-comment)
+    # Keep the comment text: the test reads it.
+    f=""; while [ $# -gt 0 ]; do [ "$1" = "--body-file" ] && f=$2; shift; done
+    [ -z "$f" ] || { printf 'COMMENT: '; cat "$f"; } >> "$HOST_LOG"
+    printf '%s\n' '{"ok":true,"id":1}' ;;
+  *) printf '%s\n' '{"ok":true}' ;;
+esac
+HOSTEOF
+  chmod 700 "$company/skills/_host/host.sh"
+  area="$company/areas/finance"
+  seed_area "$area"
+  origin="$box/finance.git"
+  git init -q --bare -b main "$origin"
+  git -C "$area" remote add origin "$origin"
+  git -C "$area" push -q origin main
+  # The older review branches on the host, as earlier nights left them.
+  for b in 2026-10-20:reports 2026-10-21:fix 2026-10-22:reports 2026-10-30:reports; do
+    git -C "$area" checkout -q -b "review/${b%%:*}" main
+    mkdir -p "$area/reports"
+    printf '%s\n' "Old page." > "$area/reports/${b%%:*}-to-decide.md"
+    [ "${b#*:}" != fix ] || printf '%s\n' "A fixed line." >> "$area/notes/widget.md"
+    git -C "$area" add -A
+    git -C "$area" -c user.name="Ada Admin" -c user.email="ada@example.com" commit -q -m "Review ${b%%:*}"
+    git -C "$area" push -q origin "review/${b%%:*}"
+    git -C "$area" checkout -q main
+    git -C "$area" branch -q -D "review/${b%%:*}"
+  done
+  bash "$company/skills/nightly-review/run.sh" --root "$company" --date 2026-10-24 > "$box/out" 2>&1 \
+    || fail "nightly review failed: $(tail -5 "$box/out")"
+  grep -x 'close-pr finance 11' "$log" >/dev/null || fail "the older report-only pull request 11 was not closed"
+  [ "$(grep -c '^close-pr ' "$log")" -eq 1 ] || fail "closed more than 11: $(grep '^close-pr ' "$log")"
+  grep -F 'COMMENT: Superseded by #20.' "$log" >/dev/null || fail "no superseded comment"
+  [ "$(grep -c '^pr-comment ' "$log")" -eq 1 ] || fail "a comment on another pull request"
+  grep -F 'closed finance 11 (superseded by 20)' "$box/out" >/dev/null || fail "the run does not say what it closed"
+  if git -C "$origin" show-ref --verify --quiet refs/heads/review/2026-10-20; then
+    fail "the closed pull request's branch is still on the host"
+  fi
+  for b in review/2026-10-21 review/2026-10-22 review/2026-10-30 review/2026-10-24; do
+    git -C "$origin" show-ref --verify --quiet "refs/heads/$b" || fail "$b was deleted"
+  done
+  [ -z "$(git -C "$area" for-each-ref refs/nr-superseded)" ] || fail "a superseded ref was left in the area repo"
+  pass "tonight's review closes only this job's older report-only pull requests"
+
+  # A host error lists nothing: nothing is closed, and the run still succeeds.
+  : > "$log"
+  export HOST_FAIL_LIST=1
+  printf '%s\n' "Another line." >> "$area/notes/widget.md"
+  git -C "$area" -c user.name="Mia Member" -c user.email="mia@example.com" commit -q -am "CLEAR-ERROR again" \
+    --date "2026-10-25T12:00:00"
+  set +e
+  GIT_COMMITTER_DATE="2026-10-25T12:00:00" bash "$company/skills/nightly-review/run.sh" --root "$company" \
+    --date 2026-10-25 > "$box/out2" 2>&1
+  rc=$?
+  set -e
+  unset HOST_FAIL_LIST
+  [ "$rc" -eq 0 ] || fail "a host error while closing failed the run ($rc): $(tail -3 "$box/out2")"
+  grep '^open-prs ' "$log" >/dev/null || fail "the second run did not reach the close step: $(tail -3 "$box/out2")"
+  if grep '^close-pr ' "$log" >/dev/null; then fail "closed a pull request without a list"; fi
+  pass "a host error while closing closes nothing and does not fail the run"
+  rm -rf "$box"
+}
+
 leak_case() {
   local box company area
   box=$(mktemp -d)
@@ -1025,6 +1113,7 @@ monday_case
 rules_waiting_case
 root_no_new_files_case
 ( argv_case )
+( supersede_case )
 inbox_case
 tools_case
 resolved_case
