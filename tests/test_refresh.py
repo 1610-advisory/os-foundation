@@ -19,6 +19,9 @@ UPGRADE = TEMPLATE / "skills" / "upgrade" / "upgrade.sh"
 # A v1 company from before the redesign (next/v1 at #40). A fixed commit: once a
 # branch starts from next/v1, next/v1 is no longer far behind the template.
 OLD_REF = "136a0f34a5e3af971b925cbe149366cca223265e"
+# Check tools of an older release that already has stock lists (2026112501): the tools a
+# team company has on main when a PR-only refresh starts (#102).
+OLD_TOOLS_REF = "06b5542"
 
 
 def run(cmd, env=None, cwd=None, check=False):
@@ -48,7 +51,8 @@ printf '%s\\n' "$*" >> "LOG"
 case "$1" in
   whoami) printf '%s\\n' '{"login":"acme-admin"}' ;;
   get-token) printf '%s\\n' local-token ;;
-  open-pr) printf '%s\\n' '{"number":7,"url":"http://example.test/7"}' ;;
+  open-pr) prev=""; for a in "$@"; do [ "$prev" != --body-file ] || cat "$a" >> "LOG.body"; prev=$a; done
+    printf '%s\\n' '{"number":7,"url":"http://example.test/7"}' ;;
   open-prs) if [ -n "${FAKE_OPEN_PRS:-}" ]; then cat "$FAKE_OPEN_PRS"; else printf '%s\\n' '{"prs":[]}'; fi ;;
   auto-merge) printf '%s\\n' '{"ok":true}' ;;
   *) printf '%s\\n' '{"ok":true}' ;;
@@ -336,6 +340,230 @@ class RefreshTests(unittest.TestCase):
         self.assertIn("VERDICT: PASS", posted)
         self.assertIn("WAITING FOR OWNER", posted)
         self.assertNotIn("too large", proc.stdout + proc.stderr)
+
+    def checks_job(self, branch, tag):
+        """The checks workflow, as a runner runs it on this pull request, with main's tools."""
+        work = self.tmp / f"work-{tag}"
+        run(["git", "clone", "-q", "--no-checkout", str(self.bare), str(work)], env=self.env, check=True)
+        head = run(["git", "-C", str(work), "rev-parse", f"origin/{branch}"], env=self.env, check=True).stdout.strip()
+        base = run(["git", "-C", str(work), "rev-parse", "origin/main"], env=self.env, check=True).stdout.strip()
+        run(["git", "-C", str(work), "checkout", "-q", "--detach", head], env=self.env, check=True)
+        event = self.tmp / f"event-{tag}.json"
+        event.write_text(json.dumps({"pull_request": {
+            "number": 7, "title": "Refresh", "body": "Refresh step.",
+            "head": {"ref": branch, "sha": head}, "base": {"ref": "main", "sha": base}}}))
+        verdicts = self.tmp / "verdicts.txt"
+        verdicts.write_text("* PASS\n")
+        bin_dir = self.tmp / "ci-bin"
+        if not bin_dir.exists():
+            bin_dir.mkdir()
+            (bin_dir / "curl").write_text(textwrap.dedent("""\
+                #!/bin/bash
+                cfg=$2
+                out=$(sed -n 's/^output = "\\(.*\\)"$/\\1/p' "$cfg")
+                data=$(sed -n 's/^data-binary = "@\\(.*\\)"$/\\1/p' "$cfg")
+                [ -z "$data" ] || cat "$data" >> "$FAKE_DIR/posted"
+                printf '%s' '{"id":1}' > "$out"
+                printf '201'
+                """))
+            (bin_dir / "curl").chmod(0o755)
+        runner = self.tmp / f"runner-{tag}"
+        runner.mkdir()
+        ci_env = dict(self.env)
+        ci_env.pop("OS_HOST_SH", None)
+        ci_env.update({
+            "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "FAKE_DIR": str(self.tmp),
+            "JOB_TOKEN": "job-token-test-value", "GITHUB_WORKSPACE": str(work),
+            "GITHUB_SERVER_URL": "http://forgejo.test", "GITHUB_API_URL": "http://forgejo.test/api/v1",
+            "GITHUB_REPOSITORY": "acme/acme-os", "GITHUB_EVENT_NAME": "pull_request",
+            "GITHUB_EVENT_PATH": str(event), "RUNNER_TEMP": str(runner), "OS_REVIEW_FAKE": str(verdicts),
+        })
+        # The workflow file and the tools come from main, as on a real runner.
+        main_flow = run(["git", "--git-dir", str(self.bare), "show", "main:.github/workflows/checks.yml"],
+                        env=self.env, check=True).stdout
+        lines = main_flow.splitlines()
+        out = ""
+        for name in ("base tools", "run checks"):
+            start = lines.index(f"      - name: {name}")
+            run_at = next(i for i in range(start, len(lines)) if lines[i].strip() == "run: |")
+            body = []
+            for line in lines[run_at + 1:]:
+                if line.startswith("      - name:") or line.startswith("      # "):
+                    break
+                body.append(line[10:] if line.startswith(" " * 10) else line.strip())
+            script = self.tmp / f"{tag}-{name.replace(' ', '-')}.sh"
+            script.write_text("\n".join(body) + "\n")
+            proc = run(["bash", str(script)], env=ci_env, cwd=work)
+            out += proc.stdout + proc.stderr
+            if name == "base tools":
+                self.assertEqual(proc.returncode, 0, out)
+        return out
+
+    def old_tools_on_main(self):
+        """main has an older release's check tools, as a team company's main does."""
+        if run(["git", "-C", str(ROOT), "rev-parse", "--verify", "-q", OLD_TOOLS_REF]).returncode != 0:
+            self.skipTest(f"{OLD_TOOLS_REF} is not fetched")
+        archive = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", OLD_TOOLS_REF,
+                                  "template/.github/scripts", "template/.github/workflows/checks.yml"],
+                                 capture_output=True, check=True).stdout
+        shutil.rmtree(self.company / ".github" / "scripts", ignore_errors=True)
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(self.tmp / "old-tools", filter="tar")
+        shutil.copytree(self.tmp / "old-tools" / "template" / ".github", self.company / ".github", dirs_exist_ok=True)
+        (self.company / ".github" / "review.conf").write_text("vendor=anthropic\nmodel=claude-test\nkind=\n")
+        run(["git", "-C", str(self.company), "add", "-A", ".github"], env=self.env, check=True)
+        run(["git", "-C", str(self.company), "commit", "-q", "-m", "Check tools 2026112501"], env=self.env, check=True)
+        run(["git", "-C", str(self.company), "push", "-q", "origin", "main"], env=self.env, check=True)
+
+    def main_review_diff(self, branch):
+        """The diff main's own review reads for this pull request (main's tools, main's list)."""
+        tools = self.tmp / "main-tools"
+        shutil.rmtree(tools, ignore_errors=True)
+        tools.mkdir()
+        for name in ("review-diff.sh", "stock-current.txt"):
+            shown = run(["git", "--git-dir", str(self.bare), "show", f"main:.github/scripts/{name}"], env=self.env)
+            (tools / name).write_text(shown.stdout if shown.returncode == 0 else "")
+        result = run(["bash", str(tools / "review-diff.sh"), f"main..{branch}", str(tools / "stock-current.txt")],
+                     env=self.env, cwd=self.bare)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def assert_never_loosens(self, result, main_before):
+        calls = self.log.read_text()
+        for verb in ("unprotect", "protect ", "auto-merge ", "auto-merge-off"):
+            self.assertNotIn(verb, calls)
+        self.assertNotIn("checks-on-main", result.stdout)
+        self.assertNotIn("/override", result.stdout)
+        self.assertIn("auto-merge: off (--pr-only)", result.stdout)
+        self.assertEqual(run(["git", "--git-dir", str(self.bare), "rev-parse", "main"], env=self.env).stdout,
+                         main_before)
+
+    def test_pr_only_refresh_never_lifts_protection_and_every_check_file_is_reviewed(self):
+        # #102: a company that takes every change by pull request. The check tools come in
+        # parts main's review reads in full; no part is judged by a list an earlier part put
+        # on main (stock-current.txt comes last). Then the stock skills.
+        self.old_tools_on_main()
+        self.env["OS_REFRESH_PART_LIMIT"] = "20000"
+        release = (TEMPLATE / ".github" / "scripts" / "tools-release").read_text().strip()
+        old_main = self.host_blob("main", ".github/scripts/run-checks.sh")
+        tool_parts = 0
+        list_merged = False
+        for i in range(1, 15):
+            main_before = run(["git", "--git-dir", str(self.bare), "rev-parse", "main"], env=self.env).stdout
+            self.log.write_text("")
+            result = self.refresh("--pr-only")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assert_never_loosens(result, main_before)
+            self.assertNotIn("too large", result.stdout)
+            branch = re.search(r"open-pr acme-os --head (\S+)", self.log.read_text()).group(1)
+            changed = run(["git", "--git-dir", str(self.bare), "diff", "--name-only", "main", branch],
+                          env=self.env).stdout.split()
+            self.assertTrue(changed)
+            if branch == f"rules/ada/refresh-{release}-checks":
+                self.assertFalse(list_merged, "a check-tools part after the stock list")
+                tool_parts += 1
+                if tool_parts == 1:
+                    # review-diff.sh first: main's review stops skipping check files early.
+                    self.assertIn(".github/scripts/review-diff.sh", changed)
+                    self.assertIn("next part (", result.stdout + self.log.read_text())
+                self.assertIn("opened: acme-os 7 (check tools)", result.stdout)
+                self.assertIn("next: when acme-os 7 merges, run upgrade.sh --refresh --pr-only again.", result.stdout)
+                self.assertTrue(all(p.startswith(".github/") or p == "review-rules.md" for p in changed), changed)
+                # Main's review reads every file of the part: none is left out.
+                diff = self.main_review_diff(branch)
+                for path in changed:
+                    self.assertIn(f"diff --git a/{path} b/{path}", diff, path)
+                # Main's review prints "# <n> file(s) ... left out" first when it skips one.
+                self.assertFalse(diff.startswith("# "), diff[:200])
+                self.assertLess(len(diff.encode()), 100000)
+                list_merged = ".github/scripts/stock-current.txt" in changed
+            else:
+                self.assertEqual(branch, f"rules/ada/refresh-{release}")
+                self.assertTrue(list_merged, "the skills before the stock list")
+                self.assertFalse([p for p in changed if p.startswith(".github/scripts/")], changed)
+                self.assertIn("skills/sync/push.sh", changed)
+            # The checks job with main's tools passes it, except the owner's /approve.
+            out = self.checks_job(branch, f"s{i}")
+            self.assertNotIn("too large", out)
+            self.assertNotIn("lint failed", out)
+            self.assertIn("waiting for owner", out)
+            # The code owner merges it.
+            run(["git", "--git-dir", str(self.bare), "update-ref", "refs/heads/main", branch], env=self.env, check=True)
+            if not branch.endswith("-checks"):
+                break
+        self.assertGreater(tool_parts, 1)
+        self.assertNotEqual(self.host_blob("main", ".github/scripts/run-checks.sh"), old_main)
+        self.log.write_text("")
+        again = self.refresh("--pr-only")
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertIn("refresh: the company folder is current", again.stdout)
+        self.assertNotIn("open-pr", self.log.read_text())
+        # Only the history list's header differs from this release's: one part brings it.
+        work = self.tmp / "header"
+        run(["git", "clone", "-q", str(self.bare), str(work)], env=self.env, check=True)
+        hashes = work / ".github" / "scripts" / "stock-hashes.txt"
+        hashes.write_text("# an older header\n" + "".join(
+            l + "\n" for l in hashes.read_text().splitlines() if not l.startswith("#")))
+        run(["git", "-C", str(work), "commit", "-q", "-am", "old header"], env=self.env, check=True)
+        run(["git", "-C", str(work), "push", "-q", "origin", "main"], env=self.env, check=True)
+        self.log.write_text("")
+        header = self.refresh("--pr-only")
+        self.assertEqual(header.returncode, 0, header.stdout + header.stderr)
+        branch = f"rules/ada/refresh-{release}-checks"
+        self.assertIn(f"open-pr acme-os --head {branch}", self.log.read_text())
+        self.assertEqual(run(["git", "--git-dir", str(self.bare), "diff", "--name-only", "main", branch],
+                             env=self.env).stdout.split(), [".github/scripts/stock-hashes.txt"])
+        run(["git", "--git-dir", str(self.bare), "update-ref", "refs/heads/main", branch], env=self.env, check=True)
+        self.log.write_text("")
+        done = self.refresh("--pr-only")
+        self.assertIn("refresh: the company folder is current", done.stdout)
+        self.assertNotIn("open-pr", self.log.read_text())
+
+    def test_pr_only_with_no_tools_on_main_opens_the_tools_first(self):
+        main_before = run(["git", "--git-dir", str(self.bare), "rev-parse", "main"], env=self.env).stdout
+        release = (TEMPLATE / ".github" / "scripts" / "tools-release").read_text().strip()
+        result = self.refresh("--pr-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assert_never_loosens(result, main_before)
+        branch = f"rules/ada/refresh-{release}-checks"
+        self.assertIn(f"open-pr acme-os --head {branch} --base main", self.log.read_text())
+        changed = run(["git", "--git-dir", str(self.bare), "diff", "--name-only", "main", branch],
+                      env=self.env).stdout.split()
+        self.assertIn(".github/review.conf", changed)
+        self.assertIn("main has no checks yet, so no check runs on this pull request",
+                      (self.tmp / "host" / "calls.log.body").read_text())
+        # A second run before it merges builds the same part again.
+        first = self.host_blob(branch, ".github/scripts/run-checks.sh")
+        again = self.refresh("--pr-only")
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertEqual(self.host_blob(branch, ".github/scripts/run-checks.sh"), first)
+        self.assertEqual(run(["git", "-C", str(self.company), "worktree", "list"], env=self.env).stdout.count("\n"), 1)
+
+    def test_pr_only_dry_run_names_the_step_and_changes_nothing(self):
+        self.old_tools_on_main()
+        result = self.refresh("--pr-only", "--dry-run")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("change: pr-only check tools the company folder", result.stdout)
+        self.assertNotIn("open-pr", self.log.read_text() if self.log.exists() else "")
+        self.assertNotIn("would pause", result.stdout)
+        self.assertEqual(run(["git", "-C", str(self.company), "worktree", "list"], env=self.env).stdout.count("\n"), 1)
+
+    def test_pr_only_is_refused_below_team_level(self):
+        profile = self.company / "company-profile.md"
+        profile.write_text(profile.read_text().replace("level: team", "level: solo"))
+        run(["git", "-C", str(self.company), "commit", "-q", "-am", "solo"], env=self.env, check=True)
+        run(["git", "-C", str(self.company), "push", "-q", "origin", "main"], env=self.env, check=True)
+        result = self.refresh("--pr-only")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertIn("--pr-only is for a team or app company on a host", result.stderr)
+        self.assertNotIn("auto-merge", self.log.read_text() if self.log.exists() else "")
+        self.assertNotIn("open-pr", self.log.read_text() if self.log.exists() else "")
+
+    def test_pr_only_needs_refresh(self):
+        result = run(["bash", str(UPGRADE), "--pr-only", "--root", str(self.company), "--template", str(TEMPLATE)],
+                     env=self.env, cwd=self.company)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("--pr-only goes with --refresh", result.stderr)
 
     def test_refresh_closes_its_own_older_refresh_pull_request(self):
         """Round 4: an open refresh for an older release is closed, with a comment naming the new one."""
