@@ -854,8 +854,76 @@ nr_open_and_merge() {
     return 1
   fi
   printf 'pr %s %s\n' "$name" "$number"
+  NR_PR_NUMBER=$number
   # Exit 0 is success, including {"auto_merge":"already"}.
   nr_host auto-merge "$name" "$number" >/dev/null
+}
+
+# Close this job's own older report pull requests in this repo, now that tonight's is open.
+# One is closed only when all of these hold: its branch is review/<an earlier date> in this
+# repo (not a fork), its body is this job's own ("Nightly review <that date>."), and every file
+# it changes (renames counted as a delete and an add) is a daily to-decide page,
+# reports/<date>-to-decide[-company].md: those are made again every night, so tonight's pull
+# request replaces it. A weekly report, a fix, a folded log or any other file stays open for a
+# person. It is closed, its branch is deleted only if it still points at the commit that was
+# checked, and then it gets a comment saying what was done. A host or git error closes
+# nothing and never fails the run.
+nr_close_superseded() {
+  local wt=$1 name=$2 number=$3 listing old pr head want ref sha base files f note done_branch
+  [ "${OS_SKIP_PUSH:-}" != "1" ] || return 0
+  listing=$(mktemp)
+  old=$(mktemp)
+  if ! nr_host open-prs "$name" > "$listing" 2>/dev/null; then
+    rm -f "$listing" "$old"
+    return 0
+  fi
+  jq -r --arg me "$number" --arg today "$NR_DATE" '
+    .prs[]? | select((.number | tostring) != $me)
+    | select(.same_repo == true)
+    | select((.head_sha // "") | test("^[0-9a-f]{40}([0-9a-f]{24})?$"))
+    | select((.head // "") | test("^review/[0-9]{4}-[0-9]{2}-[0-9]{2}$"))
+    | (.head | ltrimstr("review/")) as $d
+    | select($d < $today)
+    | select(((.body // "") | gsub("\\r"; "") | sub("\\n+$"; "")) == ("Nightly review " + $d + "."))
+    | [(.number | tostring), .head, .head_sha] | @tsv' "$listing" > "$old" 2>/dev/null || : > "$old"
+  rm -f "$listing"
+  while IFS="$(printf '\t')" read -r pr head want || [ -n "${pr:-}" ]; do
+    [ -n "${pr:-}" ] && [ -n "${head:-}" ] && [ -n "${want:-}" ] || continue
+    ref="refs/nr-superseded/${head#review/}"
+    if ! nr_git_net "$wt" fetch -q origin "+refs/heads/${head}:${ref}" >/dev/null 2>&1; then
+      continue
+    fi
+    sha=$(git -C "$wt" rev-parse -q --verify "${ref}^{commit}" 2>/dev/null || true)
+    base=""
+    files=""
+    if [ -n "$sha" ]; then
+      base=$(git -C "$wt" merge-base "$ref" HEAD 2>/dev/null || true)
+    fi
+    if [ -n "$base" ]; then
+      files=$(git -C "$wt" diff --no-renames --name-only "$base" "$ref" 2>/dev/null || true)
+    fi
+    git -C "$wt" update-ref -d "$ref" 2>/dev/null || true
+    # The branch moved since the host listed it, or nothing to compare: a person decides.
+    [ "$sha" = "$want" ] || continue
+    [ -n "$files" ] || continue
+    f=$(printf '%s\n' "$files" | grep -Ev '^reports/[0-9]{4}-[0-9]{2}-[0-9]{2}-to-decide(-company)?\.md$' || true)
+    [ -z "$f" ] || continue
+    nr_host close-pr "$name" "$pr" >/dev/null 2>&1 || continue
+    # Delete the branch only if it still points at the commit that was checked.
+    done_branch="Its branch was kept: it changed after the check."
+    if nr_git_net "$wt" push -q origin --force-with-lease="refs/heads/${head}:${sha}" \
+      ":refs/heads/${head}" >/dev/null 2>&1; then
+      done_branch="Its branch was deleted."
+    fi
+    note=$(mktemp)
+    printf 'Superseded by #%s. It held only the daily to-decide pages, which the nightly review makes again every night, so it was closed. %s\n' \
+      "$number" "$done_branch" > "$note"
+    nr_host pr-comment "$name" "$pr" --body-file "$note" >/dev/null 2>&1 || true
+    rm -f "$note"
+    printf 'closed %s %s (superseded by %s)\n' "$name" "$pr" "$number"
+  done < "$old"
+  rm -f "$old"
+  return 0
 }
 
 nr_publish() {
@@ -871,8 +939,14 @@ nr_publish() {
     return 1
   fi
   nr_push_branch "$wt" "$branch" || return 1
-  nr_open_and_merge "$name" "$branch" || return 1
-  return 0
+  local rc=0
+  NR_PR_NUMBER=""
+  nr_open_and_merge "$name" "$branch" || rc=1
+  # Tonight's pull request is open (even when auto-merge failed): the older report ones go.
+  if [ -n "$NR_PR_NUMBER" ]; then
+    nr_close_superseded "$wt" "$name" "$NR_PR_NUMBER"
+  fi
+  return "$rc"
 }
 
 nr_worktree_open() {

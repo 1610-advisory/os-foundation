@@ -621,8 +621,10 @@ class GithubSecondRunTests(unittest.TestCase):
             {
                 "prs": [
                     {"number": 4, "head": "sync/ada", "base": "main", "auto_merge": True,
-                     "body": "Ada: keep this.\r\n<!-- sync:files -->"},
-                    {"number": 5, "head": "rules/ada/x", "base": None, "auto_merge": False, "body": ""},
+                     "body": "Ada: keep this.\r\n<!-- sync:files -->", "head_sha": "abc123", "same_repo": True},
+                    # A fork's pull request: the head is in another repo.
+                    {"number": 5, "head": "rules/ada/x", "base": None, "auto_merge": False, "body": "",
+                     "head_sha": None, "same_repo": False},
                 ]
             },
         )

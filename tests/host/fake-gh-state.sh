@@ -180,7 +180,7 @@ case "$method $path" in
     ;;
   "GET /repos/acme/acme-os/pulls?state=open&per_page=100&page=1")
     # B40 b: open-prs gives each body. A web edit has CR LF; no body is null.
-    printf '%s\n' '[{"number":4,"head":{"ref":"sync/ada"},"base":{"ref":"main"},"auto_merge":{"merge_method":"merge"},"body":"Ada: keep this.\r\n<!-- sync:files -->"},{"number":5,"head":{"ref":"rules/ada/x"},"body":null}]'
+    printf '%s\n' '[{"number":4,"head":{"ref":"sync/ada","sha":"abc123","repo":{"full_name":"acme/acme-os"}},"base":{"ref":"main","repo":{"full_name":"acme/acme-os"}},"auto_merge":{"merge_method":"merge"},"body":"Ada: keep this.\r\n<!-- sync:files -->"},{"number":5,"head":{"ref":"rules/ada/x","repo":{"full_name":"mallory/acme-os"}},"body":null}]'
     ;;
   "GET /repos/acme/acme-os/pulls?state=open&head="*)
     printf '%s\n' '[{"number":4,"head":{"ref":"sync/ada"}}]'
