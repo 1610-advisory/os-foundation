@@ -722,6 +722,7 @@
 83b431e437abffe957436490593a6ff67136d001 .github/scripts/tools/host/github.sh
 83b431e437abffe957436490593a6ff67136d001 skills/_host/github.sh
 83e2cca62d81d713ff97c3e23293d8673af46c8e skills/add-teammate/CLI.md
+83e5087e249f2f9e352b8f46fdb9beeb2eec0f6c skills/sync/lib.sh
 84107a862a940e69e19e335e844c27e8385a7c5f skills/sync/push.sh
 84688ab7ff3fd66587afe1ccf31ce0ba6a2097c4 skills/upgrade/SKILL.md
 84ca4906e14420ec871d59c45b38b2250672ab80 skills/add-teammate/CLI.md

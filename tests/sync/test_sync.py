@@ -3381,7 +3381,27 @@ class EngineLockTests(unittest.TestCase):
         (self.company / "shop.md").write_text("a shop note\n")
         result = self.sync("push", env=env)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual([p.name for p in state.iterdir() if p.name.startswith("lock.dead")], [])
+        self.assertEqual([p.name for p in state.iterdir() if p.name.startswith("lock.")], [])
+
+    def test_only_one_of_many_starters_clears_a_stale_lock(self):
+        # Many syncs see the same stale lock at once: exactly one gets it, and no folder is left.
+        state = self.tmp / "race-state"
+        state.mkdir()
+        dead = subprocess.Popen(["true"])
+        dead.wait()
+        (state / "lock").mkdir()
+        (state / "lock" / "pid").write_text(f"{dead.pid}\n")
+        lib = ROOT / "template" / "skills" / "sync" / "lib.sh"
+        script = (
+            'source "$1"; dir="$2/lock"; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do '
+            '( bash -c \'source "$1"; if sync_lock_clear "$2" "$3"; then echo WON; fi\' _ "$1" "$dir" "$3" ) & '
+            'done; wait'
+        )
+        result = subprocess.run(["bash", "-c", script, "_", str(lib), str(state), str(dead.pid)],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.stdout.split().count("WON"), 1, result.stdout + result.stderr)
+        self.assertFalse((state / "lock.clear").exists())
+        self.assertTrue((state / "lock" / "pid").read_text().strip().isdigit())
 
     def test_push_refuses_an_engine_that_asks_for_tools(self):
         self.seed_origin()

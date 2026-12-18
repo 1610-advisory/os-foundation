@@ -337,6 +337,29 @@ sync_lock_take() {
   return 0
 }
 
+# Clear a stale lock and take it. Exit 0: this process has the lock. Exit 1: another process
+# has it or is clearing it (never a double run). <seen> is the pid read before: a dead pid, or
+# empty (an owner that died before it wrote its pid). Only one process clears at a time: it
+# holds <dir>.clear (mkdir is atomic), reads the pid again under it, and removes the lock only
+# if it is still the same stale one. A <dir>.clear older than a minute is left from a crash.
+sync_lock_clear() {
+  local dir=$1 seen=$2 now
+  if [ -n "$(find "$dir.clear" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
+    rm -rf "$dir.clear"
+  fi
+  mkdir "$dir.clear" 2>/dev/null || return 1
+  now=$(cat "$dir/pid" 2>/dev/null || true)
+  if [ "$now" = "$seen" ] && { [ -z "$now" ] || ! kill -0 "$now" 2>/dev/null; }; then
+    rm -rf "$dir"
+  fi
+  if sync_lock_take "$dir"; then
+    rmdir "$dir.clear" 2>/dev/null || true
+    return 0
+  fi
+  rmdir "$dir.clear" 2>/dev/null || true
+  return 1
+}
+
 sync_lock() {
   local dir pid
   dir="$SYNC_STATE/lock"
@@ -347,26 +370,11 @@ sync_lock() {
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
     sync_die 1 "another sync is running"
   fi
-  # A stale lock. Move it aside first: mv is atomic, so when two syncs start together (a pull
-  # and a push after a wake) only one clears it. If the lock it moved is not the stale one
-  # (another sync took a new lock meanwhile), put it back and stop.
-  if mv "$dir" "$dir.dead.$$" 2>/dev/null; then
-    if [ "$(cat "$dir.dead.$$/pid" 2>/dev/null || true)" = "$pid" ]; then
-      rm -rf "$dir.dead.$$"
-    else
-      [ -e "$dir" ] || mv "$dir.dead.$$" "$dir" 2>/dev/null || true
-      sync_die 1 "another sync is running"
-    fi
-  fi
-  if ! sync_lock_take "$dir"; then
+  if ! sync_lock_clear "$dir" "$pid"; then
     sync_die 1 "another sync is running"
   fi
 }
 
-# The nightly push waits for a pull that runs now, at most OS_SYNC_LOCK_WAIT seconds
-# (default 600). When a computer wakes after the push time, the missed pull and the missed
-# push start together. Without the wait, the push stopped and the next one was a day later.
-# If it still cannot start, sync.log says so: a job's own output goes nowhere.
 sync_lock_wait() {
   local dir pid waited=0 limit=${OS_SYNC_LOCK_WAIT:-600}
   case "$limit" in
@@ -376,16 +384,16 @@ sync_lock_wait() {
   dir="$SYNC_STATE/lock"
   while ! sync_lock_take "$dir"; do
     pid=$(cat "$dir/pid" 2>/dev/null || true)
-    # A lock with no live owner: sync_lock clears it. No pid yet: its owner is starting.
+    # A lock with no live owner: clear it. A process that loses that race waits on.
+    # No pid yet: its owner is starting.
     if [ -n "$pid" ] && ! kill -0 "$pid" 2>/dev/null; then
-      sync_lock
+      if sync_lock_clear "$dir" "$pid"; then
+        return 0
+      fi
+    elif [ "$waited" -ge "$limit" ] && [ -z "$pid" ] && sync_lock_clear "$dir" ""; then
       return 0
     fi
     if [ "$waited" -ge "$limit" ]; then
-      if [ -z "$pid" ]; then
-        sync_lock
-        return 0
-      fi
       sync_log "push fail another sync is running: waited ${waited}s"
       sync_die 1 "another sync is running"
     fi
