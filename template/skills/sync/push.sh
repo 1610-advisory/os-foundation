@@ -323,16 +323,23 @@ sync_engine_one() {
   local owner=${5:-}
   local cmd prompt out err pid elapsed limit rc line n holds
   cmd=$(sync_engine_cmd)
-  [ -n "$cmd" ] || return 3
+  if [ -z "$cmd" ]; then
+    sync_engine_why "no engine is set (sync_engine in company-profile.md)"
+    return 3
+  fi
   # B70: the engine's program (claude) not on PATH is its own error, not a failed check.
   # shellcheck disable=SC2086
   set -- $cmd
   command -v "$1" >/dev/null 2>&1 || return 127
-  # The engine gets no tools (skills/_host/engine.sh). A command that asks for one is refused.
-  os_engine_argv "$cmd" || return 2
   prompt=$(sync_mktemp)
   out=$(sync_mktemp)
   err=$(sync_mktemp)
+  # The engine gets no tools (skills/_host/engine.sh). A command that asks for one is refused.
+  if ! os_engine_argv "$cmd" 2>"$err"; then
+    line=$(sync_error_line "$err")
+    sync_engine_why "the engine command is refused${line:+: $line}"
+    return 2
+  fi
   {
     cat "$SYNC_DIR/push-check.md"
     if holds=$(sync_push_holds_file); then
@@ -351,7 +358,10 @@ sync_engine_one() {
     cat "$diff"
   } > "$prompt"
   limit=${OS_ENGINE_TIMEOUT:-120}
-  os_engine_spawn "$prompt" "$out" "$err" || return 2
+  if ! os_engine_spawn "$prompt" "$out" "$err"; then
+    sync_engine_why "the engine could not start"
+    return 2
+  fi
   pid=$!
   elapsed=0
   while kill -0 "$pid" 2>/dev/null; do
@@ -360,6 +370,7 @@ sync_engine_one() {
       wait "$pid" 2>/dev/null || true
       rm -rf "$OS_ENGINE_DIR"
       [ "${SYNC_OFFLINE:-0}" != "1" ] || return 6
+      sync_engine_why "no answer in ${limit} seconds (OS_ENGINE_TIMEOUT)"
       return 124
     fi
     sleep 1
@@ -375,19 +386,55 @@ sync_engine_one() {
     if grep -qiE 'could not resolve|getaddrinfo|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|ENETUNREACH|network is unreachable|connection (error|refused|timed out)|failed to connect|unable to connect|offline' "$err"; then
       return 6
     fi
+    # #66: say what the engine said. claude -p prints its own errors (not signed in, a
+    # usage limit) on stdout or stderr. One line, tokens masked.
+    line=$(sync_error_line "$err")
+    if [ -z "$line" ]; then
+      # claude -p prints a sign-in or limit error on stdout. Stdout may also be the model's
+      # text, which can quote the notes: it is never shown. Only a fixed label for the
+      # first line, when it starts as one of claude's own errors.
+      line=$(sync_engine_stdout_label "$out")
+    fi
+    sync_engine_why "the engine stopped with exit ${rc}${line:+: $line}"
     return "$rc"
   fi
   n=$(awk 'NF { c++ } END { print c + 0 }' "$out")
-  [ "$n" = "1" ] || return 2
+  if [ "$n" != "1" ]; then
+    # The answer itself is not shown: it may quote the notes.
+    sync_engine_why "the answer was not one JSON line (it had ${n} lines)"
+    return 2
+  fi
   line=$(awk 'NF { print; exit }' "$out")
-  printf '%s' "$line" | jq -e '
+  if ! printf '%s' "$line" | jq -e '
     type == "object" and
     (.decision | type == "string") and
     (.decision == "commit" or .decision == "hold") and
     (.reason | type == "string") and
     (.message | type == "string")
-  ' >/dev/null || return 2
+  ' >/dev/null 2>&1; then
+    sync_engine_why "the answer was not the JSON the check asks for (decision, reason, message)"
+    return 2
+  fi
   printf '%s\n' "$line"
+}
+
+# A fixed label for claude's own error on stdout (#66), never the line itself.
+sync_engine_stdout_label() {
+  local first
+  first=$(sed -n '/[^[:space:]]/{p;q;}' "$1" | tr -d '\r' | tr '[:upper:]' '[:lower:]' | cut -c 1-120)
+  case "$first" in
+    "not logged in"*|"please run /login"*|"invalid api key"*) printf '%s' "claude is not signed in (run claude once and sign in)" ;;
+    "claude ai usage limit"*|"usage limit"*|"rate limit"*|"api error: 429"*) printf '%s' "a usage or rate limit was reached" ;;
+    "credit balance"*) printf '%s' "the credit balance is too low" ;;
+    "api error: 529"*|"overloaded"*) printf '%s' "the model service is overloaded" ;;
+  esac
+}
+
+# Why the engine check failed, one line (#66). sync_engine_one runs in $(...), so the line
+# goes to the file $SYNC_ENGINE_WHY names.
+sync_engine_why() {
+  [ -n "${SYNC_ENGINE_WHY:-}" ] || return 0
+  printf '%s\n' "$1" > "$SYNC_ENGINE_WHY"
 }
 
 sync_scan_files() {
@@ -473,12 +520,23 @@ sync_open_pr() {
       return 0
     fi
     if [ "$rc" -ne 2 ]; then
+      sync_open_pr_why "$rc" "$err"
       return "$rc"
     fi
     tries=$((tries - 1))
     sleep 1
   done
+  sync_open_pr_why 2 "$err"
   return 2
+}
+
+# Why open-pr failed, one line, tokens masked (#66). sync_open_pr runs in $(...), so the line
+# goes to the file $SYNC_OPEN_PR_WHY names, for the caller's message and sync.log.
+sync_open_pr_why() {
+  local rc=$1 err=$2 why
+  [ -n "${SYNC_OPEN_PR_WHY:-}" ] || return 0
+  why=$(sync_error_line "$err")
+  printf '%s\n' "the host said: ${why:-nothing} (exit ${rc})" > "$SYNC_OPEN_PR_WHY"
 }
 
 # Push owns only the lines between these markers in a sync pull request's body (B40 b).
@@ -661,7 +719,7 @@ sync_range_fail() {
 # request per computer, merged with a merge commit. Never forced.
 sync_push_commits() {
   local repo=$1 id=$2 kind=$3
-  local me seat branch name_on_host number pr_body block rc opened url
+  local me seat branch name_on_host number pr_body block rc opened url why
   if [ -z "$(git -C "$repo" rev-list -n 1 origin/main..HEAD 2>/dev/null)" ]; then
     return 0
   fi
@@ -709,10 +767,12 @@ sync_push_commits() {
     pr_body=""
     sync_log "push body ${id} could not read the open pull request: its body stays"
   fi
+  SYNC_OPEN_PR_WHY=$(sync_mktemp)
   opened=$(sync_open_pr "$name_on_host" "$branch" "sync: ${me} (${seat})" "$pr_body" || true)
   number=$(printf '%s' "$opened" | jq -r '.number // empty' 2>/dev/null || true)
   if [ -z "$number" ]; then
-    sync_apply_fail "$id" "could not open a pull request"
+    why=$(cat "$SYNC_OPEN_PR_WHY" 2>/dev/null || true)
+    sync_apply_fail "$id" "could not open a pull request${why:+: $why}"
     return 1
   fi
   # B76: the person (and a job's log) sees where the change waits. Once per pull request.
@@ -806,7 +866,7 @@ sync_push_one() {
   local repo=$1
   local id=$2
   local kind
-  local changed hits path rule reason added commit_files messages diff eng decision msg area_name owner_line
+  local changed hits path rule reason added commit_files messages diff eng decision msg area_name owner_line why failed
   local scan_rc v0open="" missing
   case "$id" in
     root) kind=root ;;
@@ -956,6 +1016,7 @@ sync_push_one() {
       area:*) area_name=${id#area:} ;;
       workspace) owner_line=$(sync_owner_line) ;;
     esac
+    SYNC_ENGINE_WHY=$(sync_mktemp)
     eng=$(sync_engine_one "$kind" "$path" "$diff" "$area_name" "$owner_line")
     rc=$?
     set -e
@@ -979,14 +1040,19 @@ sync_push_one() {
       return 1
     fi
     if [ "$rc" -ne 0 ]; then
+      # One failed call stops the check for the whole repo: every changed file waits, none
+      # was judged. Say so, and why (#66). The next push checks them all again.
+      why=$(cat "$SYNC_ENGINE_WHY" 2>/dev/null || true)
+      [ -n "$why" ] || why="exit ${rc}"
+      failed=$path
       : > "$added"
       while IFS= read -r path; do
         [ -n "$path" ] || continue
-        sync_hold_line "$id" "$path" "engine check failed" >> "$added"
+        sync_hold_line "$id" "$path" "engine check failed (not judged; it failed on ${failed}: ${why})" >> "$added"
       done < "$changed"
       sync_held_replace "$id" "$added"
-      sync_held_error "engine check failed"
-      sync_log "push fail ${id} engine check failed"
+      sync_held_error "engine check failed on ${failed}: ${why}. No file was judged; the next push checks them again"
+      sync_log "push fail ${id} engine check failed on ${failed}: ${why}"
       return 1
     fi
     decision=$(printf '%s' "$eng" | jq -r '.decision')
@@ -1145,7 +1211,7 @@ sync_automation_range() {
 # Called from '||', so set -e does not stop this function. Check every step.
 sync_automation_push_repo() {
   local repo=$1 id=$2 automation=$3 token=$4
-  local ref rc name number out url
+  local ref rc name number out url why
   ref="refs/heads/sync/${automation}"
   if ! git -C "$repo" show-ref --verify --quiet "$ref"; then
     return 0
@@ -1180,12 +1246,14 @@ sync_automation_push_repo() {
     sync_automation_fail "$id" "pull request"
     return 1
   }
+  SYNC_OPEN_PR_WHY=$(sync_mktemp)
   set +e
   out=$(sync_automation_host "$token" sync_open_pr "$name" "sync/${automation}" "sync: ${automation}")
   rc=$?
   set -e
   if [ "$rc" -ne 0 ]; then
-    sync_automation_fail "$id" "pull request"
+    why=$(cat "$SYNC_OPEN_PR_WHY" 2>/dev/null || true)
+    sync_automation_fail "$id" "pull request${why:+ ($why)}"
     return 1
   fi
   number=$(printf '%s' "$out" | jq -r '.number // empty')
@@ -1455,7 +1523,7 @@ sync_propose_repo() {
   local topic=$2
   local me=$3
   local list=$4
-  local rel userpath tmp name number rc author aname email msgfile dest prbody
+  local rel userpath tmp name number rc author aname email msgfile dest prbody why
   name=$(sync_remote_name "$repo") || name=$repo
   tmp=$(mktemp -d)
   chmod 700 "$tmp"
@@ -1520,9 +1588,11 @@ sync_propose_repo() {
     done < "$list"
     printf '\n%s\n' "This pull request does not merge by itself. An owner reads it, comments /approve, then merges it."
   } > "$prbody"
+  SYNC_OPEN_PR_WHY=$(sync_mktemp)
   number=$(sync_open_pr "$name" "rules/${me}/${topic}" "rules: ${topic}" "$prbody" | jq -r '.number // empty')
   if [ -z "$number" ]; then
-    sync_propose_fail "$name" "open-pr" 2
+    why=$(cat "$SYNC_OPEN_PR_WHY" 2>/dev/null || true)
+    sync_propose_fail "$name" "open-pr${why:+ (${why})}. The branch rules/${me}/${topic} is on the host: open its pull request by hand, or run propose again" 2
     return 2
   fi
   printf '%s %s\n' "$name" "$number" >> "$SYNC_STATE/propose-opened"

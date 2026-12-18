@@ -2731,6 +2731,80 @@ class SyncFixTests(unittest.TestCase):
         heads = run(["git", "ls-remote", "--heads", str(self.tmp / "origin.git")], env=self.env)
         self.assertNotIn("sync/mia", heads.stdout)
 
+    def engine_fails(self, body, extra_env=None):
+        engine = self.tmp / "engine.sh"
+        engine.write_text("#!/bin/bash\ncat > /dev/null\n" + body)
+        engine.chmod(0o755)
+        (self.company / "note.md").write_text("a note\n")
+        (self.company / "plan.md").write_text("a plan\n")
+        env = self.env.copy()
+        env["OS_SYNC_ENGINE"] = str(engine)
+        env.update(extra_env or {})
+        result = self.sync("push", env=env)
+        self.assertNotEqual(result.returncode, 0)
+        log = (self.home / ".config" / "acme-os" / "state" / "sync.log").read_text()
+        status = self.sync("status", env=env).stdout
+        return log, status
+
+    def test_engine_failure_says_why_and_that_nothing_was_judged(self):
+        # #66: one failed call held every file as "engine check failed", with no reason.
+        self.seed_origin()
+        log, status = self.engine_fails(
+            "echo 'Not logged in. Please run /login (token=ghp_ABCDEFGHIJKLMNOPQRST)' >&2\nexit 1\n")
+        why = "the engine stopped with exit 1: Not logged in. Please run /login (token=[redacted]"
+        self.assertIn("engine check failed on ", log)
+        self.assertIn(why, log)
+        self.assertIn(why, status)
+        self.assertIn("No file was judged; the next push checks them again", status)
+        for name in ("note.md", "plan.md"):
+            self.assertRegex(status, name + r": engine check failed \(not judged; it failed on \S+: " + re.escape(why))
+        self.assertNotIn("ghp_ABCDEFGHIJKLMNOPQRST", log + status)
+
+    def test_engine_error_masks_keys_and_never_shows_model_text(self):
+        self.seed_origin()
+        log, status = self.engine_fails(
+            "echo 'Invalid API key: sk-ant-api03-FAKEFAKEFAKEFAKE (see https://u:pw@example.test)' >&2\nexit 1\n")
+        self.assertIn("the engine stopped with exit 1: Invalid API key: [redacted]", log)
+        self.assertNotIn("sk-ant-api03-FAKEFAKEFAKEFAKE", log + status)
+        self.assertNotIn("u:pw@", log + status)
+        # Model text on stdout (it may quote the notes) is never shown.
+        for prose in ("Looking at the payroll note for Riverbend Health",
+                      "Here is the log in customer-notes: Riverbend owes",
+                      "Authentication notes for Acme: payroll is 5 people"):
+            log, status = self.engine_fails(f"echo '{prose}'\nexit 1\n")
+            self.assertIn("the engine stopped with exit 1. No file was judged", status)
+            self.assertNotIn("Riverbend", log + status)
+            self.assertNotIn("payroll", log + status)
+        # claude's own sign-in error on stdout gives a fixed label.
+        log, status = self.engine_fails("echo 'Not logged in · Please run /login'\nexit 1\n")
+        self.assertIn("the engine stopped with exit 1: claude is not signed in (run claude once and sign in)", log)
+        self.assertNotIn("Please run /login", log)
+
+    def test_refused_engine_command_says_what_engine_sh_said(self):
+        self.seed_origin()
+        (self.company / "note.md").write_text("a note\n")
+        env = self.env.copy()
+        env["OS_SYNC_ENGINE"] = "env claude -p --model haiku"
+        result = self.sync("push", env=env)
+        self.assertNotEqual(result.returncode, 0)
+        log = (self.home / ".config" / "acme-os" / "state" / "sync.log").read_text()
+        self.assertIn("the engine command is refused: engine: ", log)
+        self.assertIn("the check engine gets no tools, settings or folders", log)
+
+    def test_engine_bad_answer_says_so_without_quoting_it(self):
+        self.seed_origin()
+        log, status = self.engine_fails("printf '%s\\n' 'Here is my answer: a plan' '{}'\n")
+        self.assertIn("the answer was not one JSON line (it had 2 lines)", log)
+        self.assertNotIn("Here is my answer", log + status)
+        log, status = self.engine_fails("printf '%s\\n' '{\"decision\":\"maybe\"}'\n")
+        self.assertIn("the answer was not the JSON the check asks for (decision, reason, message)", log)
+
+    def test_engine_timeout_says_so(self):
+        self.seed_origin()
+        log, status = self.engine_fails("sleep 5\n", {"OS_ENGINE_TIMEOUT": "1"})
+        self.assertIn("no answer in 1 seconds (OS_ENGINE_TIMEOUT)", log)
+        self.assertIn("no answer in 1 seconds", status)
+
     def test_commit_hook_failure_does_not_push(self):
         self.seed_origin()
         hooks = self.company / ".git" / "hooks"
@@ -3348,7 +3422,7 @@ class EngineLockTests(unittest.TestCase):
         text = (ROOT / "template" / "skills" / "sync" / "push.sh").read_text()
         start = text.index("sync_engine_one()")
         body = text[start:text.index("\n}\n", start)]
-        self.assertIn('os_engine_argv "$cmd" || return 2', body)
+        self.assertRegex(body, re.compile(r'if ! os_engine_argv "\$cmd" 2>"\$err"; then\n(.*\n){1,3}?\s*return 2\n', re.M))
         self.assertIn("os_engine_spawn ", body)
         self.assertNotRegex(body, re.compile(r'(^\s*|[;&|]\s*)\$cmd\b', re.M), "a bare engine call in sync_engine_one")
         self.assertNotIn("eval", body)
@@ -3745,7 +3819,7 @@ class ProposeTests(unittest.TestCase):
             "  open-pr)\n"
             "    n=$(wc -l < \"$COUNT\" | tr -d ' ')\n"
             "    printf 'x\\n' >> \"$COUNT\"\n"
-            "    if [ \"$n\" != \"0\" ]; then exit 3; fi\n"
+            "    if [ \"$n\" != \"0\" ]; then echo 'HTTP 403: Resource not accessible (ghp_ABCDEFGHIJKLMNOPQRST)' >&2; exit 3; fi\n"
             "    printf '%s\\n' '{\"number\":1,\"url\":\"http://example.test/1\"}'\n"
             "    ;;\n"
             "  auto-merge) printf '%s\\n' '{\"ok\":true}' ;;\n"
@@ -3771,6 +3845,10 @@ class ProposeTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertIn("propose fail area: open-pr", result.stderr)
         self.assertIn("opened: company 1", result.stderr)
+        # #66: the host's reason, masked, and where the branch is.
+        self.assertIn("the host said: HTTP 403: Resource not accessible ([redacted]) (exit 3)", result.stderr)
+        self.assertNotIn("ghp_ABCDEFGHIJKLMNOPQRST", result.stderr)
+        self.assertIn("The branch rules/", result.stderr)
 
     def test_copy_failure_names_the_step(self):
         bindir = self.tmp / "bin"
