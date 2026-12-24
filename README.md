@@ -109,7 +109,7 @@ Solved something or built a useful skill? Say "suggest this." The agent removes 
 
 ## Want it built for you?
 
-If nobody on your team will own this day to day, [1610 Advisory](https://1610advisory.com) installs it, connects your systems, and runs it until someone on your team can.
+If nobody on your team will own this day to day, [1610 Advisory](https://1610.ai) installs it, connects your systems, and runs it until someone on your team can.
 
 ## License
 
