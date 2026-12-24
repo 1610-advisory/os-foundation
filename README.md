@@ -12,7 +12,7 @@ Copy the prompt below. Open a task or agent session in your file-capable AI app,
 Set up my company OS. Read https://1610.sh/os and follow it. Ask me one question at a time.
 ```
 
-The agent asks one question at a time, saves your answers in `~/{{COMPANY_SLUG}}-os/`, and helps with one real task. You leave with files the next session can read and instructions for how to work with them. Setup time depends on folder access and any connections you choose.
+The agent asks one question at a time, saves your answers in a folder named for your company (for example `~/acme-os/`), and helps with one real task. You leave with files the next session can read and instructions for how to work with them. Setup time depends on folder access and any connections you choose.
 
 Already have a Notion workspace, Drive folder, meeting recorder, or brand guide? Your folder is the company's memory, and each tool is a worker you can replace. For each source, you choose: the folder keeps a pointer to it, or a full copy in `library/`, a private repo only the owner and admins have. Your team reads the summaries the agent writes from it. Records (customers, jobs, accounting lines) never become notes and never go in this folder. They live in a tool's SQLite file or a dataset, with its own lock, listed in the area's `datasets.md`. People read them through that tool or the system's own connector, which checks access. Nothing is copied unless you say yes to that source. Setup records where each thing is edited and how to access it.
 
