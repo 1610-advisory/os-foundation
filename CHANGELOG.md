@@ -4,6 +4,10 @@ Plain-word release notes for os-foundation. Newest first. Versions follow semver
 
 ## v1.0.8 — unreleased
 
+**Skill creator review pages**
+- **A failed save no longer says "Saved".** When the review viewer could not write `feedback.json`, it still showed "Saved" and "Your feedback has been saved". Now it downloads `feedback.json` and says so.
+- **+ Add Query types into the new row.** The cursor went to the last "should NOT trigger" query, so the words were joined onto it.
+
 **Sync**
 - **A failed push check says why.** When one call to the check engine failed, push held every changed file in that repo as `engine check failed`, with no reason, so a person saw dozens of plain notes held as if each one were risky. Now the hold says `engine check failed (not judged; it failed on <file>: <why>)`, and the last error and `sync.log` say `engine check failed on <file>: <why>. No file was judged; the next push checks them again`. `<why>` is the engine's own first error line (for example not signed in, or a usage limit; tokens masked), a timeout, or an answer that was not the one JSON line the check needs (the answer is not shown). The next push checks the files again.
 - **A failed `open-pr` says what the host said.** `propose fail <repo>: open-pr` and push's `could not open a pull request` now add `the host said: <its first error line> (exit <n>)`, tokens masked, and propose names the branch that is already on the host.

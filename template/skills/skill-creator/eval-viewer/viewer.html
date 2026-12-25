@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Eval Review</title>
   <!-- os-foundation change 2026-10-07: remote fonts/SheetJS removed; use local spreadsheet downloads. -->
+  <!-- os-foundation change 2026-12-25: an error answer from /api/feedback counts as not saved. -->
   <style>
     :root {
       --bg: #faf9f5;
@@ -631,7 +632,7 @@
   <div class="done-overlay" id="done-overlay">
     <div class="done-card">
       <h2>Review Complete</h2>
-      <p>Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.</p>
+      <p id="done-message"></p>
       <div class="btn-row">
         <button onclick="closeDoneDialog()">OK</button>
       </div>
@@ -1015,10 +1016,11 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reviews, status: "in_progress" }),
-      }).then(() => {
+      }).then((res) => {
+        if (!res.ok) throw new Error(res.status);
         document.getElementById("feedback-status").textContent = "Saved";
       }).catch(() => {
-        // Static mode or server unavailable — no-op on auto-save,
+        // Static mode, server unavailable or write failed — no-op on auto-save,
         // feedback will be downloaded on final submit
         document.getElementById("feedback-status").textContent = "Will download on submit";
       });
@@ -1047,10 +1049,11 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: payload,
-      }).then(() => {
-        document.getElementById("done-overlay").classList.add("visible");
+      }).then((res) => {
+        if (!res.ok) throw new Error(res.status);
+        showDone("Your feedback has been saved. Go back to your Claude Code session and tell Claude you're done reviewing.");
       }).catch(() => {
-        // Server not available (static mode) — download as file
+        // Not saved by a server (static mode or write failed) — download as file
         const blob = new Blob([payload], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -1058,8 +1061,13 @@
         a.download = "feedback.json";
         a.click();
         URL.revokeObjectURL(url);
-        document.getElementById("done-overlay").classList.add("visible");
+        showDone("Your feedback was downloaded as feedback.json. Go back to your Claude Code session, tell Claude you're done reviewing and where that file is.");
       });
+    }
+
+    function showDone(message) {
+      document.getElementById("done-message").textContent = message;
+      document.getElementById("done-overlay").classList.add("visible");
     }
 
     function closeDoneDialog() {

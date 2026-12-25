@@ -6,8 +6,8 @@
   "imported_on": "2026-10-07",
   "changes": {
     "SKILL.md": "Add prominent Foundation integration notice and prerequisite guide link; preserve upstream workflow and metadata.",
-    "assets/eval_review.html": "Remove remote font requests for offline/private review.",
-    "eval-viewer/viewer.html": "Remove remote fonts and spreadsheet JavaScript; preserve local downloads with an explicit unavailable-preview message.",
+    "assets/eval_review.html": "Remove remote font requests for offline/private review; Add Query puts the cursor in the new row.",
+    "eval-viewer/viewer.html": "Remove remote fonts and spreadsheet JavaScript; preserve local downloads with an explicit unavailable-preview message; treat an error answer from the feedback save as not saved and download the file.",
     "scripts/generate_report.py": "Remove remote font requests from generated reports.",
     "eval-viewer/generate_review.py": "Leave unrelated port owners alone; safely escape embedded output JSON to prevent closing the script element."
   },
@@ -47,7 +47,7 @@
       "path": "assets/eval_review.html",
       "git_blob": "938ff32aed9bffabf723bd5492d720f4736c8e4d",
       "sha256": "ce477dcc74dc1c0d1d3352646a79167b5a63634e936b1019160025065974e452",
-      "installed_sha256": "dfbc7e625ab695e3f7a23b744c4efefad621a564ee3ababf3d551e20c7766aa8"
+      "installed_sha256": "f11f0f286856dceb568c213f6f1dc087b6a977e18a08ae8effb221c4ea602716"
     },
     {
       "path": "eval-viewer/generate_review.py",
@@ -59,7 +59,7 @@
       "path": "eval-viewer/viewer.html",
       "git_blob": "6d8e96348a02e66c3363d2ff3b3ae58ac11e6382",
       "sha256": "a53213426ee1100441d701a3a0d49cda7a842f992d2c36463f4d3cc0258575fa",
-      "installed_sha256": "1a509b3309c58a9e9d11df3d1d5d0936af4995ef46655a00b629e793f990166d"
+      "installed_sha256": "491a002284f3c61a91eaaa19f6e291b9371d487a012c145b3899d8dd3767af61"
     },
     {
       "path": "references/schemas.md",
