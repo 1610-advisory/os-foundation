@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Eval Set Review - __SKILL_NAME_PLACEHOLDER__</title>
   <!-- os-foundation change 2026-10-07: remote fonts removed for offline/private review. -->
+  <!-- os-foundation change 2026-12-25: Add Query puts the cursor in the new row. -->
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Lora', Georgia, serif; background: #faf9f5; padding: 2rem; color: #141413; }
@@ -85,7 +86,7 @@
         const idx = item.origIdx;
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><textarea class="query-input" onchange="updateQuery(${idx}, this.value)">${escapeHtml(item.query)}</textarea></td>
+          <td><textarea class="query-input" data-idx="${idx}" onchange="updateQuery(${idx}, this.value)">${escapeHtml(item.query)}</textarea></td>
           <td>
             <label class="toggle">
               <input type="checkbox" ${item.should_trigger ? 'checked' : ''} onchange="updateTrigger(${idx}, this.checked)">
@@ -113,8 +114,8 @@
     function addRow() {
       evalItems.push({ query: '', should_trigger: true });
       render();
-      const inputs = document.querySelectorAll('.query-input');
-      inputs[inputs.length - 1].focus();
+      // the new row is not the last one shown: render() groups by should_trigger
+      document.querySelector(`.query-input[data-idx="${evalItems.length - 1}"]`).focus();
     }
 
     function updateSummary() {

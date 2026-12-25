@@ -981,6 +981,7 @@ b48e2800cf28411b7d0a9aa41a7b423961f4eaac skills/add-teammate/workspace/skills/RE
 b542dbf1dd1771a0ce60c4211335383d4b3c07b2 skills/reports/report-prompt.md
 b5621b68026e1336e3d2687490585fe588e86d25 skills/add-teammate/CLI.md
 b56b220a6a61f552616e1db761b1264e88df9573 skills/sync/pull.sh
+b621df68b2aad71c822bb7febd650cbc6703dd38 skills/skill-creator/UPSTREAM.json
 b635ab9cad8c8305d41b5316800bf353c3a0b97f skills/nightly-review/run.sh
 b6a90bdc04e9eb096e700d1a10b24fc113407feb .github/scripts/set-status.sh
 b6caec91a073e6ad9307f822da45f644b3dcd8ae skills/add-area/templates/apps/AGENTS.md
@@ -1122,6 +1123,7 @@ d15ad7bcc09ddc630d7133a1bfe4930c0950e715 skills/add-bot/CLI.md
 d186693498a8f79859737ba592cf70adee3720ee skills/sync/push-check.md
 d20bad08f5fbe63c65286eba151194e387d1555a .github/scripts/owner-gate.sh
 d2362198c28d85153565874829b579ca538554c2 skills/sync/sync.sh
+d26facf8ca33e48667bd5b1c4ba508b58845673d skills/skill-creator/assets/eval_review.html
 d2a846b4bf58c3307a9c90ee74f0c89bb2653ae2 skills/ingest/SKILL.md
 d2baab2efd09c2323542153a268a2f6e51419ff8 skills/remove-teammate/CLI.md
 d32602daf90cae58a7121883518b3eefbd02f1a5 skills/nightly-review/lib.sh
@@ -1135,6 +1137,7 @@ d484c357e4657d55403715cae7b018e29d697eb2 skills/privacy/privacy.sh
 d4cfa32b2a2669f7d77eec2241368e8f473c61b7 .github/scripts/tools/host/github.sh
 d4cfa32b2a2669f7d77eec2241368e8f473c61b7 skills/_host/github.sh
 d4fcbaa3debbc570466792d2d4122a8f80a4eea2 skills/upgrade/SKILL.md
+d5846e3328f1722d24501d8051f1e4b1652e2a8d skills/skill-creator/eval-viewer/viewer.html
 d5e1ddc98e82e0452dcfd5f8f900f52d4cd0d609 skills/add-bot/git-guard.sh
 d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh
 d678c94e3a334cd3313f7ee3f173ea44f13125ae skills/sync/CLI.md
