@@ -21,6 +21,7 @@ if [ -f "$(dirname "${BASH_SOURCE[0]}")/../_host/engine.sh" ]; then
 else
   os_engine_argv() { printf '%s\n' "engine: skills/_host/engine.sh is missing: refresh the skills" >&2; return 1; }
   os_engine_spawn() { return 1; }
+  os_engine_error_label() { :; }
 fi
 
 # An area folder that is a second copy of the company repo: one warning line, and the
@@ -153,11 +154,13 @@ nr_lock() {
   pid=$(cat "$dir/pid" 2>/dev/null || true)
   if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
     printf '%s\n' "another nightly run is running" >&2
+    nr_why "another nightly run is running"
     exit 2
   fi
   rm -rf "$dir"
   if ! mkdir "$dir" 2>/dev/null; then
     printf '%s\n' "another nightly run is running" >&2
+    nr_why "another nightly run is running"
     exit 2
   fi
   printf '%s\n' "$$" > "$dir/pid"
@@ -200,6 +203,7 @@ nr_profile() {
   bin="$NR_ROOT/skills/_host/profile.sh"
   if [ ! -f "$bin" ]; then
     printf '%s\n' "host layer is missing" >&2
+    nr_why "skills/_host/profile.sh is missing: refresh the skills"
     exit 2
   fi
   set +e
@@ -459,15 +463,62 @@ nr_rand() {
   od -An -N4 -tx1 /dev/urandom | tr -d ' \n'
 }
 
+# Why the review did not run: one line per cause. Never the model's text: it may quote notes.
+nr_why() {
+  printf '%s\n' "$1" >> "$NR_RUN_TMP/why"
+}
+
+# Why the last engine call failed. nr_engine_json runs in $(...), so the line goes to a file.
+nr_engine_why() {
+  printf '%s\n' "$1" > "$NR_RUN_TMP/engine-why"
+}
+
+# One log line with the reason, and one alarm: review-alarm holds the first failed date and
+# the newest reason. sync.sh status prints it. The next run that works removes it.
 nr_fail_line() {
+  local why since
   if [ "${NR_LOGGED_FAIL:-0}" = "1" ]; then
     return 0
   fi
+  why=$(awk 'NR > 1 { printf "; " } { printf "%s", $0 }' "$NR_RUN_TMP/why")
   mkdir -p "$(dirname "$NR_LOG")"
-  printf '%s The review did not run.\n' "$NR_DATE" >> "$NR_LOG"
+  printf '%s The review did not run. %s\n' "$NR_DATE" "$why" >> "$NR_LOG"
   chmod 600 "$NR_LOG"
+  since=$(head -n 1 "$NR_STATE_DIR/review-alarm" 2>/dev/null || true)
+  printf '%s\n%s\n' "${since:-$NR_DATE}" "$why" > "$NR_STATE_DIR/review-alarm"
+  chmod 600 "$NR_STATE_DIR/review-alarm"
   NR_LOGGED_FAIL=1
   NR_FAILED=1
+}
+
+# run.sh's EXIT trap. A run that did not reach its end (a held lock, a bad profile, a crash, a
+# signal) leaves the log line and the alarm too.
+nr_on_exit() {
+  local rc=$1 slug
+  set +e
+  if [ "${NR_DONE:-0}" != "1" ]; then
+    [ "$rc" -ne 0 ] || rc=1
+    if [ -z "${NR_STATE_DIR:-}" ]; then
+      # Too early for nr_prepare: read the slug from the page itself.
+      slug=$(nr_fm_get "$NR_ROOT/company-profile.md" company_slug 2>/dev/null | head -n 1)
+      case "$slug" in
+        ""|*[!A-Za-z0-9_-]*) ;;
+        *)
+          NR_STATE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/${slug}-os/state"
+          NR_LOG="$NR_STATE_DIR/review.log"
+          ;;
+      esac
+    fi
+    if [ -n "${NR_STATE_DIR:-}" ]; then
+      [ -n "${NR_DATE:-}" ] || NR_DATE=$(nr_today)
+      [ -s "$NR_RUN_TMP/why" ] || nr_why "the run stopped early with exit ${rc}: see the job's log"
+      nr_fail_line
+    fi
+  fi
+  nr_unlock
+  [ -z "${NR_PLAN:-}" ] || rm -rf "$NR_PLAN"
+  nr_tmp_cleanup
+  exit "$rc"
 }
 
 nr_load_engine() {
@@ -475,21 +526,28 @@ nr_load_engine() {
   engine=$(nr_profile sync_engine | head -n 1 || true)
   engine=$(printf '%s' "$engine" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
   if [ -z "$engine" ]; then
+    nr_engine_why "no engine is set (sync_engine in company-profile.md)"
     return 1
   fi
   # Split on spaces (paths must not contain spaces); for claude, every tool is taken away.
-  os_engine_argv "$engine" || return 1
+  if ! os_engine_argv "$engine"; then
+    nr_engine_why "the engine command is refused (sync_engine in company-profile.md)"
+    return 1
+  fi
   NR_ENGINE=("${OS_ENGINE_ARGV[@]}")
   return 0
 }
 
 nr_run_engine() {
-  local stdin_file=$1 out=$2 err=$3 timeout pid i rc
+  local stdin_file=$1 out=$2 err=$3 timeout pid i rc label
   timeout=${OS_ENGINE_TIMEOUT:-120}
   : > "$out"
   : > "$err"
   OS_ENGINE_ARGV=("${NR_ENGINE[@]}")
-  os_engine_spawn "$stdin_file" "$out" "$err" || return 1
+  if ! os_engine_spawn "$stdin_file" "$out" "$err"; then
+    nr_engine_why "the engine could not start"
+    return 1
+  fi
   pid=$!
   i=0
   while kill -0 "$pid" 2>/dev/null; do
@@ -497,6 +555,7 @@ nr_run_engine() {
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
       rm -rf "$OS_ENGINE_DIR"
+      nr_engine_why "no answer in ${timeout} seconds (OS_ENGINE_TIMEOUT)"
       return 1
     fi
     sleep 1
@@ -507,7 +566,11 @@ nr_run_engine() {
   rc=$?
   set -e
   rm -rf "$OS_ENGINE_DIR"
-  [ "$rc" -eq 0 ] || return 1
+  if [ "$rc" -ne 0 ]; then
+    label=$(os_engine_error_label "$out")
+    nr_engine_why "the engine stopped with exit ${rc}${label:+: $label}"
+    return 1
+  fi
   return 0
 }
 
@@ -522,15 +585,18 @@ nr_engine_json() {
   fi
   n=$(grep -c '[^[:space:]]' "$out" || true)
   if [ "$n" != "1" ]; then
+    nr_engine_why "the answer was not one JSON line (it had ${n} lines)"
     rm -f "$out" "$err"
     return 1
   fi
   line=$(grep -v '^[[:space:]]*$' "$out" | head -n 1)
-  if ! printf '%s' "$line" | jq -e 'type == "object"' >/dev/null 2>&1; then
+  if ! printf '%s' "$line" | jq -e -s 'length == 1 and (.[0] | type == "object")' >/dev/null 2>&1; then
+    nr_engine_why "the answer was not one JSON object"
     rm -f "$out" "$err"
     return 1
   fi
   if ! printf '%s' "$line" | jq -e '.ok == true' >/dev/null 2>&1; then
+    nr_engine_why "the answer did not say ok"
     rm -f "$out" "$err"
     return 1
   fi
@@ -977,10 +1043,12 @@ nr_prepare() {
   level=$(nr_profile level | head -n 1 || true)
   if [ "$level" = "solo" ]; then
     printf '%s\n' "skipped: solo"
+    NR_DONE=1
     exit 0
   fi
   if [ "$level" != "team" ] && [ "$level" != "app" ]; then
     printf '%s\n' "level is not team or app" >&2
+    nr_why "level is not team or app (company-profile.md)"
     exit 2
   fi
   slug=$(nr_profile company_slug | head -n 1 || true)
