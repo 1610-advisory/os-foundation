@@ -28,6 +28,7 @@
 #                                 start OS_ENGINE_ARGV in the background, from a new empty
 #                                 folder; stdin from <in>. $! is its process id, and
 #                                 OS_ENGINE_DIR the folder: remove it after the wait.
+#   os_engine_error_label <out>   a fixed label when <out> starts with one of claude's own errors
 
 # The claude flags that take every tool away. They go last.
 #   --tools ""                    no built-in tools (no Read, Write, Bash, web, agents)
@@ -99,6 +100,19 @@ os_engine_argv() {
   done
   OS_ENGINE_ARGV+=("${OS_ENGINE_CLAUDE_FLAGS[@]}")
   return 0
+}
+
+# A fixed label for claude's own error on stdout (#66), never the line itself: stdout may
+# also be the model's text, which can quote the notes.
+os_engine_error_label() {
+  local first
+  first=$(sed -n '/[^[:space:]]/{p;q;}' "$1" | tr -d '\r' | tr '[:upper:]' '[:lower:]' | cut -c 1-120)
+  case "$first" in
+    "not logged in"*|"please run /login"*|"invalid api key"*) printf '%s' "claude is not signed in (run claude once and sign in)" ;;
+    "claude ai usage limit"*|"usage limit"*|"rate limit"*|"api error: 429"*) printf '%s' "a usage or rate limit was reached" ;;
+    "credit balance"*) printf '%s' "the credit balance is too low" ;;
+    "api error: 529"*|"overloaded"*) printf '%s' "the model service is overloaded" ;;
+  esac
 }
 
 os_engine_spawn() {

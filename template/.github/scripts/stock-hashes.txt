@@ -457,6 +457,7 @@
 51e3eed959415a53d05ad57689e5ba9c4dfb420d skills/add-area/templates/apps/AGENTS.md
 5230d34cf328f441cff3245343a488d453203ac8 skills/sync/push-check.md
 52590c17b8ac0affa7d56fe36ba9581e5a52b2f6 skills/add-teammate/join.sh
+525d8a9831bb3503c35ddbb2a752c31efa1d7b32 skills/nightly-review/CLI.md
 52883a17059b879333c8a54c08eaa61acb4b376a skills/nightly-review/run.sh
 528c5ab79a700cbfcc32bee0024ea4ecd3ffcff4 skills/nightly-review/lib.sh
 52f7f55baa82b7aa0404d99b2c43e434cb20b9f1 skills/add-teammate/team-on.sh
@@ -647,6 +648,7 @@
 728c1598330584611315a9945ff1bc5ada955ace .github/scripts/model-review.sh
 729d7cb3de64397304317c21946b3b4f0d6bbb63 skills/lint/CLI.md
 72a04414f1791a6da9946d56037957337f5161b2 skills/_host/github.sh
+72d13a04aa6188295b81ef32598976124efde657 skills/nightly-review/lib.sh
 72e007458a9e1e3a841a75c0886fd60cc069ff9b skills/upgrade/SKILL.md
 7306c714e5cde7f15ffcf22b034860c2dcabc91b skills/nightly-review/review-prompt.md
 7364e76e3a62b2be7a4143cb970281a22c31ccd7 skills/add-teammate/SKILL.md
@@ -664,6 +666,7 @@
 748aa26a140ae555d57b2151d0450910e6a6780b .github/scripts/tools-release
 74b15336925f04f0843631c83e7fe107cd0bd9b2 skills/nightly-review/run.sh
 74cc0b150e2f483e90f4d8c587004c9736e7bcc1 skills/sync/push.sh
+750276b0e50b6e1b1dcb43c3a26c6426c34b9018 skills/nightly-review/SKILL.md
 753c4327724a15b18eec9341eb5198f572020672 skills/sync/jobs/linux-calendar.timer
 754f69d0d0a7605e21dec25033231e32ff2d1799 .github/scripts/run-checks.sh
 7565326fbcf69ba95ecf44c13c8f19b9a8a5c62d skills/upgrade/refresh.sh
@@ -820,6 +823,7 @@
 92e7b9c7d2d8c966596bb01df232d5d87cf6ef3d skills/upgrade/SKILL.md
 92ea7bf5ed6711bfc0c9e23e3a6af830579ef237 skills/sync/reapply.sh
 9333732fed268b1dec176d00ca029921eb63d211 skills/upgrade/v0/README.md
+9335f6d51c00f8e9ddd2166dcf2337360781d7ea skills/sync/push.sh
 934a37f75f1d7c1aae169f4ba8c18fa880805bf7 skills/nightly-review/lib.sh
 93542b073c02b2e61b739e50d125efae7a1986b5 skills/add-teammate/SKILL.md
 9374c972b449772ff1c9509e18f404357823128c skills/add-teammate/join.sh
@@ -1140,12 +1144,14 @@ d4fcbaa3debbc570466792d2d4122a8f80a4eea2 skills/upgrade/SKILL.md
 d5846e3328f1722d24501d8051f1e4b1652e2a8d skills/skill-creator/eval-viewer/viewer.html
 d5e1ddc98e82e0452dcfd5f8f900f52d4cd0d609 skills/add-bot/git-guard.sh
 d609ee6ccf793e6b9cb2fe5a325589e6a93aa13c skills/upgrade/rules-merge.sh
+d6338655ae16d27227656c61e74320b4d6f7da23 skills/_host/engine.sh
 d678c94e3a334cd3313f7ee3f173ea44f13125ae skills/sync/CLI.md
 d684c3b11f3b278c7bc3136154de3d75912880e6 .github/scripts/tools/secret-scan.sh
 d684c3b11f3b278c7bc3136154de3d75912880e6 skills/sync/secret-scan.sh
 d68ed2bd6b454a18386f2ebd2f229e1890a87190 skills/remove-leak/CLI.md
 d6addfdf35e126f24ef908056fd6d8aa88d74fc4 skills/kernel-cli/SKILL.md
 d71872ffaa0b1edbebb24a037b15cd4c25901065 skills/add-teammate/CLI.md
+d7291a8080f36de695dba0008caadfea0fb58205 skills/nightly-review/run.sh
 d75f304442989f215f13c158a09f7e2ddf47edc5 skills/upgrade/CLI.md
 d788c08c1adb3ce89a3791d5cb17fbfec704018d .github/scripts/tools/lint.sh
 d7b581bbfd2ce528aab144db3e8b3bf5ae288ffa skills/sync/secret-scan.sh
@@ -1226,6 +1232,7 @@ e43557ec5c42e6f76d897669ec34f4599aa571ca skills/remove-teammate/remove.sh
 e465b63bbadfcd4f25f088b42c244c46960cbeb2 skills/add-area/templates/_area/AGENTS.md
 e4b56067cd4c7f51a4f779d5669864ddda46f7b3 .github/scripts/tools/add-teammate/lib.sh
 e4b56067cd4c7f51a4f779d5669864ddda46f7b3 skills/add-teammate/lib.sh
+e4d6615edf5ab59d00f57fa34efbcdd3516eb67c skills/sync/sync.sh
 e50b197b5c1d39f5f71f155bd50486fe86a1e6c1 skills/upgrade/rules.sh
 e521bcd842dc7ecd63b84852b3bb03c2c666a4ed skills/logs-folder/SKILL.md
 e569eb49d95ec7a79aab8b6640e4b12294b69943 skills/upgrade/root-router.sh
@@ -1271,6 +1278,7 @@ ed8e1dddce77b16af13c6f36b3fe86c4ac7c590c skills/skill-creator/scripts/quick_vali
 eda4b668826671e5e7e8da14b2bbdeeb7e3f5086 skills/add-teammate/team-on.sh
 edad491cfcb649ffd58c29d3292cd226d69d537a skills/add-teammate/join.sh
 edb8ad174843be4728ac05de1ac65fed755b0b1a skills/add-teammate/CLI.md
+edbf094c70a4948d7162ef986a9c8b2acc88b786 skills/nightly-review/run.sh
 edd37c800937626e435ed28a6dc87542e94d55b4 .github/scripts/tools/add-teammate/lib.sh
 edd37c800937626e435ed28a6dc87542e94d55b4 skills/add-teammate/lib.sh
 ede90365e3cfc65e4475b3991dda99ba42e6aebb skills/sync/push.sh

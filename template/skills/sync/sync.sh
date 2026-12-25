@@ -11,6 +11,7 @@ if [ -f "$DIR/../_host/engine.sh" ]; then
   . "$DIR/../_host/engine.sh"
 else
   os_engine_argv() { printf '%s\n' "engine: skills/_host/engine.sh is missing: refresh the skills" >&2; return 1; }
+  os_engine_error_label() { :; }
   os_engine_spawn() { return 1; }
 fi
 # shellcheck disable=SC1091
@@ -74,6 +75,10 @@ cmd_status() {
     jq -r '.files[] | "- \(.repo) \(.path): \(.reason)"' "$SYNC_HELD"
   else
     printf '%s\n' "nothing held"
+  fi
+  # The nightly review leaves this file until a run works again (nightly-review/lib.sh).
+  if [ -f "$SYNC_STATE/review-alarm" ]; then
+    awk 'NR == 1 { d = $0 } NR == 2 { print "nightly review: not run since " d ": " $0 }' "$SYNC_STATE/review-alarm"
   fi
   sync_each sync_status_unpushed || true
   sync_pull_status_line

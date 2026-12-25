@@ -9,7 +9,16 @@ if printf '%s' "$input" | grep -q 'ENGINE-DOWN'; then
 fi
 
 if printf '%s' "$input" | grep -q 'kind: fold'; then
-  printf '%s\n' '{"ok":true,"summary":"Folded the old logs."}'
+  if [ -n "${FAKE_FOLD_ANSWER:-}" ]; then
+    printf '%s\n' "$FAKE_FOLD_ANSWER"
+    exit 0
+  fi
+  # Like a real model: JSON only when the prompt asks for it.
+  if printf '%s' "$input" | grep -F -q '{"ok":true,"summary":'; then
+    printf '%s\n' '{"ok":true,"summary":"Folded the old logs."}'
+  else
+    printf '%s\n' "The old logs say that work was done."
+  fi
   exit 0
 fi
 
