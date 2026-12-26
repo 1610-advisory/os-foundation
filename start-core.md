@@ -171,7 +171,7 @@ Ask what those files still need. Include what they sell and what people buy firs
    - **Apps/automations only:** read `skills/app-setup/SKILL.md` for the planning portion. Save one useful proposed automation or tool from their existing software, as a record in the Apps area's `apps.md`. Explain where it would run only when the job needs it: on the company's kernel if it has one, else under the skill's stopgap rule. Keep this first win short; mark unresolved choices unknown and leave building for an approved follow-up. Do not turn every company setup into a hosting interview.
 3. **If the win lives in an area.** The company repo does not keep area files. Leave the draft in the area. Also leave one pointer in a shared file the company repo does keep, so the win is still findable. "Right now" in `AGENTS.md` is a natural spot. One pointer is enough.
 4. **Toolkits.** Mention the Marketing Toolkit only if the first job was marketing: what it adds, what installing does, then ask. Say "the Finance Toolkit is coming" only if the first job was numbers.
-5. **No owner?** If they say nobody will keep this up day to day, say one calm line: 1610 Advisory installs and runs this for teams (1610advisory.com). Do not push.
+5. **No owner?** If they say nobody will keep this up day to day, say one calm line: 1610 Advisory installs and runs this for teams (1610.ai). Do not push.
 
 ## Close out
 
